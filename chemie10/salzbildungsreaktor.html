@@ -232,8 +232,52 @@ footer{ margin-top:56px; text-align:center; font-size:12px; color:var(--ink-dim)
   .ignite-btn, .reel-strip{ transition-duration: .01ms !important; }
 }
 </style>
-</head>
-<body>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"><style id="ceg-theme">
+/* ===== Chemie einfach genial – einheitlicher Rahmen ===== */
+html{overflow-x:clip}
+.ceg-bar{position:relative;z-index:50;box-sizing:border-box;width:100vw;margin-left:calc(50% - 50vw);margin-top:0;
+  background:linear-gradient(135deg,#1b3fa0 0%,#2b6cf6 55%,#1f9d63 100%);color:#fff;
+  font-family:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 4px 18px rgba(20,40,80,.15)}
+.ceg-bar *{box-sizing:border-box}
+.ceg-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.ceg-back{display:inline-flex;align-items:center;gap:6px;flex:none;text-decoration:none!important;color:#1b3fa0!important;background:#fff;
+  font:700 15px/1 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(10,30,80,.18);transition:transform .15s}
+.ceg-back:hover{transform:translateY(-2px)}
+.ceg-brand{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.ceg-bar .ceg-brand small{font:700 11px/1.2 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif!important;letter-spacing:.12em;text-transform:uppercase;opacity:.9;color:#fff!important}
+.ceg-brand span{font:700 22px/1.15 "Fredoka", "Nunito", system-ui, sans-serif;color:#fff;white-space:nowrap}
+.ceg-brand b{color:#ffd166;font-weight:700}
+.ceg-kl{margin-left:auto;flex:none;font:600 15px/1 "Fredoka", "Nunito", system-ui, sans-serif;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.4);
+  color:#fff;padding:8px 14px;border-radius:999px}
+@media(max-width:560px){.ceg-brand small{display:none}.ceg-brand span{font-size:18px}.ceg-kl{font-size:13px;padding:6px 10px}.ceg-back{padding:9px 12px;font-size:14px}}
+@media(max-width:380px){.ceg-brand{display:none}}
+
+:root{--bg-0:#f4f7fb!important;--bg-1:#ffffff!important;--panel:#ffffff!important;--panel-border:#e1e8f0!important;--ink:#1d2b3a!important;
+ --ink-dim:#5d6f82!important;--metal:#2b6cf6!important;--metal-glow:rgba(43,108,246,.28)!important;--oxide:#ff8a3d!important;
+ --oxide-glow:rgba(255,138,61,.28)!important;--go:#1f9d63!important;--no:#d03a2f!important;--ignite:#2b6cf6!important}
+body{background:var(--bg-0)!important;font-family:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif!important}
+.app{padding-top:36px!important}
+header h1{font-family:"Fredoka", "Nunito", system-ui, sans-serif!important;font-weight:700!important;font-size:clamp(28px,4vw,40px)!important}
+.reel-window{border:2px solid var(--panel-border)!important;border-radius:20px!important}
+.reel-item .name{font-family:"Fredoka", "Nunito", system-ui, sans-serif!important;font-weight:600!important}
+.reel-label{font-weight:700;font-size:13px!important}
+.ignite-btn{background:linear-gradient(135deg,#1b3fa0 0%,#2b6cf6 55%,#1f9d63 100%)!important;color:#fff!important;
+ font-family:"Fredoka", "Nunito", system-ui, sans-serif!important;font-size:20px!important;box-shadow:0 16px 32px -12px rgba(43,108,246,.6)!important}
+.ignite-ring{border:2px dashed rgba(43,108,246,.35)!important}
+.score-badge{border:2px solid var(--panel-border)!important;border-radius:20px!important}
+.score-value{font-family:"Fredoka", "Nunito", system-ui, sans-serif!important}
+.guess-btn,.reveal-btn{font-family:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif!important;font-weight:700!important;border-radius:999px!important;border:2px solid var(--panel-border)!important}
+.guess-btn.go:hover{border-color:var(--go)!important;background:#e3f6ec!important}
+.guess-btn.no:hover{border-color:var(--no)!important;background:#fdecea!important}
+.reveal-btn{background:#2b6cf6!important;color:#fff!important;border-color:#2b6cf6!important;padding:10px 24px!important}
+.index-input{border-bottom:2px solid #c3cede!important}
+.ladder .item{border:2px solid var(--panel-border)!important;border-radius:999px!important;background:#fff;color:var(--ink)!important;font-family:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif!important;font-weight:600}
+.verdict.go{background:#e3f6ec!important}.verdict.no{background:#fdecea!important}
+.fw-text{color:#fff!important;font-family:"Fredoka", "Nunito", system-ui, sans-serif!important}
+.proud-toast{border:2px solid rgba(31,157,99,.4)!important;font-family:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif!important}
+footer{color:var(--ink-dim)!important}
+</style></head>
+<body><div class="ceg-bar" role="banner"><div class="ceg-in"><a class="ceg-back" href="../index.html">‹ Übersicht</a><div class="ceg-brand"><small>Kopernikusschule Freigericht</small><span>Chemie <b>einfach</b> genial</span></div><span class="ceg-kl">Klasse 10</span></div></div>
 
 <div class="app">
   <header>

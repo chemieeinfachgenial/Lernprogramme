@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-visualize-standalone>
+<html lang="de" data-visualize-standalone>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,10 +8,33 @@
 <title>Eudiometer</title>
 <style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;height:calc(100vh - 2rem);margin:0 auto;border:0}</style>
 
-</head>
-<body>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"><style id="ceg-theme">
+/* ===== Chemie einfach genial – einheitlicher Rahmen ===== */
+html{overflow-x:clip}
+.ceg-bar{position:relative;z-index:50;box-sizing:border-box;width:100vw;margin-left:calc(50% - 50vw);margin-top:0;
+  background:linear-gradient(135deg,#1b3fa0 0%,#2b6cf6 55%,#1f9d63 100%);color:#fff;
+  font-family:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 4px 18px rgba(20,40,80,.15)}
+.ceg-bar *{box-sizing:border-box}
+.ceg-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.ceg-back{display:inline-flex;align-items:center;gap:6px;flex:none;text-decoration:none!important;color:#1b3fa0!important;background:#fff;
+  font:700 15px/1 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(10,30,80,.18);transition:transform .15s}
+.ceg-back:hover{transform:translateY(-2px)}
+.ceg-brand{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.ceg-bar .ceg-brand small{font:700 11px/1.2 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif!important;letter-spacing:.12em;text-transform:uppercase;opacity:.9;color:#fff!important}
+.ceg-brand span{font:700 22px/1.15 "Fredoka", "Nunito", system-ui, sans-serif;color:#fff;white-space:nowrap}
+.ceg-brand b{color:#ffd166;font-weight:700}
+.ceg-kl{margin-left:auto;flex:none;font:600 15px/1 "Fredoka", "Nunito", system-ui, sans-serif;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.4);
+  color:#fff;padding:8px 14px;border-radius:999px}
+@media(max-width:560px){.ceg-brand small{display:none}.ceg-brand span{font-size:18px}.ceg-kl{font-size:13px;padding:6px 10px}.ceg-back{padding:9px 12px;font-size:14px}}
+@media(max-width:380px){.ceg-brand{display:none}}
+
+:root{color-scheme:light!important;background:#f4f7fb!important}
+body{padding:0 1rem 1rem!important;background:#f4f7fb!important}
+iframe{margin-top:16px!important;height:calc(100vh - 110px)!important}
+</style></head>
+<body><div class="ceg-bar" role="banner"><div class="ceg-in"><a class="ceg-back" href="../index.html">‹ Übersicht</a><div class="ceg-brand"><small>Kopernikusschule Freigericht</small><span>Chemie <b>einfach</b> genial</span></div><span class="ceg-kl">Klasse 10</span></div></div>
 <iframe id="codex-visualization" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Eudiometer" data-srcdoc="&lt;!doctype html&gt;
-&lt;html lang=&quot;en&quot; data-visualize-standalone&gt;
+&lt;html lang=&quot;de&quot; data-visualize-standalone&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
@@ -1497,7 +1520,24 @@ svg.lucide {
 }
 
 html&gt;body{padding:0}&lt;/style&gt;
-&lt;/head&gt;
+&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;&lt;style id=&quot;ceg-theme&quot;&gt;
+:root,:root[data-theme=&quot;dark&quot;]{color-scheme:light!important;--background:#f4f7fb!important;--foreground:#1d2b3a!important;--card:#ffffff!important;
+ --card-foreground:#1d2b3a!important;--popover:#ffffff!important;--primary:#2b6cf6!important;--primary-foreground:#fff!important;--secondary:#ffffff!important;
+ --muted:#e6eeff!important;--muted-foreground:#5d6f82!important;--accent:#e6eeff!important;--accent-foreground:#1b3fa0!important;--border:#e1e8f0!important;
+ --input:#d3dceb!important;--ring:#2b6cf6!important;--blue:#2b6cf6!important;--green:#1f9d63!important;--orange:#ff8a3d!important;
+ --font-sans:&quot;Nunito&quot;, system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif!important;--radius:14px!important}
+p,li,.table,body{font-family:&quot;Nunito&quot;, system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif!important}
+h1,h2,h3,h4,h5,h6{font-family:&quot;Fredoka&quot;, &quot;Nunito&quot;, system-ui, sans-serif!important;font-weight:600!important}
+.nav-pills .nav-link{border-radius:999px!important;font-weight:700}
+.nav-pills .nav-link.active{background:#2b6cf6!important;color:#fff!important}
+#eudio-lab .chalkboard{background:#fff!important;color:#1d2b3a!important;border:2px solid #e1e8f0!important;border-radius:20px!important;
+ box-shadow:0 6px 20px rgba(20,40,80,.06)!important}
+#eudio-lab .chalkboard::after{display:none!important}
+#eudio-lab .chalkboard .school{color:#5d6f82!important;border-bottom:2px solid #e1e8f0!important;font-weight:700}
+#eudio-lab .chalk-subject{color:#2b6cf6!important;font-weight:800}
+#eudio-lab .chalk-title{font-family:&quot;Fredoka&quot;, &quot;Nunito&quot;, system-ui, sans-serif!important;color:#1d2b3a!important;text-shadow:none!important;font-size:clamp(26px,4vw,36px)!important;font-weight:700!important}
+#eudio-lab .chalk-topic{font-family:&quot;Nunito&quot;, system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif!important;color:#5d6f82!important;font-weight:600}
+&lt;/style&gt;&lt;/head&gt;
 &lt;body&gt;
 &lt;script type=&quot;application/json&quot; id=&quot;codex-visualization-widget-state&quot;&gt;__CODEX_VISUALIZATION_WIDGET_STATE__&lt;/script&gt;
 &lt;script&gt;(() =&gt; {
