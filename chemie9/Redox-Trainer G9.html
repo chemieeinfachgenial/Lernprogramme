@@ -1,0 +1,1081 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Redox-Trainer G9a</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=JetBrains+Mono:wght@500&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: Heft kariert (hell) bzw. Tafel (dunkel). Eine Spalte, Tab-Leiste oben, Oxidation immer warm, Reduktion immer kühl. */
+:root {
+  --bg: #f1f5fb;
+  --paper: #ffffff;
+  --fg: #16203a;
+  --muted: #55607b;
+  --line: #dbe4f3;
+  --rule: #c2cde5;
+  --accent: #1f3fbf;
+  --accent-fg: #ffffff;
+  --tint: #e7edfc;
+  --ox: #b8420c;
+  --ox-bg: #fdeee5;
+  --red: #0d6e66;
+  --red-bg: #e0f4f1;
+  --ok: #187a47;
+  --bad: #b42318;
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14201c; --paper: #1b2a25; --fg: #eef1e6; --muted: #a5b5aa; --line: #213029; --rule: #34493f;
+    --accent: #f1d56a; --accent-fg: #1a1a10; --tint: #26392f;
+    --ox: #ff9f6b; --ox-bg: #3a2a21; --red: #6fd3c4; --red-bg: #1d3a36;
+    --ok: #7ddc9c; --bad: #ff8a80; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14201c; --paper: #1b2a25; --fg: #eef1e6; --muted: #a5b5aa; --line: #213029; --rule: #34493f;
+  --accent: #f1d56a; --accent-fg: #1a1a10; --tint: #26392f;
+  --ox: #ff9f6b; --ox-bg: #3a2a21; --red: #6fd3c4; --red-bg: #1d3a36;
+  --ok: #7ddc9c; --bad: #ff8a80; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); }
+.wrap { max-width: 760px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+p { margin: 0 0 10px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ox { color: var(--ox); font-weight: 700; }
+.red { color: var(--red); font-weight: 700; }
+
+/* Kopf */
+.head { padding: 28px 0 18px; display: grid; gap: 14px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: clamp(34px, 8vw, 52px); font-weight: 800; letter-spacing: -.02em; }
+.sub { color: var(--muted); max-width: 52ch; }
+.prog { display: grid; gap: 6px; max-width: 420px; }
+.bar { height: 10px; border: 2px solid var(--fg); background: var(--paper); border-radius: 2px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+.prog-text { font-size: 15px; font-variant-numeric: tabular-nums; }
+
+/* Tabs */
+.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); border-bottom: 2px solid var(--fg); display: flex; gap: 4px; overflow-x: auto; margin-bottom: 20px; }
+.tab { background: none; border: 0; padding: 12px 14px; font-weight: 700; white-space: nowrap; color: var(--muted); border-bottom: 4px solid transparent; margin-bottom: -2px; }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.tab:hover { color: var(--fg); }
+
+/* Karten */
+.card { background: var(--paper); border: 2px solid var(--fg); border-radius: 4px; padding: 20px; min-width: 0; }
+.stack { display: grid; gap: 18px; }
+.topic-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; justify-content: space-between; margin-bottom: 10px; }
+.topic-head h2 { font-size: 24px; font-weight: 800; flex: 1 1 260px; min-width: 0; }
+.chip { font-family: var(--font-mono); font-size: 12px; padding: 3px 9px; border: 2px solid var(--fg); border-radius: 99px; background: var(--tint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.merk { font-family: var(--font-mono); font-size: 14px; background: var(--tint); border-left: 5px solid var(--accent); padding: 10px 12px; margin: 0 0 14px; overflow-wrap: anywhere; }
+.goal { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-top: 1px dashed var(--rule); align-items: start; }
+.goal input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); }
+.goal summary { cursor: pointer; font-weight: 700; list-style: none; padding: 2px 0; }
+.goal summary::-webkit-details-marker { display: none; }
+.goal summary::after { content: " \25BE"; color: var(--muted); }
+.goal[open] summary::after, details[open] > summary::after { content: " \25B4"; }
+.ans { padding: 8px 0 2px; }
+.ans ul { margin: 0 0 10px; padding-left: 20px; }
+.ans dl { margin: 0; display: grid; gap: 8px; }
+.ans dt { font-weight: 700; }
+.ans dd { margin: 0 0 4px; }
+.schema { font-family: var(--font-mono); font-size: 14px; background: var(--tint); padding: 10px 12px; margin: 6px 0 10px; display: grid; gap: 4px; overflow-x: auto; }
+.schema span { white-space: nowrap; }
+
+/* Buttons */
+.btn { background: var(--paper); border: 2px solid var(--fg); border-radius: 4px; padding: 9px 16px; font-weight: 700; box-shadow: 3px 3px 0 var(--fg); }
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--fg); }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--fg); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); }
+.btn:disabled { opacity: .5; cursor: default; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.filter { border: 2px solid var(--fg); background: var(--paper); border-radius: 99px; padding: 5px 13px; font-size: 15px; font-weight: 600; }
+.filter[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+
+/* Karteikarten */
+.flash { width: 100%; min-height: 220px; text-align: left; background: var(--paper); border: 2px solid var(--fg); border-radius: 4px; box-shadow: 6px 6px 0 var(--fg); padding: 22px; display: grid; gap: 12px; align-content: start; margin-bottom: 22px; }
+.flash.back { background: var(--tint); }
+.flash .side { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.flash .txt { font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1.25; }
+.flash.back .txt { font-family: var(--font-body); font-size: 19px; font-weight: 400; line-height: 1.5; }
+.meta { color: var(--muted); font-size: 15px; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+
+/* Quiz */
+.q-text { font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.25; margin-bottom: 14px; }
+.opts { display: grid; gap: 10px; margin-bottom: 14px; }
+.opt { text-align: left; background: var(--paper); border: 2px solid var(--fg); border-radius: 4px; padding: 11px 14px; }
+.opt:hover:not(:disabled) { background: var(--tint); }
+.opt.right { background: var(--red-bg); border-color: var(--ok); }
+.opt.wrong { background: var(--ox-bg); border-color: var(--bad); }
+.opt:disabled { cursor: default; color: var(--fg); }
+.fb { padding: 12px 14px; border-left: 5px solid var(--accent); background: var(--tint); margin-bottom: 14px; }
+.fb strong.ok { color: var(--ok); }
+.fb strong.no { color: var(--bad); }
+.score { font-family: var(--font-display); font-size: 56px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.wrong-list { margin: 10px 0 16px; padding-left: 20px; }
+
+/* Werkstatt */
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 560px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.field { display: grid; gap: 4px; font-weight: 600; font-size: 15px; }
+select, input[type="number"] { font: inherit; padding: 9px 10px; background: var(--paper); color: var(--fg); border: 2px solid var(--fg); border-radius: 4px; width: 100%; min-width: 0; }
+.reihe { list-style: none; margin: 0 0 16px; padding: 0; display: grid; border: 2px solid var(--fg); }
+.reihe li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; padding: 8px 12px; align-items: center; border-top: 1px solid var(--rule); background: var(--paper); }
+.reihe li:first-child { border-top: 0; }
+.reihe .sym { font-family: var(--font-mono); font-weight: 500; font-size: 18px; }
+.reihe li.sel-m { background: var(--ox-bg); }
+.reihe li.sel-o { background: var(--red-bg); }
+.reihe .tag { font-size: 12px; font-family: var(--font-mono); }
+.axis { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-family: var(--font-mono); color: var(--muted); margin: -8px 0 16px; }
+.result { padding: 14px; border: 2px solid var(--fg); background: var(--tint); margin-top: 14px; display: grid; gap: 8px; }
+.result .verdict { font-family: var(--font-display); font-size: 20px; font-weight: 800; }
+.verdict.go { color: var(--ok); }
+.verdict.stop { color: var(--bad); }
+.eud { display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+.note { font-size: 14px; color: var(--muted); margin-top: 14px; }
+h3.sec { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+
+/* Jump & Run */
+.hud { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin-bottom: 14px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.hud-item { display: inline-flex; align-items: center; gap: 8px; }
+.hud b { font-family: var(--font-mono); font-weight: 500; }
+.dots { display: inline-flex; gap: 5px; }
+.dots i { width: 16px; height: 16px; border: 2px solid var(--fg); border-radius: 50%; display: inline-block; }
+.dots i.on { background: var(--accent); }
+.gwrap { position: relative; border: 2px solid var(--fg); box-shadow: 6px 6px 0 var(--fg); background: var(--paper); margin-bottom: 18px; }
+.gwrap canvas { display: block; width: 100%; height: auto; aspect-ratio: 800 / 360; touch-action: manipulation; cursor: pointer; }
+.gover { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; pointer-events: none; background: color-mix(in srgb, var(--paper) 78%, transparent); text-align: center; padding: 12px; }
+.gover .btn { pointer-events: auto; }
+.gt { font-family: var(--font-display); font-weight: 800; font-size: clamp(20px, 5vw, 30px); line-height: 1.15; text-wrap: balance; }
+.gctl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 14px; }
+.gbtn { padding: 16px 12px; font-size: 18px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.topicgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; margin-top: 8px; }
+.tbtn { text-align: left; background: var(--paper); border: 2px solid var(--fg); border-radius: 4px; padding: 12px 14px; display: grid; gap: 8px; justify-items: start; box-shadow: 3px 3px 0 var(--fg); min-width: 0; }
+.tbtn:hover { background: var(--tint); }
+.tbtn .tn { font-weight: 700; line-height: 1.25; }
+
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } .btn:hover, .btn:active { transform: none; } }
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">Klasse G9a · Chemie · Klassenarbeit</div>
+    <h1>Redox-Trainer</h1>
+    <p class="sub">Oxidation, Reduktion, Redoxreihe und Dalton. Hake ab, was du sicher kannst, und teste dich mit Karteikarten, Quiz und der Werkstatt.</p>
+    <div class="prog">
+      <div class="bar" role="progressbar" aria-label="Lernfortschritt" aria-valuemin="0" aria-valuemax="100" id="bar-wrap"><i id="bar"></i></div>
+      <div class="prog-text" id="prog-text"></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Bereiche">
+    <button class="tab" role="tab" id="t-themen" aria-selected="true" aria-controls="p-themen">Themen</button>
+    <button class="tab" role="tab" id="t-karten" aria-selected="false" aria-controls="p-karten">Karteikarten</button>
+    <button class="tab" role="tab" id="t-quiz" aria-selected="false" aria-controls="p-quiz">Quiz</button>
+    <button class="tab" role="tab" id="t-werkstatt" aria-selected="false" aria-controls="p-werkstatt">Werkstatt</button>
+    <button class="tab" role="tab" id="t-spiel" aria-selected="false" aria-controls="p-spiel">Jump &amp; Run</button>
+  </nav>
+
+  <main>
+    <section id="p-themen" role="tabpanel" aria-labelledby="t-themen" class="stack"></section>
+
+    <section id="p-karten" role="tabpanel" aria-labelledby="t-karten" hidden>
+      <div class="filters" id="card-filters"></div>
+      <div id="card-area"></div>
+    </section>
+
+    <section id="p-quiz" role="tabpanel" aria-labelledby="t-quiz" hidden>
+      <div class="filters" id="quiz-filters"></div>
+      <div id="quiz-area"></div>
+    </section>
+
+    <section id="p-werkstatt" role="tabpanel" aria-labelledby="t-werkstatt" hidden class="stack">
+      <div class="card">
+        <h3 class="sec">Redoxreihe: Läuft die Reaktion ab?</h3>
+        <ul class="reihe" id="reihe"></ul>
+        <div class="axis"><span>↑ unedel: bindet Sauerstoff stark</span><span>edel ↓</span></div>
+        <div class="grid2">
+          <label class="field">Metall (reagiert mit dem Oxid)<select id="sel-m"></select></label>
+          <label class="field">Metalloxid<select id="sel-o"></select></label>
+        </div>
+        <div class="result" id="ws-result" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="sec">Übung: Ja oder Nein?</h3>
+        <div id="train"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="sec">Eudiometer-Rechner</h3>
+        <p>Wasserstoff und Sauerstoff werden im Eudiometer gezündet und reagieren zu Wasser. Gib die Gasvolumen ein und sieh, was übrig bleibt.</p>
+        <div class="grid2">
+          <label class="field">Wasserstoff in mL<input type="number" id="v-h" min="0" max="100" step="1" value="10" inputmode="decimal"></label>
+          <label class="field">Sauerstoff in mL<input type="number" id="v-o" min="0" max="100" step="1" value="10" inputmode="decimal"></label>
+        </div>
+        <div class="result eud" id="eud-result" aria-live="polite"></div>
+        <p class="note">Es reagieren 2 Volumenteile Wasserstoff mit 1 Volumenteil Sauerstoff. Als Restgas zählt nur das Gas, das übrig bleibt, das entstandene Wasser nicht.</p>
+      </div>
+    </section>
+
+    <section id="p-spiel" role="tabpanel" aria-labelledby="t-spiel" hidden>
+      <div class="hud" id="g-hud" aria-live="polite"></div>
+      <div id="g-run">
+        <div class="gwrap">
+          <canvas id="g-canvas" role="img" aria-label="Spielfeld: Ein Bunsenbrenner läuft nach rechts, springt über Atome am Boden und bückt sich unter hängenden Atomen und Elementsymbolen durch"></canvas>
+          <div class="gover" id="g-over"><div class="gt" id="g-over-title">Bereit?</div><button class="btn primary" type="button" id="g-start">Start</button></div>
+        </div>
+        <div class="gctl">
+          <button class="btn gbtn" type="button" id="g-jump">Springen ↑</button>
+          <button class="btn gbtn" type="button" id="g-duck">Bücken ↓ (halten)</button>
+        </div>
+        <p class="note">Du bist ein Bunsenbrenner. Teile am Boden überspringst du mit Leertaste oder Pfeil hoch. Teile, die von oben hängen, unterquerst du mit Pfeil runter (halten): Dann geht die Flamme aus. Bleibt die Flamme an, brennt das Teil ab und du musst neu starten. Bei 3 Punkten darfst du dir ein Thema zum Lernen aussuchen.</p>
+      </div>
+      <div id="g-learn" hidden></div>
+    </section>
+  </main>
+
+  <p class="note">Die Inhalte stammen aus euren Arbeitsblättern und Tafelbildern. Bei Abweichungen gilt, was im Unterricht besprochen wurde.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Speicher ---------- */
+  var KEY = "g9a-redox-trainer";
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var state = load();
+  state.goals = state.goals || {};
+  state.best = state.best || {};
+
+  function $(id) { return document.getElementById(id); }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  /* ---------- Inhalte ---------- */
+  var OX = function (t) { return '<span class="ox">' + t + '</span>'; };
+  var RED = function (t) { return '<span class="red">' + t + '</span>'; };
+
+  var TOPICS = [
+    {
+      id: "metalle", name: "Metalle reagieren mit Sauerstoff", tag: "Oxidation",
+      merk: "Metall + Sauerstoff → Metalloxid. Die Reaktion ist exotherm: Energie wird frei.",
+      goals: [
+        { t: "Das Experiment erklären",
+          a: "<p>Der Gasbrenner wird waagrecht am Stativ eingespannt, entzündet und die rauschende Flamme eingestellt. Dann werden Metallpulver (Aluminium, Zink, Kupfer, Eisen, Magnesium) durch einen Trichter in die Flamme gerieselt. Die Metalle verbrennen mit dem Sauerstoff der Luft. Du erkennst die Heftigkeit am Funkenregen und an der Helligkeit.</p><p>Reihenfolge nach Reaktionsheftigkeit, von schwach nach heftig:</p>" +
+            '<div class="schema"><span>Kupfer → Eisen → Zink → Aluminium → Magnesium</span></div>' +
+            "<p>Die Reaktionsheftigkeit zeigt die <strong>Reaktionsbereitschaft</strong>, mit der ein Metall mit Sauerstoff reagiert.</p><p>Die entstandenen Oxide werden in derselben Richtung stabiler. Je mehr Energie bei der Bildung des Oxids frei wird, desto mehr Energie muss man zur Zerlegung zuführen.</p><p>Die Farben der Metalle und der Flammen musst du nicht kennen.</p>" },
+        { t: "Das Reaktionsschema aufstellen",
+          a: "<p>Links stehen die Ausgangsstoffe, rechts das Produkt. Der Name des Produkts ist der Metallname plus „oxid“.</p>" +
+            '<div class="schema"><span>Metall + Sauerstoff → Metalloxid</span><span>Kupfer + Sauerstoff → Kupferoxid</span><span>Eisen + Sauerstoff → Eisenoxid</span><span>Zink + Sauerstoff → Zinkoxid</span><span>Aluminium + Sauerstoff → Aluminiumoxid</span><span>Magnesium + Sauerstoff → Magnesiumoxid</span></div>' },
+        { t: "Den Begriff Oxidation erklären",
+          a: "<p>Die Reaktion eines Stoffes mit Sauerstoff heißt " + OX("Oxidation") + ". Bei der Oxidation von Metallen entstehen in einer exothermen Reaktion Metalloxide.</p>" +
+            "<p>Zusatz: Metalle, die mehr oder weniger bereitwillig mit Sauerstoff reagieren, heißen <strong>unedle Metalle</strong> (zum Beispiel Aluminium, Calcium, Magnesium). <strong>Edelmetalle</strong> wie Gold und Platin reagieren nicht oder äußerst langsam mit Sauerstoff und kommen deshalb nicht als Erz (Oxid) vor.</p>" }
+      ]
+    },
+    {
+      id: "silberoxid", name: "Herstellung von Silber aus Silberoxid", tag: "Reduktion",
+      merk: "Silberoxid → Silber + Sauerstoff",
+      goals: [
+        { t: "Das Experiment erklären",
+          a: "<p>Ein Spatel Silberoxid kommt in ein Reagenzglas, das schräg am Stativ eingespannt ist. Das Reagenzglas wird mit dem Gasbrenner erhitzt, bis die Reaktion einsetzt. Sofort danach wird die Glimmspanprobe gemacht.</p>" +
+            "<ul><li><strong>Beobachtung:</strong> Der Glimmspan glüht auf. Das Silberoxid wird gräulich (vorher schwarz).</li><li><strong>Erklärung:</strong> Die Glimmspanprobe ist positiv, also wurde Sauerstoff freigesetzt.</li></ul>" +
+            '<div class="schema"><span>Silberoxid → Silber + Sauerstoff</span></div>' },
+        { t: "Was ist die Glimmspanprobe?",
+          a: "<p>Ein glimmender Holzspan (nur Glut, keine Flamme) wird in das Gas gehalten. Glüht oder flammt er hell auf, ist das Gas <strong>Sauerstoff</strong>. Die Glimmspanprobe ist der Nachweis für Sauerstoff.</p>" },
+        { t: "Den Begriff Reduktion erklären",
+          a: "<p>Eine chemische Reaktion, bei der aus einem Oxid Sauerstoff abgespalten wird, heißt " + RED("Reduktion") + ". Die Reduktion ist die Umkehrung der Oxidation.</p><p>Merke: Reduktion = Abgabe von Sauerstoff.</p>" }
+      ]
+    },
+    {
+      id: "redox", name: "Redoxreihe der Metalle", tag: "Redox",
+      merk: "Einem Metalloxid kann nur der Sauerstoff entrissen werden, wenn das Metall unedler ist als das Metall im Metalloxid.",
+      goals: [
+        { t: "Das Reaktionsschema aufstellen",
+          a: "<p>Versuch: Ein Metallpulver wird mit einem Metalloxid gemischt und erhitzt. Beispiel Eisen + Kupferoxid: Die Reaktion ist exotherm, das Produkt ist nicht mehr magnetisch (kein reines Eisen mehr) und es ist rötliches Kupfer entstanden.</p>" +
+            '<div class="schema"><span>Eisen + Kupferoxid → Kupfer + Eisenoxid</span><span>Zink + Kupferoxid → Kupfer + Zinkoxid</span><span>Aluminium + Eisenoxid → Aluminiumoxid + Eisen</span><span>Kupfer + Zinkoxid → keine Reaktion</span></div>' },
+        { t: "Vorhersagen, wann eine Reaktion abläuft",
+          a: "<p>Redoxreihe der Metalle von unedel nach edel:</p>" +
+            '<div class="schema"><span>Magnesium  Aluminium  Zink  Eisen  Kupfer</span></div>' +
+            "<p>Die Reaktion läuft ab, wenn das Metall <strong>unedler</strong> ist als das Metall im Oxid. Das Metall steht in der Reihe also weiter links als das Metall im Oxid.</p><ul><li>Zink + Kupferoxid: Zink ist unedler, die Reaktion läuft ab.</li><li>Kupfer + Zinkoxid: Kupfer ist edler, es passiert nichts.</li><li>Magnesiumoxid reagiert mit keinem der anderen Metalle.</li></ul>" },
+        { t: "Reduktion und Oxidation zuordnen",
+          a: "<p>Bei Zink + Kupferoxid → Zinkoxid + Kupfer gilt:</p><ul><li>Zink nimmt Sauerstoff auf: " + OX("Oxidation") + "</li><li>Kupferoxid gibt Sauerstoff ab: " + RED("Reduktion") + "</li></ul><p>Das Metall wird oxidiert, das Metalloxid wird reduziert.</p>" },
+        { t: "Den Begriff Redox-Reaktion erklären",
+          a: "<p>Laufen " + OX("Ox") + "idation und " + RED("Red") + "uktion gleichzeitig ab, nennt man diese Reaktion eine <strong>Redox-Reaktion</strong>. Der Sauerstoff wechselt von einem Stoff zum anderen.</p><ul><li>Oxidation: Aufnahme von Sauerstoff</li><li>Reduktion: Abgabe von Sauerstoff</li></ul>" }
+      ]
+    },
+    {
+      id: "kohle", name: "Reaktion von Holzkohle und Kupferoxid", tag: "Reduktionsmittel",
+      merk: "Kupferoxid + Kohlenstoff → Kupfer + Kohlenstoffdioxid",
+      goals: [
+        { t: "Das Experiment erklären",
+          a: "<p>Holzkohle und Kupferoxid werden in einem Reagenzglas stark erhitzt. Das entstehende Gas wird durch ein Glasrohr in ein Gefäß mit Kalkwasser geleitet.</p><ul><li><strong>Beobachtung:</strong> Es ist ein rötlicher Stoff entstanden. Im Kalkwassergefäß hat es geblubbert und das Kalkwasser ist milchig geworden.</li><li><strong>Ergebnis:</strong> Es ist ein Gas entstanden, nämlich Kohlenstoffdioxid. Aus Kupferoxid (schwarz) ist Kupfer (rötlich) entstanden.</li></ul>" +
+            '<div class="schema"><span>Kupferoxid + Kohlenstoff → Kupfer + Kohlenstoffdioxid</span></div>' +
+            "<p>Kupferoxid wird reduziert, Kohlenstoff wird oxidiert.</p>" },
+        { t: "Wozu dient Kalkwasser?",
+          a: "<p>Kalkwasser ist ein Nachweismittel für <strong>Kohlenstoffdioxid</strong>. Wird das Gas eingeleitet und das Kalkwasser wird milchig, ist Kohlenstoffdioxid entstanden.</p>" },
+        { t: "Reduktionsmittel und Oxidationsmittel erklären",
+          a: "<ul><li>" + RED("Reduktionsmittel") + ": Ein Stoff, der anderen Stoffen den Sauerstoff entreißt. Er wird dabei selbst oxidiert. Hier: Kohlenstoff (Holzkohle).</li><li>" + OX("Oxidationsmittel") + ": Ein Stoff, der Sauerstoff an andere Stoffe abgibt. Er wird dabei selbst reduziert. Hier: Kupferoxid.</li></ul>" }
+      ]
+    },
+    {
+      id: "dalton", name: "Elemente, Verbindungen, Atome, Moleküle", tag: "Teilchen",
+      merk: "Elemente und Verbindungen sind Reinstoffe. Elemente lassen sich nicht zerlegen, Verbindungen schon.",
+      goals: [
+        { t: "Elemente, Verbindungen, Atome und Moleküle erklären",
+          a: "<dl><dt>Element</dt><dd>Ein Reinstoff, der sich nicht in andere Stoffe zerlegen lässt. Beispiele: Wasserstoff, Sauerstoff, Schwefel, Kohlenstoff, Kupfer, Eisen.</dd>" +
+            "<dt>Verbindung</dt><dd>Ein Reinstoff, der sich in andere Stoffe zerlegen lässt. Beispiele: Kohlenstoffdioxid, Schwefeldioxid, Eisenoxid, Zinkoxid, Kupferoxid. Zinkiodid lässt sich in Zink und Iod zerlegen.</dd>" +
+            "<dt>Atom</dt><dd>Das kleinste Teilchen eines Elements, zum Beispiel das Kupferatom oder das Schwefelatom. Atome verschiedener Elemente unterscheiden sich in Größe und Masse.</dd>" +
+            "<dt>Molekül</dt><dd>Ein Teilchen aus mehreren fest verbundenen Atomen, zum Beispiel bei Kohlenstoffdioxid. Salze wie Eisensulfat bestehen nicht aus Atomen, sondern aus Ionen.</dd></dl>" +
+            "<p>Einordnung der Stoffe: Stoffe teilen sich in Gemische (homogen, heterogen) und Reinstoffe. Reinstoffe sind Verbindungen oder Elemente. Elemente teilen sich in Metalle und Nichtmetalle.</p>" +
+            '<div class="schema"><span>Eisen + Iod → Eisenidoid</span><span>Element + Element → Verbindung</span></div>' }
+      ]
+    },
+    {
+      id: "wasser", name: "Wasser: Element oder Verbindung?", tag: "Eudiometer",
+      merk: "Wasserstoff und Sauerstoff reagieren im Volumenverhältnis 2 : 1 zu Wasser.",
+      goals: [
+        { t: "Experiment: Ist Wasser ein Element oder eine Verbindung?",
+          a: "<p><strong>Reaktion von Wasser mit Calcium:</strong> Es fängt an zu sprudeln, ein Gas entsteht. Ein zweiter entstandener Stoff färbt das Wasser milchig. Wäre Wasser ein Element, könnte aus Calcium und Wasser nur ein einziger Stoff entstehen. Es entstehen aber zwei Stoffe, also kann Wasser kein Element sein.</p>" +
+            "<p><strong>Verbrennung von Magnesium in Wasserdampf:</strong> Magnesium verbrennt im Wasserdampf. Dabei entsteht ein brennbares Gas, der Wasserstoff, und Magnesiumoxid. Magnesium reagiert mit dem Sauerstoff des Wassers.</p>" +
+            "<p>Wasser ist also eine <strong>Verbindung aus Wasserstoff und Sauerstoff</strong>.</p>" },
+        { t: "Eudiometer-Versuche erklären",
+          a: "<p>Ein bestimmtes Volumen Wasserstoff wird mit einem bestimmten Volumen Sauerstoff zur Reaktion gebracht. Das Gasgemisch steht im Eudiometer über Wasser und wird mit einem Funken gezündet. Danach liest du das Restgas ab.</p>" +
+            '<div class="schema"><span>5 mL H₂ + 5 mL O₂ → Rest 2,5 mL Sauerstoff</span><span>3 mL H₂ + 6 mL O₂ → Rest 4,5 mL Sauerstoff</span><span>7 mL H₂ + 3 mL O₂ → Rest 1 mL Wasserstoff</span><span>6 mL H₂ + 3 mL O₂ → Rest 0 mL</span></div>' +
+            "<p><strong>Ergebnis:</strong> Es reagieren 2 Volumenteile Wasserstoff mit 1 Volumenteil Sauerstoff zu Wasser. Das Gas, das mehr vorhanden ist, bleibt als Restgas übrig.</p>" +
+            '<div class="schema"><span>9 VT H₂ + 1 VT O₂: 2 + 1 reagieren, 7 VT Wasserstoff bleiben</span><span>8 VT H₂ + 2 VT O₂: 4 + 2 reagieren, 4 VT Wasserstoff bleiben</span><span>6 VT H₂ + 4 VT O₂: 6 + 3 reagieren, 1 VT Sauerstoff bleibt</span></div>' +
+            "<p>Eigene Zahlen probierst du in der Werkstatt aus. Ob Wasserstoff und Sauerstoff aus 2 Atomen bestehen, musst du für die Arbeit nicht erklären.</p>" }
+      ]
+    }
+  ];
+  var TOPIC_BY_ID = {};
+  TOPICS.forEach(function (t) { TOPIC_BY_ID[t.id] = t; t.goals.forEach(function (g, i) { g.id = t.id + "-" + i; }); });
+  var TOTAL_GOALS = TOPICS.reduce(function (n, t) { return n + t.goals.length; }, 0);
+
+  var CARDS = [
+    ["metalle", "Oxidation", "Reaktion eines Stoffes mit Sauerstoff. Bei Metallen entstehen in einer exothermen Reaktion Metalloxide."],
+    ["metalle", "Reaktionsschema: Metall verbrennt", "Metall + Sauerstoff → Metalloxid"],
+    ["metalle", "Metallpulver in der Brennerflamme: Reihenfolge von schwach nach heftig", "Kupfer, Eisen, Zink, Aluminium, Magnesium"],
+    ["metalle", "Was zeigt die Reaktionsheftigkeit der Metallpulver?", "Die Reaktionsbereitschaft, mit der die Metalle mit Sauerstoff reagieren."],
+    ["metalle", "Je größer der Energiebetrag bei der Bildung eines Oxids, desto ...", "... mehr Energie muss dem Metalloxid zur Zerlegung zugeführt werden."],
+    ["metalle", "Was bedeutet exotherm?", "Bei der Reaktion wird Energie frei."],
+    ["metalle", "Unedle Metalle und Edelmetalle", "Unedle Metalle reagieren mehr oder weniger bereitwillig mit Sauerstoff (Aluminium, Calcium, Magnesium). Edelmetalle reagieren nicht oder äußerst langsam (Gold, Platin)."],
+    ["silberoxid", "Was entsteht beim Erhitzen von Silberoxid?", "Silber und Sauerstoff. Das schwarze Silberoxid wird gräulich."],
+    ["silberoxid", "Reaktionsschema der Silberoxid-Zerlegung", "Silberoxid → Silber + Sauerstoff"],
+    ["silberoxid", "Glimmspanprobe", "Ein glimmender Holzspan wird in das Gas gehalten. Glüht er auf, ist es Sauerstoff."],
+    ["silberoxid", "Reduktion", "Reaktion, bei der aus einem Oxid Sauerstoff abgespalten wird. Umkehrung der Oxidation."],
+    ["redox", "Redoxreihe von unedel nach edel", "Magnesium, Aluminium, Zink, Eisen, Kupfer"],
+    ["redox", "Wann kann einem Metalloxid der Sauerstoff entrissen werden?", "Wenn das Metall unedler ist als das Metall im Metalloxid."],
+    ["redox", "Eisen + Kupferoxid: Was beobachtest du?", "Exotherme Reaktion. Das Produkt ist nicht mehr magnetisch (kein reines Eisen mehr) und rötliches Kupfer entsteht."],
+    ["redox", "Zink + Kupferoxid: Was wird oxidiert, was reduziert?", "Zink wird oxidiert (nimmt Sauerstoff auf). Kupferoxid wird reduziert (gibt Sauerstoff ab)."],
+    ["redox", "Redox-Reaktion", "Reaktion, bei der Oxidation und Reduktion gleichzeitig ablaufen."],
+    ["redox", "Reaktionsschema: Metall A mit Oxid von Metall B", "Metall A + Oxid von B → Oxid von A + Metall B"],
+    ["redox", "Reduktionsmittel", "Stoff, der anderen Stoffen den Sauerstoff entreißt und dabei selbst oxidiert wird."],
+    ["redox", "Oxidationsmittel", "Stoff, der Sauerstoff an andere Stoffe abgibt und dabei selbst reduziert wird."],
+    ["kohle", "Reaktionsschema: Holzkohle und Kupferoxid", "Kupferoxid + Kohlenstoff → Kupfer + Kohlenstoffdioxid"],
+    ["kohle", "Wozu dient Kalkwasser?", "Nachweis von Kohlenstoffdioxid. Es wird milchig."],
+    ["kohle", "Beobachtungen beim Versuch mit Holzkohle und Kupferoxid", "Ein rötlicher Stoff (Kupfer) entsteht. Im Kalkwasser blubbert es und es wird milchig."],
+    ["kohle", "Reduktionsmittel im Versuch", "Kohlenstoff (Holzkohle). Er entreißt dem Kupferoxid den Sauerstoff und wird oxidiert."],
+    ["kohle", "Oxidationsmittel im Versuch", "Kupferoxid. Es gibt Sauerstoff ab und wird reduziert."],
+    ["dalton", "Element", "Reinstoff, der sich nicht in andere Stoffe zerlegen lässt."],
+    ["dalton", "Verbindung", "Reinstoff, der sich in andere Stoffe zerlegen lässt."],
+    ["dalton", "Atom", "Kleinstes Teilchen eines Elements. Atome verschiedener Elemente unterscheiden sich in Größe und Masse."],
+    ["dalton", "Molekül", "Teilchen aus mehreren fest verbundenen Atomen."],
+    ["dalton", "Einteilung der Stoffe", "Stoffe: Gemische (homogen, heterogen) und Reinstoffe. Reinstoffe: Verbindungen und Elemente. Elemente: Metalle und Nichtmetalle."],
+    ["dalton", "Aus welchen kleinsten Teilchen bestehen Salze wie Eisensulfat?", "Aus Ionen, nicht aus Atomen."],
+    ["wasser", "Ist Wasser ein Element oder eine Verbindung?", "Eine Verbindung aus Wasserstoff und Sauerstoff."],
+    ["wasser", "Calcium + Wasser: Beobachtung und Schluss", "Es sprudelt (Gas) und ein zweiter Stoff färbt das Wasser milchig. Es entstehen zwei Stoffe, also kann Wasser kein Element sein."],
+    ["wasser", "Magnesium im Wasserdampf: Was entsteht?", "Ein brennbares Gas (Wasserstoff) und Magnesiumoxid."],
+    ["wasser", "Eudiometer", "Messrohr für Gasvolumen, in dem Gasgemische mit einem Funken gezündet werden."],
+    ["wasser", "In welchem Volumenverhältnis reagieren Wasserstoff und Sauerstoff?", "2 : 1. Es reagieren 2 Volumenteile Wasserstoff mit 1 Volumenteil Sauerstoff zu Wasser."],
+    ["wasser", "7 mL Wasserstoff und 3 mL Sauerstoff werden gezündet. Restgas?", "1 mL Wasserstoff. Es reagieren 6 mL Wasserstoff mit 3 mL Sauerstoff."],
+    ["wasser", "5 mL Wasserstoff und 5 mL Sauerstoff werden gezündet. Restgas?", "2,5 mL Sauerstoff. Es reagieren 5 mL Wasserstoff mit 2,5 mL Sauerstoff."]
+  ].map(function (c) { return { t: c[0], f: c[1], b: c[2] }; });
+
+  var QUIZ = [
+    ["metalle", "Was entsteht, wenn Magnesium mit Sauerstoff reagiert?", ["Magnesiumoxid", "Magnesiumsulfid", "Magnesiumchlorid", "Magnesiumcarbonat"], 0, "Metall + Sauerstoff → Metalloxid, also Magnesiumoxid."],
+    ["metalle", "Welches Reaktionsschema beschreibt das Verbrennen eines Metalls?", ["Metalloxid → Metall + Sauerstoff", "Metall + Sauerstoff → Metalloxid", "Metall + Wasserstoff → Metalloxid", "Metalloxid + Metall → Sauerstoff"], 1, "Das Metall nimmt Sauerstoff auf und wird zum Metalloxid."],
+    ["metalle", "Oxidation ist ...", ["die Abgabe von Sauerstoff", "die Reaktion eines Stoffes mit Sauerstoff", "das Auflösen in Wasser", "die Zerlegung mit Strom"], 1, "Oxidation ist die Aufnahme von Sauerstoff."],
+    ["metalle", "Welches Metallpulver reagiert in der Brennerflamme am heftigsten?", ["Kupfer", "Eisen", "Zink", "Magnesium"], 3, "Die Reihenfolge von schwach nach heftig lautet Kupfer, Eisen, Zink, Aluminium, Magnesium."],
+    ["metalle", "Welches Metallpulver reagiert in der Brennerflamme am schwächsten?", ["Kupfer", "Aluminium", "Zink", "Magnesium"], 0, "Kupfer hat die geringste Reaktionsbereitschaft mit Sauerstoff."],
+    ["metalle", "Was zeigt die Reaktionsheftigkeit der Metallpulver?", ["Die Dichte der Metalle", "Die Reaktionsbereitschaft mit Sauerstoff", "Den Schmelzpunkt", "Die Leitfähigkeit"], 1, "Je heftiger die Reaktion, desto größer die Reaktionsbereitschaft."],
+    ["metalle", "Bei der Bildung eines Metalloxids wird viel Energie frei. Was folgt daraus?", ["Zur Zerlegung braucht man wenig Energie", "Zur Zerlegung braucht man viel Energie", "Das Oxid ist magnetisch", "Das Oxid ist ein Element"], 1, "Je größer der Energiebetrag bei der Bildung, desto mehr Energie braucht man zur Zerlegung."],
+    ["metalle", "Was bedeutet exotherm?", ["Es wird Energie aufgenommen", "Es wird Energie frei", "Es entsteht ein Gas", "Es entsteht ein Niederschlag"], 1, "Exotherme Reaktionen geben Energie ab."],
+    ["metalle", "Warum kommt Gold nicht als Erz vor?", ["Gold ist ein Edelmetall und kommt nicht in oxidierter Form vor", "Gold ist zu schwer", "Gold ist ein Gas", "Gold reagiert sofort mit Wasser"], 0, "Edelmetalle reagieren nicht oder äußerst langsam mit Sauerstoff."],
+    ["silberoxid", "Was entsteht beim starken Erhitzen von Silberoxid?", ["Silber und Sauerstoff", "Silber und Wasserstoff", "Silbersulfid", "Nur Wasserdampf"], 0, "Silberoxid → Silber + Sauerstoff."],
+    ["silberoxid", "Wie funktioniert die Glimmspanprobe?", ["Ein glimmender Span glüht im Gas auf: Sauerstoff", "Ein brennender Span erlischt mit einem Knall: Wasserstoff", "Das Gas trübt Kalkwasser: Kohlenstoffdioxid", "Der Span färbt sich blau: Stickstoff"], 0, "Sauerstoff fördert die Verbrennung, der Glimmspan glüht auf."],
+    ["silberoxid", "Reduktion ist ...", ["die Aufnahme von Sauerstoff", "die Abgabe von Sauerstoff", "das Schmelzen eines Metalls", "das Verdampfen von Wasser"], 1, "Bei der Reduktion wird aus einem Oxid Sauerstoff abgespalten."],
+    ["silberoxid", "Silberoxid wird zu Silber. Wie nennt man diesen Vorgang?", ["Oxidation", "Reduktion", "Verbrennung", "Synthese von Wasser"], 1, "Silberoxid gibt Sauerstoff ab, es wird reduziert."],
+    ["silberoxid", "Beim Erhitzen von Silberoxid glüht der Glimmspan auf. Was folgt daraus?", ["Sauerstoff wurde freigesetzt", "Wasserstoff wurde freigesetzt", "Kohlenstoffdioxid wurde freigesetzt", "Es ist nichts entstanden"], 0, "Die Glimmspanprobe ist positiv, also ist Sauerstoff entstanden."],
+    ["silberoxid", "Wie verändert sich das Silberoxid beim Erhitzen?", ["Es wird von schwarz zu gräulich", "Es wird von weiß zu rot", "Es verändert sich nicht", "Es löst sich auf"], 0, "Das schwarze Silberoxid wird zu gräulichem Silber."],
+    ["redox", "Welches Metall ist am unedelsten?", ["Magnesium", "Zink", "Eisen", "Kupfer"], 0, "Magnesium steht in der Redoxreihe ganz links bei den unedlen Metallen."],
+    ["redox", "Läuft Zink + Kupferoxid ab?", ["Ja, Zink ist unedler als Kupfer", "Nein, Zink ist edler als Kupfer", "Nein, Zink reagiert nie mit Oxiden", "Nur mit Wasser"], 0, "Zink nimmt dem Kupferoxid den Sauerstoff weg: Zinkoxid + Kupfer."],
+    ["redox", "Läuft Kupfer + Zinkoxid ab?", ["Ja", "Nein, Kupfer ist edler als Zink", "Ja, es entsteht Kupferoxid und Zink", "Nur beim Erhitzen mit Wasser"], 1, "Kupfer ist edler und kann dem Zinkoxid den Sauerstoff nicht entreißen."],
+    ["redox", "Läuft Aluminium + Eisenoxid ab?", ["Ja, Aluminium ist unedler als Eisen", "Nein, Aluminium ist edler als Eisen", "Nur mit Kupfer", "Nein, Aluminium reagiert nicht mit Oxiden"], 0, "Aluminium steht links von Eisen: Aluminiumoxid + Eisen."],
+    ["redox", "Mit welchem Metall reagiert Magnesiumoxid?", ["Mit Aluminium", "Mit Zink", "Mit keinem der anderen Metalle", "Mit Kupfer"], 2, "Magnesium ist das unedelste Metall der Reihe, kein anderes kann ihm den Sauerstoff entreißen."],
+    ["redox", "Zink + Kupferoxid → Zinkoxid + Kupfer. Was wird reduziert?", ["Zink", "Kupferoxid", "Zinkoxid", "Kupfer"], 1, "Kupferoxid gibt Sauerstoff ab und wird zu Kupfer reduziert."],
+    ["redox", "Was ist eine Redox-Reaktion?", ["Reaktion, bei der nur Sauerstoff aufgenommen wird", "Reaktion, bei der Reduktion und Oxidation gleichzeitig ablaufen", "Reaktion, bei der Wasser entsteht", "Zerlegung eines Stoffes durch Strom"], 1, "Der Sauerstoff wechselt von einem Stoff zum anderen."],
+    ["redox", "Eisen + Kupferoxid: Warum ist das Produkt nicht mehr magnetisch?", ["Es liegt kein reines Eisen mehr vor", "Kupfer ist unmagnetisch und verdrängt alles", "Die Wärme zerstört den Magneten", "Es ist ein Gas entstanden"], 0, "Das Eisen hat Sauerstoff aufgenommen und ist zu Eisenoxid geworden."],
+    ["redox", "Was gilt für ein Reduktionsmittel?", ["Es gibt Sauerstoff an andere Stoffe ab", "Es entreißt anderen Stoffen Sauerstoff und wird dabei selbst oxidiert", "Es reagiert nicht", "Es ist immer ein Gas"], 1, "Das Reduktionsmittel reduziert den anderen Stoff und wird selbst oxidiert."],
+    ["redox", "Was gilt für ein Oxidationsmittel?", ["Es gibt Sauerstoff ab und wird dabei selbst reduziert", "Es nimmt Sauerstoff auf", "Es ist immer ein Metall", "Es bleibt unverändert"], 0, "Das Oxidationsmittel oxidiert den anderen Stoff und wird selbst reduziert."],
+    ["kohle", "Wozu dient Kalkwasser?", ["Nachweis von Sauerstoff", "Nachweis von Wasserstoff", "Nachweis von Kohlenstoffdioxid", "Zum Kühlen des Reagenzglases"], 2, "Kalkwasser wird milchig, wenn Kohlenstoffdioxid eingeleitet wird."],
+    ["kohle", "Welches Schema passt zum Versuch mit Holzkohle und Kupferoxid?", ["Kupferoxid + Kohlenstoff → Kupfer + Kohlenstoffdioxid", "Kupfer + Kohlenstoff → Kupferoxid", "Kupferoxid → Kupfer + Kohlenstoff", "Kohlenstoff + Sauerstoff → Kupferoxid"], 0, "Kohlenstoff entreißt dem Kupferoxid den Sauerstoff."],
+    ["kohle", "Was ist in diesem Versuch das Reduktionsmittel?", ["Kupferoxid", "Kupfer", "Kohlenstoff", "Kalkwasser"], 2, "Kohlenstoff entreißt dem Kupferoxid Sauerstoff und wird selbst oxidiert."],
+    ["kohle", "Was ist in diesem Versuch das Oxidationsmittel?", ["Kupferoxid", "Kohlenstoff", "Kohlenstoffdioxid", "Das Reagenzglas"], 0, "Kupferoxid gibt Sauerstoff ab und wird selbst reduziert."],
+    ["kohle", "Was beobachtest du im Kalkwassergefäß?", ["Es blubbert und wird milchig", "Es wird blau", "Es passiert nichts", "Es verdampft sofort"], 0, "Das entstehende Gas ist Kohlenstoffdioxid, es trübt das Kalkwasser."],
+    ["dalton", "Was ist ein Atom?", ["Ein Stoff aus mehreren Elementen", "Das kleinste Teilchen eines Elements", "Ein Teilchen aus mehreren Molekülen", "Eine Mischung aus Gasen"], 1, "Zum Beispiel ist das Kupferatom das kleinste Teilchen von Kupfer."],
+    ["dalton", "Was ist ein Element?", ["Reinstoff, der sich nicht in andere Stoffe zerlegen lässt", "Reinstoff, der sich in andere Stoffe zerlegen lässt", "Ein Gemisch", "Ein Molekül aus Wasser"], 0, "Elemente lassen sich chemisch nicht weiter zerlegen."],
+    ["dalton", "Was ist eine Verbindung?", ["Reinstoff, der sich nicht zerlegen lässt", "Reinstoff, der sich in andere Stoffe zerlegen lässt", "Ein einzelnes Atom", "Ein Gemisch aus Metallen"], 1, "Zinkiodid zum Beispiel lässt sich in Zink und Iod zerlegen."],
+    ["dalton", "Was ist ein Molekül?", ["Ein Teilchen aus mehreren fest verbundenen Atomen", "Ein einzelnes Atom", "Ein Gemisch aus Gasen", "Ein Metall"], 0, "Moleküle bestehen aus mehreren verbundenen Atomen."],
+    ["dalton", "Welcher dieser Stoffe ist eine Verbindung?", ["Eisen", "Schwefel", "Kupferoxid", "Sauerstoff"], 2, "Kupferoxid besteht aus Kupfer und Sauerstoff und lässt sich zerlegen."],
+    ["dalton", "Kupferatome und Schwefelatome unterscheiden sich in ...", ["Größe und Masse", "nur in der Farbe", "gar nicht", "der Anzahl der Elemente"], 0, "Atome verschiedener Elemente haben unterschiedliche Größe und Masse."],
+    ["dalton", "Eisen und Iod reagieren zu Eisenidoid. Was sind Eisen, Iod und das Produkt?", ["Eisen und Iod sind Elemente, das Produkt ist eine Verbindung", "Alle drei sind Elemente", "Alle drei sind Verbindungen", "Eisen ist eine Verbindung, Iod ein Element"], 0, "Aus zwei Elementen entsteht eine Verbindung."],
+    ["dalton", "Eisensulfat ist ein Salz. Woraus bestehen seine kleinsten Teilchen?", ["Aus Atomen", "Aus Ionen", "Aus Molekülen", "Aus Elementen"], 1, "Die kleinsten Teilchen von Salzen heißen Ionen."],
+    ["dalton", "Zu welcher Gruppe gehören Reinstoffe?", ["Zu den Verbindungen und Elementen", "Zu den homogenen Gemischen", "Zu den heterogenen Gemischen", "Nur zu den Metallen"], 0, "Reinstoffe teilen sich in Verbindungen und Elemente."],
+    ["wasser", "Ist Wasser ein Element oder eine Verbindung?", ["Element, weil es flüssig ist", "Verbindung aus Wasserstoff und Sauerstoff", "Element, weil es rein ist", "Weder noch, es ist ein Gemisch"], 1, "Wasser lässt sich in Wasserstoff und Sauerstoff zerlegen."],
+    ["wasser", "Calcium reagiert mit Wasser, es sprudelt und das Wasser wird milchig. Was folgt daraus?", ["Wasser kann kein Element sein, weil zwei Stoffe entstehen", "Wasser ist ein Element", "Calcium ist ein Gas", "Es ist nichts passiert"], 0, "Aus einem Element und Calcium könnte nur ein Stoff entstehen."],
+    ["wasser", "Magnesium verbrennt in Wasserdampf. Welches Gas entsteht?", ["Ein brennbares Gas, Wasserstoff", "Sauerstoff", "Kohlenstoffdioxid", "Stickstoff"], 0, "Magnesium nimmt den Sauerstoff aus dem Wasser auf, Wasserstoff wird frei."],
+    ["wasser", "In welchem Volumenverhältnis reagieren Wasserstoff und Sauerstoff zu Wasser?", ["1 : 1", "2 : 1", "1 : 2", "3 : 1"], 1, "2 Volumenteile Wasserstoff reagieren mit 1 Volumenteil Sauerstoff."],
+    ["wasser", "Im Eudiometer: 5 mL Wasserstoff und 5 mL Sauerstoff werden gezündet. Restgas?", ["2,5 mL Sauerstoff", "5 mL Sauerstoff", "2,5 mL Wasserstoff", "Kein Restgas"], 0, "5 mL Wasserstoff brauchen 2,5 mL Sauerstoff, 2,5 mL Sauerstoff bleiben."],
+    ["wasser", "Im Eudiometer: 7 mL Wasserstoff und 3 mL Sauerstoff werden gezündet. Restgas?", ["1 mL Wasserstoff", "1 mL Sauerstoff", "4 mL Wasserstoff", "Kein Restgas"], 0, "3 mL Sauerstoff brauchen 6 mL Wasserstoff, 1 mL Wasserstoff bleibt."],
+    ["wasser", "Im Eudiometer: 6 mL Wasserstoff und 3 mL Sauerstoff werden gezündet. Restgas?", ["Kein Restgas", "3 mL Wasserstoff", "3 mL Sauerstoff", "1 mL Wasserstoff"], 0, "6 mL und 3 mL passen genau im Verhältnis 2 : 1."],
+    ["wasser", "9 Volumenteile Wasserstoff und 1 Volumenteil Sauerstoff werden gezündet. Was bleibt übrig?", ["7 Volumenteile Wasserstoff", "8 Volumenteile Wasserstoff", "1 Volumenteil Sauerstoff", "Nichts"], 0, "1 VT Sauerstoff braucht 2 VT Wasserstoff, 7 VT Wasserstoff bleiben."]
+  ].map(function (q) { return { t: q[0], q: q[1], o: q[2], a: q[3], e: q[4] }; });
+
+  /* ---------- Fortschritt ---------- */
+  function doneCount(topic) {
+    return topic.goals.filter(function (g) { return state.goals[g.id]; }).length;
+  }
+  function updateProgress() {
+    var n = TOPICS.reduce(function (s, t) { return s + doneCount(t); }, 0);
+    var pct = Math.round((n / TOTAL_GOALS) * 100);
+    $("bar").style.width = pct + "%";
+    $("bar-wrap").setAttribute("aria-valuenow", pct);
+    $("prog-text").textContent = n + " von " + TOTAL_GOALS + " Lernzielen sicher";
+    TOPICS.forEach(function (t) {
+      var c = $("chip-" + t.id);
+      if (c) c.textContent = doneCount(t) + "/" + t.goals.length;
+    });
+  }
+
+  /* ---------- Themen ---------- */
+  function renderTopics() {
+    var html = TOPICS.map(function (t) {
+      var goals = t.goals.map(function (g) {
+        return '<div class="goal"><input type="checkbox" id="c-' + g.id + '" aria-label="Kann ich: ' + g.t.replace(/"/g, "") + '"' + (state.goals[g.id] ? " checked" : "") + '>' +
+          '<details><summary>' + g.t + '</summary><div class="ans">' + g.a + '</div></details></div>';
+      }).join("");
+      return '<article class="card"><div class="topic-head"><h2>' + t.name + '</h2><span class="chip" id="chip-' + t.id + '"></span></div>' +
+        '<p class="merk">' + t.merk + '</p>' + goals + '</article>';
+    }).join("");
+    $("p-themen").innerHTML = html;
+    $("p-themen").addEventListener("change", function (e) {
+      var el = e.target;
+      if (el.type !== "checkbox") return;
+      state.goals[el.id.slice(2)] = el.checked;
+      save();
+      updateProgress();
+    });
+    updateProgress();
+  }
+
+  /* ---------- Filter-Chips ---------- */
+  function renderFilters(container, current, onPick) {
+    var opts = [["alle", "Alle Themen"]].concat(TOPICS.map(function (t) { return [t.id, t.name.split(":")[0].replace("Reaktion von ", "").replace("Herstellung von ", "")]; }));
+    container.innerHTML = opts.map(function (o) {
+      return '<button class="filter" type="button" data-id="' + o[0] + '" aria-pressed="' + (o[0] === current) + '">' + o[1] + "</button>";
+    }).join("");
+    container.onclick = function (e) {
+      var b = e.target.closest(".filter");
+      if (!b) return;
+      onPick(b.getAttribute("data-id"));
+    };
+  }
+
+  /* ---------- Karteikarten ---------- */
+  var cardState = { topic: "alle", queue: [], flipped: false, known: 0, total: 0 };
+  function startCards(topic) {
+    cardState.topic = topic;
+    var pool = CARDS.filter(function (c) { return topic === "alle" || c.t === topic; });
+    cardState.queue = shuffle(pool);
+    cardState.total = pool.length;
+    cardState.known = 0;
+    cardState.flipped = false;
+    renderFilters($("card-filters"), topic, startCards);
+    renderCard();
+  }
+  function renderCard() {
+    var s = cardState, area = $("card-area");
+    if (!s.queue.length) {
+      area.innerHTML = '<div class="card"><h3 class="sec">Stapel geschafft</h3><p>Du hast alle ' + s.total + ' Karten gewusst.</p><button class="btn primary" type="button" id="again">Nochmal mischen</button></div>';
+      $("again").onclick = function () { startCards(s.topic); };
+      return;
+    }
+    var c = s.queue[0];
+    area.innerHTML =
+      '<div class="meta">Noch ' + s.queue.length + " offen · gewusst: " + s.known + " von " + s.total + "</div>" +
+      '<button type="button" class="flash' + (s.flipped ? " back" : "") + '" id="flash" aria-label="Karte umdrehen">' +
+      '<span class="side">' + (s.flipped ? "Antwort" : "Frage · tippen zum Umdrehen") + "</span>" +
+      '<span class="txt">' + (s.flipped ? c.b : c.f) + "</span></button>" +
+      '<div class="row"><button class="btn" type="button" id="again-card"' + (s.flipped ? "" : " disabled") + '>Nochmal</button>' +
+      '<button class="btn primary" type="button" id="known"' + (s.flipped ? "" : " disabled") + '>Gewusst</button></div>';
+    $("flash").onclick = function () { s.flipped = !s.flipped; renderCard(); $("flash").focus(); };
+    $("again-card").onclick = function () { s.queue.push(s.queue.shift()); s.flipped = false; renderCard(); };
+    $("known").onclick = function () { s.queue.shift(); s.known++; s.flipped = false; renderCard(); };
+  }
+
+  /* ---------- Quiz ---------- */
+  var quiz = { topic: "alle", pool: [], i: 0, score: 0, wrong: [], answered: false, opts: [] };
+  function startQuiz(topic, customPool) {
+    quiz.topic = topic;
+    quiz.pool = shuffle(customPool || QUIZ.filter(function (q) { return topic === "alle" || q.t === topic; }));
+    quiz.i = 0; quiz.score = 0; quiz.wrong = []; quiz.answered = false;
+    renderFilters($("quiz-filters"), topic, function (id) { startQuiz(id); });
+    renderQuiz();
+  }
+  function renderQuiz() {
+    var area = $("quiz-area");
+    if (quiz.i >= quiz.pool.length) {
+      var n = quiz.pool.length;
+      var key = quiz.topic;
+      var prev = state.best[key] || 0;
+      var pct = Math.round((quiz.score / n) * 100);
+      var isFull = !quiz.retry;
+      if (isFull && pct > prev) { state.best[key] = pct; save(); }
+      var wrongHtml = quiz.wrong.length ? '<p>Das solltest du nochmal ansehen:</p><ul class="wrong-list">' + quiz.wrong.map(function (q) { return "<li>" + q.q + "</li>"; }).join("") + "</ul>" : "<p>Alles richtig. Stark.</p>";
+      area.innerHTML = '<div class="card"><div class="meta">Ergebnis</div><div class="score">' + quiz.score + " / " + n + "</div>" +
+        '<p class="meta" style="margin-top:8px">Bestwert für diese Auswahl: ' + (state.best[key] || pct) + " %</p>" + wrongHtml +
+        '<div class="row">' + (quiz.wrong.length ? '<button class="btn" type="button" id="retry">Nur Fehler wiederholen</button>' : "") +
+        '<button class="btn primary" type="button" id="restart">Neue Runde</button></div></div>';
+      var r = $("retry");
+      if (r) r.onclick = function () { quiz.retry = true; startQuiz(quiz.topic, quiz.wrong.slice()); };
+      $("restart").onclick = function () { quiz.retry = false; startQuiz(quiz.topic); };
+      return;
+    }
+    var q = quiz.pool[quiz.i];
+    if (!quiz.answered) quiz.opts = shuffle(q.o.map(function (t, k) { return { t: t, ok: k === q.a }; }));
+    area.innerHTML = '<div class="card"><div class="meta">Frage ' + (quiz.i + 1) + " von " + quiz.pool.length + " · " + quiz.score + ' richtig</div>' +
+      '<div class="q-text">' + q.q + '</div><div class="opts">' +
+      quiz.opts.map(function (o, k) { return '<button type="button" class="opt" data-k="' + k + '">' + o.t + "</button>"; }).join("") +
+      '</div><div id="fb"></div><div class="row"><button class="btn primary" type="button" id="next" hidden>' + (quiz.i + 1 === quiz.pool.length ? "Ergebnis zeigen" : "Weiter") + "</button></div></div>";
+    var btns = area.querySelectorAll(".opt");
+    Array.prototype.forEach.call(btns, function (b) {
+      b.onclick = function () {
+        if (quiz.answered) return;
+        quiz.answered = true;
+        var k = +b.getAttribute("data-k"), ok = quiz.opts[k].ok;
+        if (ok) quiz.score++; else quiz.wrong.push(q);
+        Array.prototype.forEach.call(btns, function (x, idx) {
+          x.disabled = true;
+          if (quiz.opts[idx].ok) x.classList.add("right");
+          else if (idx === k) x.classList.add("wrong");
+        });
+        $("fb").innerHTML = '<div class="fb"><strong class="' + (ok ? "ok" : "no") + '">' + (ok ? "Richtig." : "Nicht ganz.") + "</strong> " + q.e + "</div>";
+        $("next").hidden = false;
+        $("next").focus();
+      };
+    });
+    $("next").onclick = function () { quiz.i++; quiz.answered = false; renderQuiz(); };
+  }
+
+  /* ---------- Werkstatt ---------- */
+  var METALS = [
+    { n: "Magnesium", s: "Mg", o: "Magnesiumoxid" },
+    { n: "Aluminium", s: "Al", o: "Aluminiumoxid" },
+    { n: "Zink", s: "Zn", o: "Zinkoxid" },
+    { n: "Eisen", s: "Fe", o: "Eisenoxid" },
+    { n: "Kupfer", s: "Cu", o: "Kupferoxid" }
+  ];
+  function outcome(m, o) {
+    if (m === o) return { run: false, same: true };
+    return { run: m < o };
+  }
+  function reactionHtml(m, o) {
+    var M = METALS[m], O = METALS[o], r = outcome(m, o);
+    if (r.same) return '<div class="verdict stop">Keine Reaktion</div><p>Metall und Metalloxid gehören zum selben Metall. Hier gibt es nichts zu übertragen.</p>';
+    if (r.run) {
+      return '<div class="verdict go">Die Reaktion läuft ab</div>' +
+        '<p>' + M.n + " ist unedler als " + O.n + " und bindet Sauerstoff stärker.</p>" +
+        '<div class="schema"><span>' + M.n + " + " + O.o + " → " + M.o + " + " + O.n + "</span></div>" +
+        "<p>" + OX("Oxidation") + ": " + M.n + " nimmt Sauerstoff auf.<br>" + RED("Reduktion") + ": " + O.o + " gibt Sauerstoff ab.<br>" +
+        "Reduktionsmittel: " + M.n + " · Oxidationsmittel: " + O.o + "</p>";
+    }
+    return '<div class="verdict stop">Keine Reaktion</div><p>' + M.n + " ist edler als " + O.n + ". Es kann " + O.o + " den Sauerstoff nicht wegnehmen.</p>";
+  }
+  function renderWerkstatt() {
+    var opts = METALS.map(function (m, i) { return '<option value="' + i + '">' + m.n + "</option>"; }).join("");
+    $("sel-m").innerHTML = opts;
+    $("sel-o").innerHTML = METALS.map(function (m, i) { return '<option value="' + i + '">' + m.o + "</option>"; }).join("");
+    $("sel-m").value = "2"; $("sel-o").value = "4";
+    function upd() {
+      var m = +$("sel-m").value, o = +$("sel-o").value;
+      $("ws-result").innerHTML = reactionHtml(m, o);
+      $("reihe").innerHTML = METALS.map(function (x, i) {
+        var cls = (i === m ? " sel-m" : "") + (i === o ? " sel-o" : "");
+        var tag = (i === m ? '<span class="ox">Metall</span>' : "") + (i === m && i === o ? " · " : "") + (i === o ? '<span class="red">im Oxid</span>' : "");
+        return '<li class="' + cls.trim() + '"><span class="sym">' + x.s + "</span><span>" + x.n + '</span><span class="tag">' + tag + "</span></li>";
+      }).join("");
+    }
+    $("sel-m").onchange = upd; $("sel-o").onchange = upd;
+    upd();
+
+    /* Übung */
+    var tr = { m: 0, o: 0, done: false, right: 0, count: 0 };
+    function newPair() {
+      do { tr.m = Math.floor(Math.random() * METALS.length); tr.o = Math.floor(Math.random() * METALS.length); } while (tr.m === tr.o);
+      tr.done = false;
+      drawTrain();
+    }
+    function drawTrain(fb) {
+      var M = METALS[tr.m], O = METALS[tr.o];
+      $("train").innerHTML =
+        '<p class="meta">' + tr.right + " von " + tr.count + " richtig</p>" +
+        '<div class="q-text">' + M.n + " + " + O.o + ": Läuft die Reaktion ab?</div>" +
+        '<div class="row"><button class="btn" type="button" data-a="1"' + (tr.done ? " disabled" : "") + '>Ja</button><button class="btn" type="button" data-a="0"' + (tr.done ? " disabled" : "") + ">Nein</button></div>" +
+        (fb || "") + (tr.done ? '<div class="row" style="margin-top:14px"><button class="btn primary" type="button" id="tr-next">Nächste Aufgabe</button></div>' : "");
+      Array.prototype.forEach.call($("train").querySelectorAll("[data-a]"), function (b) {
+        b.onclick = function () {
+          var said = b.getAttribute("data-a") === "1";
+          var truth = outcome(tr.m, tr.o).run;
+          tr.count++; tr.done = true;
+          if (said === truth) tr.right++;
+          drawTrain('<div class="fb" style="margin-top:14px"><strong class="' + (said === truth ? "ok" : "no") + '">' + (said === truth ? "Richtig." : "Nicht ganz.") + "</strong></div>" +
+            '<div class="result">' + reactionHtml(tr.m, tr.o) + "</div>");
+          $("tr-next").focus();
+        };
+      });
+      var nx = $("tr-next");
+      if (nx) nx.onclick = newPair;
+    }
+    newPair();
+
+    /* Eudiometer */
+    function fmt(x) { return (Math.round(x * 100) / 100).toString().replace(".", ","); }
+    function eud() {
+      var h = Math.max(0, parseFloat($("v-h").value) || 0), o = Math.max(0, parseFloat($("v-o").value) || 0);
+      var rh = Math.min(h, 2 * o), ro = rh / 2;
+      var restH = h - rh, restO = o - ro;
+      var rest = restH > 0 ? fmt(restH) + " mL Wasserstoff" : restO > 0 ? fmt(restO) + " mL Sauerstoff" : "kein Restgas";
+      $("eud-result").innerHTML =
+        "<div>Vorher: " + fmt(h) + " mL Wasserstoff + " + fmt(o) + " mL Sauerstoff</div>" +
+        "<div>Es reagieren: " + fmt(rh) + " mL Wasserstoff mit " + fmt(ro) + " mL Sauerstoff zu Wasser</div>" +
+        "<div><strong>Nach der Zündung bleibt: " + rest + "</strong></div>";
+    }
+    $("v-h").oninput = eud; $("v-o").oninput = eud;
+    eud();
+  }
+
+  /* ---------- Jump & Run ---------- */
+  var game = (function () {
+    var W = 800, H = 360, G = 300, HB = G - 48; /* HB: Unterkante der hängenden Teile */
+    var cv = $("g-canvas"), ctx = cv.getContext("2d");
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr;
+    var SYMS = ["H", "O", "C", "S", "I", "Cu", "Fe", "Zn", "Al", "Mg", "Ca"];
+    var C = {};
+    function colors() {
+      var cs = getComputedStyle(document.documentElement);
+      ["--paper", "--fg", "--muted", "--line", "--accent", "--tint", "--ox", "--red", "--rule"].forEach(function (k) { C[k] = cs.getPropertyValue(k).trim(); });
+      C.mono = cs.getPropertyValue("--font-mono").trim() || "monospace";
+    }
+    colors();
+    try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", colors); } catch (e) {}
+
+    var mode = "idle", active = false, raf = 0, last = 0, tAnim = 0, cCount = 0;
+    var P, obs, speed, total, roundScore, sinceSpawn, nextGap, scroll;
+    var dyType = "", dyT = 0, dyObj = null;
+    var duckKey = false, duckBtn = false;
+    var breaks = 0, best = state.gameBest || 0, newBest = false;
+
+    function reset() {
+      P = { x: 90, y: G, vy: 0, w: 34, ground: true, duck: false };
+      obs = []; speed = 240; total = 0; roundScore = 0; sinceSpawn = 0; nextGap = 320; scroll = 0; newBest = false; dyObj = null;
+    }
+    reset();
+
+    /* ----- Anzeige ----- */
+    function hud() {
+      var dots = "";
+      for (var i = 0; i < 3; i++) dots += '<i class="' + (i < roundScore ? "on" : "") + '"></i>';
+      $("g-hud").innerHTML =
+        '<span class="hud-item">Bis zur Lernpause <span class="dots" aria-label="' + roundScore + ' von 3">' + dots + "</span></span>" +
+        '<span class="hud-item">Punkte <b>' + total + "</b></span>" +
+        '<span class="hud-item">Lernpausen <b>' + breaks + "</b></span>" +
+        '<span class="hud-item">Rekord <b>' + best + "</b></span>";
+    }
+    function setOverlay(title, btn, show) {
+      $("g-over-title").textContent = title;
+      $("g-start").textContent = btn;
+      $("g-over").hidden = show === false;
+    }
+
+    /* ----- Steuerung ----- */
+    function jump() {
+      if (P.ground) { P.vy = -860; P.ground = false; }
+    }
+    function begin() {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      if (mode === "paused") { mode = "run"; }
+      else { reset(); mode = "run"; }
+      setOverlay("", "", false);
+      last = performance.now();
+      hud();
+    }
+    function action() {
+      if (mode === "run") jump();
+      else if (mode === "idle" || mode === "over" || mode === "paused") begin();
+    }
+    function pause(title) {
+      if (mode === "run") { mode = "paused"; setOverlay(title || "Pause", "Weiter", true); }
+    }
+    function kill(type, o) {
+      mode = "dying"; dyType = type; dyT = 0; dyObj = o;
+    }
+    function finishDie() {
+      mode = "over";
+      if (total > best) { best = total; state.gameBest = best; save(); newBest = total > 0; }
+      var what = dyType === "burn" ? "Abgebrannt!" : "Getroffen!";
+      setOverlay(what + " " + total + (total === 1 ? " Punkt" : " Punkte") + (newBest ? " · neuer Rekord" : ""), "Nochmal", true);
+      hud();
+    }
+
+    /* ----- Spielwelt ----- */
+    function makeGround(x, small) {
+      if (Math.random() < 0.45) return { kind: "atom", x: x, w: 44, h: 44, passed: false, ph: Math.random() * 6 };
+      var tall = !small && Math.random() < 0.3;
+      return { kind: "sym", x: x, w: 46, h: tall ? 56 : 46, label: SYMS[Math.floor(Math.random() * SYMS.length)], passed: false, ph: 0 };
+    }
+    function makeHang(x) {
+      return { kind: "hang", sub: Math.random() < 0.5 ? "atom" : "sym", x: x, w: 46, h: 46, label: SYMS[Math.floor(Math.random() * SYMS.length)], passed: false, ph: Math.random() * 6 };
+    }
+    function spawn() {
+      sinceSpawn = 0;
+      nextGap = 340 + Math.random() * 220 + (speed - 240) * 0.8;
+      var lane = Math.random() < 0.4 ? "hang" : "ground";
+      var n = Math.random() < 0.25 ? 2 : 1, x = W + 40;
+      for (var i = 0; i < n; i++) {
+        var o = lane === "hang" ? makeHang(x) : makeGround(x, n === 2);
+        obs.push(o);
+        x += o.w + (lane === "hang" ? 50 + Math.random() * 20 : 22 + Math.random() * 12);
+      }
+    }
+    function update(dt) {
+      tAnim += dt;
+      scroll += speed * dt;
+      P.duck = duckKey || duckBtn;
+      P.vy += (P.duck && !P.ground ? 3600 : 2200) * dt;
+      P.y += P.vy * dt;
+      if (P.y >= G) { P.y = G; P.vy = 0; P.ground = true; } else { P.ground = false; }
+      speed = 240 + Math.min(60, total * 2.5);
+      sinceSpawn += speed * dt;
+      if (sinceSpawn >= nextGap) spawn();
+
+      var pl = P.x + 8, pr = P.x + P.w - 8, pt = P.y - (P.duck ? 28 : 68), pb = P.y - 2;
+      for (var i = 0; i < obs.length; i++) {
+        var o = obs[i];
+        o.x -= speed * dt;
+        var ol, or, ot, ob;
+        if (o.kind === "hang") { ol = o.x + 6; or = o.x + o.w - 6; ot = 0; ob = HB - 4; }
+        else { ol = o.x + 8; or = o.x + o.w - 8; ot = G - o.h + 8; ob = G; }
+        if (pl < or && pr > ol && pt < ob && pb > ot) {
+          kill(o.kind === "hang" && !P.duck ? "burn" : "hit", o);
+          return;
+        }
+        if (!o.passed && o.x + o.w < P.x - 4) {
+          o.passed = true;
+          total++; roundScore++;
+          if (roundScore >= 3) { hud(); startLearn(); return; }
+          hud();
+        }
+      }
+      obs = obs.filter(function (o) { return o.x + o.w > -30; });
+    }
+
+    /* ----- Zeichnen ----- */
+    function rr(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    }
+    function flame(cx, yb, h, w, phase) {
+      var sway = Math.sin(tAnim * 14 + phase) * 2.2;
+      function shape(hh, ww) {
+        ctx.beginPath();
+        ctx.moveTo(cx - ww / 2, yb);
+        ctx.bezierCurveTo(cx - ww / 2, yb - hh * 0.45, cx - ww * 0.1, yb - hh * 0.55, cx + sway, yb - hh);
+        ctx.bezierCurveTo(cx + ww * 0.1, yb - hh * 0.55, cx + ww / 2, yb - hh * 0.45, cx + ww / 2, yb);
+        ctx.closePath();
+      }
+      ctx.lineJoin = "round";
+      shape(h, w); ctx.fillStyle = "#ff9d2e"; ctx.fill(); ctx.strokeStyle = C["--fg"]; ctx.lineWidth = 2; ctx.stroke();
+      shape(h * 0.68, w * 0.56); ctx.fillStyle = "#ffe066"; ctx.fill();
+      shape(h * 0.32, w * 0.3); ctx.fillStyle = "#3b82f6"; ctx.fill();
+    }
+    function atomAt(cx, cy, o) {
+      ctx.lineWidth = 2;
+      [0.6, -0.6].forEach(function (rot, k) {
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+        ctx.strokeStyle = C["--red"]; ctx.beginPath(); ctx.ellipse(0, 0, 21, 8, 0, 0, Math.PI * 2); ctx.stroke();
+        var a = tAnim * 3.2 + o.ph + k * 3;
+        ctx.fillStyle = C["--red"]; ctx.strokeStyle = C["--fg"]; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(21 * Math.cos(a), 8 * Math.sin(a), 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+      ctx.fillStyle = C["--ox"]; ctx.strokeStyle = C["--fg"]; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    function labelAt(x, y, w, h, text) {
+      ctx.fillStyle = C["--fg"];
+      ctx.font = "700 " + (text.length > 1 ? 20 : 24) + "px " + C.mono;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(text, x + w / 2, y + h / 2 + 1);
+    }
+    function drawGround(o) {
+      if (o.kind === "atom") { atomAt(o.x + o.w / 2, G - o.h / 2, o); return; }
+      var y = G - o.h;
+      rr(o.x, y, o.w, o.h, 6);
+      ctx.fillStyle = C["--tint"]; ctx.fill();
+      ctx.strokeStyle = C["--fg"]; ctx.lineWidth = 3; ctx.stroke();
+      labelAt(o.x, y, o.w, o.h, o.label);
+    }
+    function drawHang(o) {
+      var top = HB - o.h, cx = o.x + o.w / 2;
+      ctx.strokeStyle = C["--fg"]; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, top + (o.sub === "atom" ? 15 : 3)); ctx.stroke();
+      if (o.sub === "atom") {
+        atomAt(cx, top + o.h / 2, o);
+      } else {
+        rr(o.x, top, o.w, o.h, 6);
+        ctx.fillStyle = C["--paper"]; ctx.fill();
+        ctx.setLineDash([6, 4]); ctx.strokeStyle = C["--fg"]; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(cx, top + 8, 2.5, 0, Math.PI * 2); ctx.fillStyle = C["--fg"]; ctx.fill();
+        labelAt(o.x, top + 8, o.w, o.h - 8, o.label);
+      }
+      if (mode === "dying" && dyType === "burn" && o === dyObj) {
+        var k = Math.min(1, dyT * 2);
+        rr(o.x - 2, top - 2, o.w + 4, o.h + 4, 8);
+        ctx.globalAlpha = 0.75 * k; ctx.fillStyle = C["--fg"]; ctx.fill(); ctx.globalAlpha = 1;
+        var fh = 22 + 30 * k;
+        flame(cx - 13, top + o.h, fh * 0.8, 16, 0);
+        flame(cx + 13, top + o.h, fh * 0.8, 16, 2);
+        flame(cx, top + o.h + 2, fh, 20, 1);
+      }
+    }
+    function drawPlayer() {
+      var cx = P.x + P.w / 2, duck = P.duck;
+      var bob = P.ground && mode === "run" ? -Math.abs(Math.sin(tAnim * 12)) * 2.5 : 0;
+      ctx.save(); ctx.translate(0, bob);
+      var y = P.y, tubeH = duck ? 20 : 34, tubeTop = y - 6 - tubeH;
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      /* Gaszufuhr */
+      ctx.fillStyle = C["--fg"]; rr(cx - 27, y - 15, 15, 7, 2); ctx.fill();
+      /* Fuß */
+      rr(cx - 17, y - 6, 34, 6, 3); ctx.fill();
+      /* Rohr */
+      rr(cx - 8, tubeTop, 16, tubeH, 2);
+      ctx.fillStyle = C["--tint"]; ctx.fill(); ctx.strokeStyle = C["--fg"]; ctx.lineWidth = 3; ctx.stroke();
+      /* Luftregulierung */
+      rr(cx - 10, y - 6 - (duck ? 12 : 16), 20, 6, 2);
+      ctx.fillStyle = C["--accent"]; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+      /* Gesicht */
+      ctx.fillStyle = C["--fg"]; ctx.strokeStyle = C["--fg"]; ctx.lineWidth = 2;
+      if (duck) {
+        ctx.beginPath(); ctx.moveTo(cx - 6, tubeTop + 5); ctx.lineTo(cx - 1.5, tubeTop + 5); ctx.moveTo(cx + 1.5, tubeTop + 5); ctx.lineTo(cx + 6, tubeTop + 5); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(cx - 3.5, tubeTop + 9, 2, 0, Math.PI * 2); ctx.arc(cx + 3.5, tubeTop + 9, 2, 0, Math.PI * 2); ctx.fill();
+      }
+      /* Flamme oder Rauch */
+      if (!duck) {
+        flame(cx, tubeTop, 30 + Math.sin(tAnim * 18) * 3, 16, 0);
+      } else {
+        ctx.strokeStyle = C["--muted"]; ctx.lineWidth = 2;
+        for (var k = 0; k < 2; k++) {
+          ctx.beginPath();
+          for (var s = 0; s <= 16; s += 2) {
+            var px = cx - 2 + k * 5 + Math.sin(tAnim * 6 + s * 0.5 + k) * 3;
+            if (s === 0) ctx.moveTo(px, tubeTop - 2); else ctx.lineTo(px, tubeTop - 2 - s);
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    function draw() {
+      if (++cCount % 30 === 0) colors();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = C["--paper"]; ctx.fillRect(0, 0, W, H);
+      /* Karo-Hintergrund wie im Heft, scrollt mit */
+      ctx.strokeStyle = C["--line"]; ctx.lineWidth = 1;
+      var off = scroll % 40;
+      ctx.beginPath();
+      for (var x = -off; x < W; x += 40) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, G); }
+      for (var y = 20; y < G; y += 40) { ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); }
+      ctx.stroke();
+      ctx.fillStyle = C["--tint"]; ctx.fillRect(0, G, W, H - G);
+      ctx.fillStyle = C["--fg"]; ctx.fillRect(0, G, W, 3);
+      ctx.strokeStyle = C["--rule"]; ctx.lineWidth = 2;
+      var off2 = scroll % 60;
+      ctx.beginPath();
+      for (var gx = -off2; gx < W; gx += 60) { ctx.moveTo(gx, G + 22); ctx.lineTo(gx + 24, G + 22); }
+      ctx.stroke();
+      /* Decke */
+      ctx.fillStyle = C["--fg"]; ctx.fillRect(0, 0, W, 4);
+      obs.forEach(function (o) { if (o.kind === "hang") drawHang(o); else drawGround(o); });
+      drawPlayer();
+    }
+
+    /* ----- Lernpause ----- */
+    var learn = { tid: null, deck: [], i: 0, flipped: false };
+    function startLearn() {
+      mode = "learn"; breaks++; roundScore = 0;
+      learn = { tid: null, deck: [], i: 0, flipped: false };
+      $("g-run").hidden = true; $("g-learn").hidden = false;
+      hud(); renderLearn();
+      var top = $("g-hud").getBoundingClientRect().top + window.pageYOffset - 70;
+      window.scrollTo(0, Math.max(0, top));
+    }
+    function resume() {
+      $("g-learn").hidden = true; $("g-run").hidden = false;
+      obs = []; sinceSpawn = 0; nextGap = 520; P.y = G; P.vy = 0; P.ground = true;
+      mode = "run"; last = performance.now();
+      hud();
+    }
+    function pickTopic(id) {
+      learn.tid = id;
+      learn.deck = shuffle(CARDS.filter(function (c) { return c.t === id; }));
+      learn.i = 0; learn.flipped = false;
+      renderLearn();
+    }
+    function renderLearn() {
+      var el = $("g-learn"), L = learn;
+      if (!L.tid) {
+        el.innerHTML = '<div class="card"><h3 class="sec">Lernpause: Was willst du lernen?</h3><p>Du hast 3 Punkte geholt. Such dir ein Thema aus, danach geht es weiter.</p>' +
+          '<div class="topicgrid">' + TOPICS.map(function (t) {
+            return '<button type="button" class="tbtn" data-id="' + t.id + '"><span class="tn">' + t.name + '</span><span class="chip">' + t.tag + "</span></button>";
+          }).join("") + '</div><div class="row" style="margin-top:16px"><button class="btn" type="button" id="l-rand">Überrasch mich</button></div></div>';
+        el.onclick = function (e) {
+          var b = e.target.closest(".tbtn");
+          if (b) pickTopic(b.getAttribute("data-id"));
+        };
+        $("l-rand").onclick = function () { pickTopic(TOPICS[Math.floor(Math.random() * TOPICS.length)].id); };
+        return;
+      }
+      var t = TOPIC_BY_ID[L.tid], c = L.deck[L.i];
+      el.onclick = null;
+      el.innerHTML = '<div class="card"><div class="topic-head"><h3 class="sec" style="flex:1 1 220px;margin:0">' + t.name + '</h3><span class="chip">Karte ' + (L.i + 1) + " von " + L.deck.length + "</span></div>" +
+        '<p class="merk">' + t.merk + "</p>" +
+        '<button type="button" class="flash' + (L.flipped ? " back" : "") + '" id="l-flash" aria-label="Karte umdrehen"><span class="side">' + (L.flipped ? "Antwort" : "Frage · tippen zum Umdrehen") + '</span><span class="txt">' + (L.flipped ? c.b : c.f) + "</span></button>" +
+        '<div class="row"><button class="btn" type="button" id="l-next">Nächste Karte</button><button class="btn" type="button" id="l-other">Anderes Thema</button><button class="btn primary" type="button" id="l-go">Weiter rennen</button></div></div>';
+      $("l-flash").onclick = function () { L.flipped = !L.flipped; renderLearn(); $("l-flash").focus(); };
+      $("l-next").onclick = function () { L.i = (L.i + 1) % L.deck.length; L.flipped = false; renderLearn(); };
+      $("l-other").onclick = function () { learn = { tid: null, deck: [], i: 0, flipped: false }; renderLearn(); };
+      $("l-go").onclick = resume;
+    }
+
+    /* ----- Schleife ----- */
+    function frame(ts) {
+      if (!active) return;
+      var dt = Math.min(0.033, (ts - last) / 1000);
+      last = ts;
+      if (mode === "run") update(dt);
+      else if (mode === "dying") {
+        tAnim += dt; dyT += dt;
+        if (dyT > (dyType === "burn" ? 0.9 : 0.3)) finishDie();
+      } else { tAnim += dt; scroll += 40 * dt; }
+      if (mode !== "learn") draw();
+      raf = requestAnimationFrame(frame);
+    }
+
+    /* ----- Eingaben ----- */
+    function visible() { return !$("p-spiel").hidden; }
+    cv.addEventListener("pointerdown", function (e) { e.preventDefault(); action(); });
+    $("g-start").addEventListener("click", begin);
+    var jb = $("g-jump"), db = $("g-duck");
+    jb.addEventListener("pointerdown", function (e) { e.preventDefault(); action(); });
+    db.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); duckBtn = true;
+      try { db.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (n) { db.addEventListener(n, function () { duckBtn = false; }); });
+    [jb, db].forEach(function (b) { b.addEventListener("contextmenu", function (e) { e.preventDefault(); }); });
+    document.addEventListener("keydown", function (e) {
+      if (!visible() || mode === "learn") return;
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        e.preventDefault();
+        if (!e.repeat) action();
+      } else if (e.code === "ArrowDown" || e.code === "KeyS") {
+        e.preventDefault(); duckKey = true;
+      }
+    });
+    document.addEventListener("keyup", function (e) {
+      if (e.code === "ArrowDown" || e.code === "KeyS") duckKey = false;
+      if (visible() && mode !== "learn" && e.code === "Space") e.preventDefault();
+    });
+    window.addEventListener("blur", function () { duckKey = false; duckBtn = false; });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) pause("Pause"); });
+
+    hud();
+    setOverlay("Bereit?", "Start", true);
+
+    return {
+      enter: function () {
+        if (active) return;
+        active = true; colors(); last = performance.now();
+        raf = requestAnimationFrame(frame);
+      },
+      leave: function () {
+        active = false; cancelAnimationFrame(raf);
+        duckKey = false; duckBtn = false;
+        pause("Pause");
+      }
+    };
+  })();
+
+  /* ---------- Tabs ---------- */
+  var TABS = ["themen", "karten", "quiz", "werkstatt", "spiel"];
+  function showTab(id) {
+    TABS.forEach(function (t) {
+      $("p-" + t).hidden = t !== id;
+      $("t-" + t).setAttribute("aria-selected", t === id ? "true" : "false");
+    });
+    if (id === "spiel") game.enter(); else game.leave();
+    window.scrollTo(0, 0);
+  }
+  TABS.forEach(function (t) { $("t-" + t).onclick = function () { showTab(t); }; });
+
+  /* ---------- Start ---------- */
+  renderTopics();
+  startCards("alle");
+  startQuiz("alle");
+  renderWerkstatt();
+  var h = (location.hash || "").replace("#", "");
+  if (TABS.indexOf(h) > -1) showTab(h);
+})();
+</script>
+
+</body></html>

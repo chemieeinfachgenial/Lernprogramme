@@ -1,0 +1,1882 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Klausurtrainer Chemie 11</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: Klausurbogen. Kompetenzen als Startseite, danach Lernen, Karten, Quiz, Werkstatt. Marker-Pink für Aktionen, Orange = Oxidation, Blaugrün = Reduktion. */
+:root {
+  --bg: #eef2f6;
+  --paper: #ffffff;
+  --fg: #101a33;
+  --muted: #53617a;
+  --line: #d8e0ea;
+  --rule: #b6c3d4;
+  --accent: #b3125c;
+  --accent-fg: #ffffff;
+  --tint: #e6edf5;
+  --hl: #fff1b0;
+  --ox: #b95410;
+  --ox-bg: #fdeede;
+  --red: #0a6a86;
+  --red-bg: #def2f7;
+  --ok: #17803d;
+  --bad: #c0261c;
+  --font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1520; --paper: #162131; --fg: #e8eef7; --muted: #9bacc3; --line: #223248; --rule: #35495f;
+    --accent: #ff86b8; --accent-fg: #2b0a1a; --tint: #1c2a3d; --hl: #4a4220;
+    --ox: #ffa566; --ox-bg: #3a2a1d; --red: #62cce8; --red-bg: #17323d;
+    --ok: #72e29c; --bad: #ff908a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1520; --paper: #162131; --fg: #e8eef7; --muted: #9bacc3; --line: #223248; --rule: #35495f;
+  --accent: #ff86b8; --accent-fg: #2b0a1a; --tint: #1c2a3d; --hl: #4a4220;
+  --ox: #ffa566; --ox-bg: #3a2a1d; --red: #62cce8; --red-bg: #17323d;
+  --ok: #72e29c; --bad: #ff908a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 56px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+.wrap { max-width: 840px; margin: 0 auto; }
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h4 { font-size: 17px; font-weight: 800; margin: 18px 0 6px; }
+p { margin: 0 0 10px; }
+ul, ol { margin: 0 0 10px; padding-left: 22px; }
+li { margin-bottom: 3px; }
+sub, sup { font-size: .72em; line-height: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ox { color: var(--ox); font-weight: 600; }
+.rd { color: var(--red); font-weight: 600; }
+.mono { font-family: var(--font-mono); }
+.muted { color: var(--muted); }
+
+/* Kopf */
+.head { padding: 30px 0 16px; display: grid; gap: 12px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: clamp(34px, 8vw, 54px); font-weight: 800; letter-spacing: -.02em; }
+.sub { color: var(--muted); max-width: 56ch; margin: 0; }
+.prog { display: grid; gap: 6px; max-width: 440px; }
+.bar { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+.prog-text { font-size: 15px; font-variant-numeric: tabular-nums; }
+
+/* Tabs */
+.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1.5px solid var(--rule); display: flex; gap: 2px; overflow-x: auto; margin-bottom: 20px; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { background: none; border: 0; padding: 12px 14px; font-weight: 600; white-space: nowrap; color: var(--muted); border-bottom: 4px solid transparent; margin-bottom: -1.5px; }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.tab:hover { color: var(--fg); }
+
+/* Karten und Bausteine */
+.card { background: var(--paper); border: 1.5px solid var(--rule); border-radius: 10px; padding: 18px; min-width: 0; }
+[hidden] { display: none !important; }
+.stack { display: grid; gap: 16px; }
+.chip { font-family: var(--font-mono); font-size: 12px; padding: 2px 9px; border: 1.5px solid var(--rule); border-radius: 99px; background: var(--tint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.merk { background: var(--hl); border-radius: 6px; padding: 10px 14px; margin: 12px 0; }
+.merk p:last-child { margin-bottom: 0; }
+.eq { font-family: var(--font-mono); font-size: 15px; background: var(--tint); border-radius: 6px; padding: 10px 14px; margin: 8px 0 12px; display: grid; gap: 5px; overflow-x: auto; }
+.eq span { white-space: nowrap; }
+.tblw { overflow-x: auto; margin: 8px 0 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { border: 1px solid var(--rule); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--tint); font-weight: 600; }
+.btn { background: var(--paper); border: 1.5px solid var(--fg); border-radius: 8px; padding: 8px 16px; font-weight: 600; }
+.btn:hover { background: var(--tint); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.small { padding: 4px 12px; font-size: 15px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.filter { border: 1.5px solid var(--rule); background: var(--paper); border-radius: 99px; padding: 4px 13px; font-size: 15px; font-weight: 500; }
+.filter[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.note { font-size: 14px; color: var(--muted); margin-top: 12px; }
+.meta { color: var(--muted); font-size: 15px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+h3.sec { font-size: 21px; font-weight: 800; margin-bottom: 8px; }
+
+/* Kompetenzen */
+.grp { display: grid; gap: 0; margin-bottom: 20px; }
+.grp h2 { font-size: 13px; font-family: var(--font-mono); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-bottom: 6px; border-bottom: 1.5px solid var(--fg); }
+.comp { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 4px 10px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.comp input { width: 22px; height: 22px; margin: 3px 0 0; accent-color: var(--accent); }
+.comp label { font-size: 17px; font-weight: 500; cursor: pointer; }
+.comp .acts { grid-column: 2; display: flex; gap: 8px; flex-wrap: wrap; }
+.comp input:checked + label { color: var(--muted); }
+.info { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; margin-top: 8px; }
+.info .card { padding: 14px 16px; font-size: 16px; }
+.info h3 { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+.info p { margin: 0; }
+
+/* Lernen */
+details.learn { background: var(--paper); border: 1.5px solid var(--rule); border-radius: 10px; scroll-margin-top: 70px; }
+details.learn > summary { list-style: none; cursor: pointer; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; }
+details.learn > summary::-webkit-details-marker { display: none; }
+details.learn > summary .st { font-family: var(--font-display); font-weight: 800; font-size: 20px; flex: 1 1 240px; min-width: 0; }
+details.learn > summary::after { content: "▾"; color: var(--muted); }
+details.learn[open] > summary::after { content: "▴"; }
+details.learn[open] > summary { border-bottom: 1px solid var(--line); }
+.lbody { padding: 6px 18px 18px; }
+.lbody h4:first-child { margin-top: 10px; }
+
+/* Karteikarten */
+.flash { width: 100%; min-height: 200px; text-align: left; background: var(--paper); border: 1.5px solid var(--fg); border-radius: 12px; padding: 22px; display: grid; gap: 12px; align-content: start; margin-bottom: 18px; }
+.flash.back { background: var(--tint); }
+.flash .side { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.flash .txt { font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1.25; }
+.flash.back .txt { font-family: var(--font-body); font-size: 19px; font-weight: 400; line-height: 1.5; }
+
+/* Quiz */
+.q-text { font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.25; margin-bottom: 14px; }
+.opts { display: grid; gap: 10px; margin-bottom: 14px; }
+.opt { text-align: left; background: var(--paper); border: 1.5px solid var(--rule); border-radius: 8px; padding: 10px 14px; }
+.opt:hover:not(:disabled) { background: var(--tint); border-color: var(--fg); }
+.opt.right { background: var(--red-bg); border-color: var(--ok); }
+.opt.wrong { background: var(--ox-bg); border-color: var(--bad); }
+.opt:disabled { cursor: default; color: var(--fg); }
+.fb { padding: 10px 14px; border-left: 5px solid var(--accent); background: var(--tint); border-radius: 0 6px 6px 0; margin-bottom: 14px; }
+.fb strong.ok { color: var(--ok); }
+.fb strong.no { color: var(--bad); }
+.score { font-family: var(--font-display); font-size: 56px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.wrong-list { margin: 10px 0 16px; padding-left: 20px; }
+
+/* Werkstatt */
+.field { display: grid; gap: 4px; font-weight: 600; font-size: 15px; min-width: 0; }
+select, input[type="text"], input[type="number"] { font: inherit; padding: 8px 10px; background: var(--paper); color: var(--fg); border: 1.5px solid var(--fg); border-radius: 8px; width: 100%; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; margin-bottom: 14px; }
+.result { padding: 14px; border-radius: 8px; background: var(--tint); display: grid; gap: 8px; margin-top: 14px; min-width: 0; }
+.result .big { font-family: var(--font-mono); font-size: 24px; font-weight: 500; overflow-x: auto; white-space: nowrap; }
+.verdict { font-family: var(--font-display); font-size: 20px; font-weight: 800; }
+.verdict.go { color: var(--ok); }
+.verdict.stop { color: var(--bad); }
+.svgwrap { overflow-x: auto; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); }
+.svgwrap svg { display: block; min-width: 560px; width: 100%; height: auto; }
+.kasten { border: 1.5px dashed var(--rule); border-radius: 8px; padding: 12px 14px; margin-top: 14px; }
+.eqrow { display: flex; flex-wrap: wrap; gap: 8px 6px; align-items: center; font-family: var(--font-mono); font-size: 19px; margin: 12px 0; }
+.eqrow input { width: 58px; text-align: center; padding: 6px 4px; font-family: var(--font-mono); font-size: 18px; }
+.eqrow .plus { margin: 0 6px; }
+.cnt { display: flex; flex-wrap: wrap; gap: 6px; }
+.cnt span { font-family: var(--font-mono); font-size: 14px; border: 1.5px solid var(--rule); border-radius: 6px; padding: 2px 8px; }
+.cnt span.ok { border-color: var(--ok); background: var(--red-bg); }
+.cnt span.no { border-color: var(--bad); background: var(--ox-bg); }
+.ozrow { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin: 10px 0; }
+.ozrow .field { width: 120px; }
+.ozform { font-family: var(--font-mono); font-size: 28px; margin: 6px 0 4px; }
+.sel-ok { border-color: var(--ok); background: var(--red-bg); }
+.sel-no { border-color: var(--bad); background: var(--ox-bg); }
+.scale { display: flex; height: 22px; border-radius: 6px; overflow: hidden; border: 1.5px solid var(--fg); position: relative; margin: 22px 0 6px; }
+.scale i { display: block; height: 100%; }
+.scale .pin { position: absolute; top: -18px; transform: translateX(-50%); font-size: 12px; font-family: var(--font-mono); }
+.scale-lbl { display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); color: var(--muted); }
+.stepbox { display: grid; gap: 10px; }
+.step { border-left: 4px solid var(--rule); padding: 4px 0 4px 12px; }
+.step.open { border-left-color: var(--accent); }
+.step h4 { margin: 0 0 4px; }
+
+/* SVG-Klassen */
+.t { fill: var(--fg); font-family: var(--font-body); font-size: 14px; }
+.tm { fill: var(--muted); font-family: var(--font-body); font-size: 13px; }
+.tox { fill: var(--ox); font-family: var(--font-body); font-size: 14px; font-weight: 600; }
+.trd { fill: var(--red); font-family: var(--font-body); font-size: 14px; font-weight: 600; }
+.tb { font-weight: 600; }
+.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.ln { stroke: var(--fg); fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.dash { stroke: var(--muted); fill: none; stroke-width: 2; stroke-dasharray: 6 5; }
+.nuc { fill: var(--tint); stroke: var(--fg); stroke-width: 2; }
+.ring { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+.el { fill: var(--red); stroke: var(--fg); stroke-width: .8; }
+.elh { fill: var(--ox); stroke: var(--fg); stroke-width: .8; }
+.liqa { fill: var(--ox-bg); }
+.liqb { fill: var(--red-bg); }
+.glass { fill: none; stroke: var(--fg); stroke-width: 3; stroke-linejoin: round; }
+.arr { fill: var(--accent); }
+.ionp { fill: var(--paper); stroke: var(--fg); stroke-width: 1.5; }
+
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+.pfield { position: relative; height: 460px; overflow: hidden; border: 1.5px solid var(--line); border-radius: 10px; background: var(--tint); user-select: none; -webkit-user-select: none; }
+.pcenter { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; text-align: center; padding: 0 16px; z-index: 3; }
+.pname { font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 6vw, 34px); background: var(--paper); padding: 10px 18px; border: 1.5px solid var(--fg); border-radius: 10px; }
+.phud { position: absolute; top: 8px; left: 12px; right: 12px; font-family: var(--font-mono); font-size: 14px; color: var(--muted); z-index: 4; pointer-events: none; }
+.pover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: color-mix(in srgb, var(--bg) 88%, transparent); text-align: center; padding: 20px; z-index: 5; }
+.pover p { margin: 0; }
+.pwin { font-family: var(--font-display); font-weight: 800; font-size: clamp(26px, 7vw, 40px); line-height: 1.1; }
+.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+.fbtn { position: absolute; left: 0; top: 0; z-index: 2; min-width: 84px; min-height: 46px; padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--fg); background: var(--paper); color: var(--fg); font: 500 18px var(--font-mono); cursor: pointer; touch-action: manipulation; will-change: transform; white-space: nowrap; }
+.fbtn.fall { font: 600 17px var(--font-body); }
+.pmsg { min-height: 3.2em; margin-top: 10px; font-size: 16px; }
+.burner { position: absolute; bottom: 0; left: 50%; margin-left: -45px; width: 90px; height: 76px; z-index: 1; }
+.bfl { fill: #ff9f1c; } .bfl2 { fill: #4cc9f0; }
+.bt { fill: var(--rule); stroke: var(--fg); stroke-width: 2; }
+.flame { transform-origin: 50% 60%; animation: fl .25s infinite alternate; }
+@keyframes fl { from { transform: scale(1.03, .92); } to { transform: scale(.96, 1.06); } }
+.flare .flame { animation: none; transform: scale(1.6, 1.9); }
+@media (prefers-reduced-motion: reduce) { .flame { animation: none; } }
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">Jahrgang 11 · Chemie · Klausur</div>
+    <h1>Klausurtrainer Chemie 11</h1>
+    <p class="sub">Salze, Redoxreaktionen und galvanische Elemente. Hake ab, was du sicher kannst, und übe den Rest mit Erklärungen, Karteikarten, Quiz und Werkstatt.</p>
+    <div class="prog">
+      <div class="bar" role="progressbar" aria-label="Lernfortschritt" aria-valuemin="0" aria-valuemax="100" id="bar-wrap"><i id="bar"></i></div>
+      <div class="prog-text" id="prog-text"></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Bereiche">
+    <button class="tab" role="tab" id="t-kompetenzen" aria-selected="true" aria-controls="p-kompetenzen">Das kann ich</button>
+    <button class="tab" role="tab" id="t-lernen" aria-selected="false" aria-controls="p-lernen">Lernen</button>
+    <button class="tab" role="tab" id="t-karten" aria-selected="false" aria-controls="p-karten">Karteikarten</button>
+    <button class="tab" role="tab" id="t-quiz" aria-selected="false" aria-controls="p-quiz">Quiz</button>
+    <button class="tab" role="tab" id="t-werkstatt" aria-selected="false" aria-controls="p-werkstatt">Werkstatt</button>
+    <button class="tab" role="tab" id="t-spiele" aria-selected="false" aria-controls="p-spiele">Spiele</button>
+  </nav>
+
+  <main>
+    <section id="p-kompetenzen" role="tabpanel" aria-labelledby="t-kompetenzen"></section>
+    <section id="p-lernen" role="tabpanel" aria-labelledby="t-lernen" hidden class="stack"></section>
+    <section id="p-karten" role="tabpanel" aria-labelledby="t-karten" hidden>
+      <div class="filters" id="card-filters"></div>
+      <div id="card-area"></div>
+    </section>
+    <section id="p-quiz" role="tabpanel" aria-labelledby="t-quiz" hidden>
+      <div class="filters" id="quiz-filters"></div>
+      <div id="quiz-area"></div>
+    </section>
+    <section id="p-werkstatt" role="tabpanel" aria-labelledby="t-werkstatt" hidden>
+      <div class="filters" id="tool-filters"></div>
+      <div id="tool-area" class="stack"></div>
+    </section>
+    <section id="p-spiele" role="tabpanel" aria-labelledby="t-spiele" hidden>
+      <div class="filters" id="game-filters"></div>
+      <div id="game-area"></div>
+    </section>
+  </main>
+</div>
+
+<script>(function(){"use strict";
+/*PURE-START*/
+function chem(s) {
+  return String(s)
+    .replace(/_(\d+)/g, "<sub>$1</sub>")
+    .replace(/\^(\d*[+\-−])/g, function (m, x) { return "<sup>" + x.replace("-", "−") + "</sup>"; });
+}
+var SUBS = "₀₁₂₃₄₅₆₇₈₉", SUPS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+function uni(s) {
+  return String(s)
+    .replace(/_(\d+)/g, function (m, d) { return d.split("").map(function (c) { return SUBS[+c]; }).join(""); })
+    .replace(/\^(\d*)([+\-−])/g, function (m, d, sg) { return d.split("").map(function (c) { return SUPS[+c]; }).join("") + (sg === "+" ? "⁺" : "⁻"); });
+}
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function lcm(a, b) { return a / gcd(a, b) * b; }
+function fmt(x, d) { return (x < 0 ? "−" : "") + Math.abs(x).toFixed(d).replace(".", ","); }
+function roman(n) {
+  if (n === 0) return "0";
+  var r = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+  return (n > 0 ? "+" : "−") + r[Math.abs(n)];
+}
+function parseF(f) {
+  var i = 0;
+  function num() { var s = ""; while (i < f.length && /\d/.test(f[i])) { s += f[i]; i++; } return s ? parseInt(s, 10) : 1; }
+  function grp() {
+    var out = {};
+    while (i < f.length) {
+      var ch = f[i];
+      if (ch === "(") {
+        i++;
+        var inner = grp();
+        var n = num();
+        for (var k in inner) out[k] = (out[k] || 0) + inner[k] * n;
+      } else if (ch === ")") {
+        i++;
+        return out;
+      } else if (/[A-Z]/.test(ch)) {
+        var el = ch; i++;
+        while (i < f.length && /[a-z]/.test(f[i])) { el += f[i]; i++; }
+        var c = num();
+        out[el] = (out[el] || 0) + c;
+      } else { i++; }
+    }
+    return out;
+  }
+  return grp();
+}
+function countAtoms(terms) {
+  var tot = {};
+  terms.forEach(function (t) {
+    var c = parseF(t.f);
+    for (var k in c) tot[k] = (tot[k] || 0) + c[k] * t.coef;
+  });
+  return tot;
+}
+function isBalanced(left, right) {
+  var a = countAtoms(left), b = countAtoms(right), keys = {};
+  Object.keys(a).concat(Object.keys(b)).forEach(function (k) { keys[k] = 1; });
+  return Object.keys(keys).every(function (k) { return (a[k] || 0) === (b[k] || 0); });
+}
+function dispF(f) { return f.replace(/([A-Za-z\)])(\d+)/g, "$1<sub>$2</sub>"); }
+
+/* Ionen */
+var CATS = [
+  { s: "Li", z: 1, n: "Lithium" }, { s: "Na", z: 1, n: "Natrium" }, { s: "K", z: 1, n: "Kalium" },
+  { s: "Ag", z: 1, n: "Silber", r: 1 }, { s: "NH_4", z: 1, n: "Ammonium", poly: 1 },
+  { s: "Mg", z: 2, n: "Magnesium" }, { s: "Ca", z: 2, n: "Calcium" }, { s: "Sr", z: 2, n: "Strontium" },
+  { s: "Ba", z: 2, n: "Barium" }, { s: "Zn", z: 2, n: "Zink", r: 1 }, { s: "Fe", z: 2, n: "Eisen", r: 1 },
+  { s: "Cu", z: 2, n: "Kupfer", r: 1 }, { s: "Pb", z: 2, n: "Blei", r: 1 },
+  { s: "Al", z: 3, n: "Aluminium" }, { s: "Fe", z: 3, n: "Eisen", r: 1 }
+];
+var ANS = [
+  { s: "F", z: 1, n: "fluorid" }, { s: "Cl", z: 1, n: "chlorid" }, { s: "Br", z: 1, n: "bromid" }, { s: "I", z: 1, n: "iodid" },
+  { s: "O", z: 2, n: "oxid" }, { s: "S", z: 2, n: "sulfid" },
+  { s: "NO_3", z: 1, n: "nitrat", poly: 1 }, { s: "OH", z: 1, n: "hydroxid", poly: 1 },
+  { s: "SO_4", z: 2, n: "sulfat", poly: 1 }, { s: "CO_3", z: 2, n: "carbonat", poly: 1 }
+];
+function catIon(c) { return c.s + "^" + (c.z > 1 ? c.z : "") + "+"; }
+function anIon(a) { return a.s + "^" + (a.z > 1 ? a.z : "") + "-"; }
+function saltName(c, a) {
+  var rom = ["", "I", "II", "III"];
+  return c.r ? c.n + "(" + rom[c.z] + ")-" + a.n : c.n + a.n;
+}
+function ionStr(ion, n) {
+  if (n === 1) return ion.s;
+  return ion.poly ? "(" + ion.s + ")_" + n : ion.s + "_" + n;
+}
+function saltCounts(c, a) { var n = lcm(c.z, a.z); return { nc: n / c.z, na: n / a.z, n: n }; }
+function saltMarkup(c, a) { var r = saltCounts(c, a); return ionStr(c, r.nc) + ionStr(a, r.na); }
+function normInput(s) {
+  return String(s).replace(/[\s_{}]/g, "").replace(/[₀-₉]/g, function (d) { return String(d.charCodeAt(0) - 8320); });
+}
+
+/* Schalenmodell */
+var AT = {
+  Li: { z: 3, a: 7, n: "Lithium", v: 1 }, Na: { z: 11, a: 23, n: "Natrium", v: 1 }, K: { z: 19, a: 39, n: "Kalium", v: 1 },
+  Mg: { z: 12, a: 24, n: "Magnesium", v: 2 }, Ca: { z: 20, a: 40, n: "Calcium", v: 2 }, Al: { z: 13, a: 27, n: "Aluminium", v: 3 },
+  N: { z: 7, a: 14, n: "Stickstoff", v: 3, an: "nitrid" }, O: { z: 8, a: 16, n: "Sauerstoff", v: 2, an: "oxid" },
+  F: { z: 9, a: 19, n: "Fluor", v: 1, an: "fluorid" }, S: { z: 16, a: 32, n: "Schwefel", v: 2, an: "sulfid" },
+  Cl: { z: 17, a: 35, n: "Chlor", v: 1, an: "chlorid" }
+};
+function shells(e) {
+  var out = [], caps = [2, 8, 8, 8];
+  for (var i = 0; i < caps.length && e > 0; i++) { var t = Math.min(caps[i], e); out.push(t); e -= t; }
+  return out;
+}
+function uc(sym, ch) {
+  if (!ch) return sym;
+  var m = Math.abs(ch);
+  return sym + (m > 1 ? SUPS[m] : "") + (ch > 0 ? "⁺" : "⁻");
+}
+function saltReaction(mSym, xSym) {
+  var M = AT[mSym], X = AT[xSym];
+  var n = lcm(M.v, X.v);
+  var nM = n / M.v, nX = n / X.v;
+  return { M: M, X: X, nM: nM, nX: nX, formula: mSym + (nM > 1 ? "_" + nM : "") + xSym + (nX > 1 ? "_" + nX : "") };
+}
+
+/* Redoxgleichung bauen: Metall + zweiatomiges Nichtmetall */
+var NM2 = {
+  O: { m: "O_2", c: 2, n: "Sauerstoff", an: "oxid" }, F: { m: "F_2", c: 1, n: "Fluor", an: "fluorid" },
+  Cl: { m: "Cl_2", c: 1, n: "Chlor", an: "chlorid" }, Br: { m: "Br_2", c: 1, n: "Brom", an: "bromid" }
+};
+function redoxBuild(mSym, xSym) {
+  var M = AT[mSym], X = NM2[xSym];
+  var zm = M.v, ex = 2 * X.c;
+  var n = lcm(zm, ex), fox = n / zm, fred = n / ex;
+  var nM = fox, nX = 2 * fred;
+  var rM = lcm(zm, X.c) / zm;
+  var k = nM / rM;
+  var salt = mSym + (rM > 1 ? "_" + rM : "") + xSym + ((lcm(zm, X.c) / X.c) > 1 ? "_" + (lcm(zm, X.c) / X.c) : "");
+  var cat = mSym + "^" + (zm > 1 ? zm : "") + "+";
+  var an = xSym + "^" + (X.c > 1 ? X.c : "") + "-";
+  var e = function (c) { return (c > 1 ? c + " " : "") + "e^-"; };
+  return {
+    n: n, fox: fox, fred: fred, zm: zm, ex: ex, k: k, salt: salt, cat: cat, an: an, X: X, M: M,
+    ox: mSym + " → " + cat + " + " + e(zm) + (fox > 1 ? "  | · " + fox : ""),
+    red: X.m + " + " + e(ex) + " → 2 " + an + (fred > 1 ? "  | · " + fred : ""),
+    total: (fox > 1 ? fox + " " : "") + mSym + " + " + (fred > 1 ? fred + " " : "") + X.m + " → " + (k > 1 ? k + " " : "") + salt
+  };
+}
+
+/* Redoxreihe und galvanisches Element */
+var MET = [
+  { s: "Zn", n: "Zink", z: 2, E: -0.763, sol: "Zink(II)-sulfat", an: "SO_4" },
+  { s: "Fe", n: "Eisen", z: 2, E: -0.440, sol: "Eisen(II)-sulfat", an: "SO_4" },
+  { s: "Pb", n: "Blei", z: 2, E: -0.126, sol: "Blei(II)-sulfat", an: "SO_4" },
+  { s: "Cu", n: "Kupfer", z: 2, E: 0.337, sol: "Kupfer(II)-sulfat", an: "SO_4" },
+  { s: "Ag", n: "Silber", z: 1, E: 0.799, sol: "Silber(I)-nitrat", an: "NO_3" }
+];
+function ionOf(m) { return m.s + "^" + (m.z > 1 ? m.z : "") + "+"; }
+function metalEq(ox, red) {
+  var n = lcm(ox.z, red.z), fox = n / ox.z, fred = n / red.z;
+  var e = function (c) { return (c > 1 ? c + " " : "") + "e^-"; };
+  return {
+    fox: fox, fred: fred, n: n,
+    ox: ox.s + " → " + ionOf(ox) + " + " + e(ox.z) + (fox > 1 ? "  | · " + fox : ""),
+    red: ionOf(red) + " + " + e(red.z) + " → " + red.s + (fred > 1 ? "  | · " + fred : ""),
+    total: (fox > 1 ? fox + " " : "") + ox.s + " + " + (fred > 1 ? fred + " " : "") + ionOf(red) + " → " + (fox > 1 ? fox + " " : "") + ionOf(ox) + " + " + (fred > 1 ? fred + " " : "") + red.s
+  };
+}
+/*PURE-END*/
+
+/* ---------- Kompetenzen ---------- */
+var COMPS = [
+  { g: "Salze und Ionen", items: [
+    { id: "k1", t: "Ich kann Verhältnisformeln von Salzen aufstellen, auch mit zusammengesetzten Ionen (NO_3^-, SO_4^2-, CO_3^2-, OH^-).", learn: "formel", tool: "formel" },
+    { id: "k2", t: "Ich kann erklären, was die römische Zahl in Klammern bedeutet, zum Beispiel bei Silber(I)-fluorid.", learn: "formel", tool: "formel" },
+    { id: "k3", t: "Ich kann die Begriffe Anion, Kation, Elektronendonator und Elektronenakzeptor erklären und anwenden.", learn: "ionen", tool: "schale" },
+    { id: "k4", t: "Ich kann Reaktionen im Schalenmodell darstellen.", learn: "ionen", tool: "schale" },
+    { id: "k5", t: "Ich kann die Eigenschaften von Salzen erklären: hohe Schmelzpunkte, Sprödigkeit, Leitfähigkeit in Lösung und Schmelze.", learn: "eigen", quiz: "eigen" },
+    { id: "k6", t: "Ich kann Reaktionsgleichungen aufstellen, zum Beispiel Natrium reagiert mit Sauerstoff zu Natriumoxid.", learn: "gleichung", tool: "gleichung" }
+  ] },
+  { g: "Bindungen", items: [
+    { id: "k7", t: "Ich kann mit der Elektronegativität den Bindungstyp ermitteln.", learn: "en", tool: "bindung" }
+  ] },
+  { g: "Redoxreaktionen", items: [
+    { id: "k8", t: "Ich kann die Begriffe Oxidation, Reduktion, Oxidationsmittel und Reduktionsmittel erklären.", learn: "redox", tool: "redoxbau" },
+    { id: "k9", t: "Ich kann Oxidationszahlen bestimmen und erkennen, ob eine Reaktion eine Redoxreaktion ist.", learn: "oz", tool: "oz" },
+    { id: "k10", t: "Ich kann eine Redoxreaktion aufstellen, Oxidation und Reduktion kennzeichnen und Oxidationsmittel und Reduktionsmittel zuordnen.", learn: "redox", tool: "redoxbau" },
+    { id: "k11", t: "Ich kann die Redoxreihe der Metalle anwenden: Ich weiß, wann eine Reaktion abläuft und wann nicht, und kann die Reaktionsgleichung aufstellen.", learn: "reihe", tool: "reihe" }
+  ] },
+  { g: "Galvanisches Element", items: [
+    { id: "k12", t: "Ich kann ein galvanisches Element zeichnen und die Vorgänge erklären.", learn: "galv", tool: "galv" },
+    { id: "k13", t: "Ich kann die Reaktionsgleichungen und die Kurzschreibweise (Zelldiagramm) aufstellen.", learn: "galv", tool: "galv" },
+    { id: "k14", t: "Ich kann die Zellspannung berechnen. Die Tabelle der Spannungsreihe bekomme ich in der Klausur.", learn: "galv", tool: "galv" }
+  ] }
+];
+
+/* ---------- Themen mit Lernseiten ---------- */
+var TOPICS = [
+  { id: "ionen", name: "Ionenbindung und Schalenmodell", short: "Ionenbindung", ks: ["k3", "k4"], html: `
+<p>Alle Atome streben eine <strong>volle Außenschale</strong> an (Edelgaskonfiguration, Oktettregel), weil das besonders stabil ist. Das gelingt durch Abgabe, Aufnahme oder gemeinsame Nutzung von Außenelektronen.</p>
+<h4>Ionenbindung</h4>
+<ul>
+<li>Sie entsteht zwischen <strong>Metallen und Nichtmetallen</strong>.</li>
+<li>Ein Metallatom gibt Valenzelektronen ab und wird zum positiv geladenen <strong>Kation</strong>. Es ist der <strong>Elektronendonator</strong>.</li>
+<li>Ein Nichtmetallatom nimmt diese Elektronen auf und wird zum negativ geladenen <strong>Anion</strong>. Es ist der <strong>Elektronenakzeptor</strong>.</li>
+<li>Entgegengesetzt geladene Ionen ziehen sich durch elektrostatische Anziehungskräfte an. Sie ordnen sich regelmäßig zu einem <strong>Ionengitter</strong>.</li>
+</ul>
+<h4>Beispiel: Natrium + Fluor → Natriumfluorid</h4>
+<div class="tblw"><table>
+<tr><th>Teilchen</th><th>Protonen</th><th>Neutronen</th><th>Elektronen</th><th>Schalen (K | L | M)</th></tr>
+<tr><td>Na-Atom</td><td>11</td><td>12</td><td>11</td><td>2 | 8 | 1</td></tr>
+<tr><td>F-Atom</td><td>9</td><td>10</td><td>9</td><td>2 | 7</td></tr>
+<tr><td>Na^+ (Kation)</td><td>11</td><td>12</td><td>10</td><td>2 | 8</td></tr>
+<tr><td>F^- (Anion)</td><td>9</td><td>10</td><td>10</td><td>2 | 8</td></tr>
+</table></div>
+<p>Das Natriumatom gibt ein Elektron ab und wird zu Na^+. Das Fluoratom nimmt es auf und wird zu F^-. Beide Ionen haben danach Edelgaskonfiguration. Die Zahl der Protonen und Neutronen ändert sich nicht, nur die Elektronen.</p>
+<div class="merk"><p><strong>Merke:</strong> Metallatome sind Elektronendonatoren, Nichtmetallatome sind Elektronenakzeptoren. Ionen entstehen durch Aufnahme und Abgabe von Elektronen.</p></div>
+<p>Zweites Beispiel aus dem Unterricht: Natrium (2 | 8 | 1) gibt ein Elektron an Chlor (2 | 8 | 7) ab. Es entstehen Na^+ (2 | 8) und Cl^- (2 | 8 | 8). In der Werkstatt zeichnest du solche Reaktionen für andere Elemente.</p>` },
+
+  { id: "eigen", name: "Eigenschaften der Salze", short: "Salzeigenschaften", ks: ["k5"], html: `
+<p>In einem Salzkristall sind sehr viele Ionen regelmäßig und dreidimensional angeordnet (<strong>Ionengitter</strong>). Jedes Ion ist von entgegengesetzt geladenen Ionen umgeben. Daraus ergeben sich drei typische Eigenschaften.</p>
+<h4>1. Hohe Schmelz- und Siedepunkte</h4>
+<p>Im Gitter wirken starke elektrostatische Anziehungskräfte zwischen den Ionen, und zwar in alle Richtungen. Um das Gitter aufzubrechen, ist viel Energie nötig, also eine hohe Temperatur.</p>
+<h4>2. Sprödigkeit</h4>
+<p>Wirkt eine Kraft und verschiebt sich eine Gitterschicht um einen Ionenabstand, stehen gleich geladene Ionen nebeneinander. Sie stoßen sich ab, und der Kristall zerspringt entlang einer Ebene.</p>
+<h4>3. Leitfähigkeit in Lösung und Schmelze</h4>
+<p>Strom braucht frei bewegliche Ladungsträger.</p>
+<ul>
+<li><strong>Fester Kristall:</strong> Die Ionen sitzen auf festen Gitterplätzen und können sich nicht bewegen. Festes Kochsalz leitet keinen Strom.</li>
+<li><strong>Schmelze oder Lösung:</strong> Das Gitter ist aufgelöst, die Ionen sind frei beweglich. Kationen wandern zum Minuspol, Anionen zum Pluspol. Die Ionen sind die Ladungsträger.</li>
+</ul>
+<div class="merk"><p><strong>Merke:</strong> Nicht die Elektronen, sondern die Ionen transportieren den Strom durch Salzlösungen und Salzschmelzen.</p></div>` },
+
+  { id: "formel", name: "Verhältnisformeln und römische Zahlen", short: "Verhältnisformeln", ks: ["k1", "k2"], html: `
+<p>Salze bestehen aus Ionen, nicht aus Molekülen. Die Formel gibt deshalb das <strong>kleinste ganzzahlige Verhältnis</strong> der Ionen an (Verhältnisformel). In CaF_2 kommen auf ein Ca^2+ zwei F^-.</p>
+<h4>So stellst du die Formel auf</h4>
+<ol>
+<li>Kation und Anion mit Ladung aufschreiben, Kation zuerst: Al^3+ und O^2-.</li>
+<li>Ladungen kreuzen: Der Betrag der Ladung des einen Ions wird zum Index des anderen. Hier: Al_2O_3.</li>
+<li>Kürzen, wenn möglich (Mg^2+ und O^2- ergibt MgO, nicht Mg_2O_2).</li>
+<li>Index 1 nicht schreiben.</li>
+<li>Zusammengesetzte Ionen kommen in Klammern, wenn der Index größer als 1 ist: Al(NO_3)_3, (NH_4)_2SO_4.</li>
+</ol>
+<p>Probe: Die Gesamtladung muss null sein. Bei Al_2O_3 gilt 2 · (+3) + 3 · (−2) = 0.</p>
+<h4>Ionen, die du kennen musst</h4>
+<div class="tblw"><table>
+<tr><th>Kationen</th><th>Anionen</th></tr>
+<tr><td>Li^+, Na^+, K^+, Ag^+, NH_4^+ (Ammonium)</td><td>F^-, Cl^-, Br^-, I^- (Fluorid, Chlorid, Bromid, Iodid), NO_3^- (Nitrat), OH^- (Hydroxid)</td></tr>
+<tr><td>Mg^2+, Ca^2+, Sr^2+, Ba^2+, Zn^2+, Fe^2+, Cu^2+, Pb^2+</td><td>O^2- (Oxid), S^2- (Sulfid), SO_4^2- (Sulfat), CO_3^2- (Carbonat)</td></tr>
+<tr><td>Al^3+, Fe^3+</td><td></td></tr>
+</table></div>
+<p>Namen: Einfache Anionen enden auf <strong>-id</strong> (Chlorid, Oxid, Sulfid). Zusammengesetzte Anionen enden meist auf <strong>-at</strong> (Sulfat, Nitrat, Carbonat). Eine Ausnahme ist Hydroxid.</p>
+<h4>Die römische Zahl in Klammern</h4>
+<p>Manche Metalle bilden Ionen mit unterschiedlicher Ladung. Die römische Zahl zeigt die <strong>Ladung (Oxidationszahl) des Metall-Ions</strong>.</p>
+<div class="eq"><span>Silber(I)-fluorid → Ag^+ und F^- → AgF</span><span>Zink(II)-chlorid → Zn^2+ und Cl^- → ZnCl_2</span><span>Eisen(II)-sulfat → Fe^2+ und SO_4^2- → FeSO_4</span><span>Eisen(III)-oxid → Fe^3+ und O^2- → Fe_2O_3</span><span>Kupfer(II)-hydroxid → Cu^2+ und OH^- → Cu(OH)_2</span></div>
+<div class="merk"><p><strong>Merke:</strong> Die römische Zahl in Klammern ist die Ladung des Metall-Ions. Sie wird nur angegeben, wenn es mehrere Möglichkeiten gibt.</p></div>` },
+
+  { id: "gleichung", name: "Reaktionsgleichungen aufstellen", short: "Gleichungen", ks: ["k6"], html: `
+<p>Grundlage ist die Wortgleichung. Daraus entsteht Schritt für Schritt die Reaktionsgleichung.</p>
+<ol>
+<li><strong>Wortgleichung</strong> aufschreiben: Natrium + Chlor → Natriumchlorid.</li>
+<li><strong>Formeln</strong> zu den Stoffen setzen: Na + Cl_2 → NaCl. Wasserstoff, Sauerstoff, Stickstoff, Fluor, Chlor, Brom und Iod kommen als zweiatomige Moleküle vor (H_2, O_2, N_2, F_2, Cl_2, Br_2, I_2).</li>
+<li><strong>Teilchen zählen</strong> und Stöchiometriefaktoren davorsetzen, bis auf beiden Seiten von jedem Atom gleich viele stehen. Cl: links 2, rechts 1, also 2 NaCl, folglich 2 Na. Ergebnis: 2 Na + Cl_2 → 2 NaCl.</li>
+<li><strong>Prüfen</strong>: Jedes Element zählen, links und rechts.</li>
+</ol>
+<div class="merk"><p><strong>Merke:</strong> Du darfst nur die Faktoren vor den Formeln ändern, nie die kleinen Zahlen in der Formel.</p></div>
+<h4>Beispiele</h4>
+<div class="eq"><span>4 Na + O_2 → 2 Na_2O</span><span>2 Mg + O_2 → 2 MgO</span><span>2 H_2 + O_2 → 2 H_2O</span><span>Fe_2O_3 + 2 Al → 2 Fe + Al_2O_3</span><span>2 Cu_2O + C → 4 Cu + CO_2</span><span>2 Al + 3 Br_2 → 2 AlBr_3</span><span>Mg + 2 HCl → MgCl_2 + H_2</span><span>2 Na + 2 H_2O → 2 NaOH + H_2</span></div>
+<p>Zum Üben gibt es in der Werkstatt einen Gleichungs-Trainer mit diesen und weiteren Reaktionen.</p>` },
+
+  { id: "en", name: "Elektronegativität und Bindungstyp", short: "Elektronegativität", ks: ["k7"], html: `
+<p>Die <strong>Elektronegativität (EN)</strong> ist die Fähigkeit eines Atoms in einer chemischen Verbindung, die Bindungselektronen an sich zu ziehen.</p>
+<h4>Die EN-Differenz entscheidet über den Bindungstyp</h4>
+<div class="tblw"><table>
+<tr><th>ΔEN</th><th>Bindungstyp</th><th>Beschreibung</th></tr>
+<tr><td>0 bis 0,4</td><td>unpolare Atombindung</td><td>Beide Atome ziehen gleich stark an den Bindungselektronen, z. B. Cl_2.</td></tr>
+<tr><td>0,4 bis 1,7</td><td>polare Atombindung</td><td>Das Atom mit dem höheren EN-Wert zieht die Elektronen stärker zu sich und ist partiell negativ (δ−), z. B. HCl.</td></tr>
+<tr><td>über 1,7</td><td>ionische Bindung</td><td>Ein Atom bekommt das Elektron komplett zugesprochen, es entstehen Ionen, z. B. NaCl.</td></tr>
+</table></div>
+<h4>So gehst du vor</h4>
+<ol>
+<li>EN-Werte der beiden Atome nachschlagen.</li>
+<li>Die Differenz bilden (größerer Wert minus kleinerer Wert).</li>
+<li>Mit den Grenzen 0,4 und 1,7 den Bindungstyp bestimmen.</li>
+</ol>
+<div class="eq"><span>Wasser (H–O): 3,5 − 2,1 = 1,4 → polar</span><span>Natriumchlorid (Na–Cl): 3,0 − 0,9 = 2,1 → ionisch</span><span>Chlor (Cl–Cl): 3,0 − 3,0 = 0 → unpolar</span></div>
+<p>Je größer die EN-Differenz, desto polarer ist die Bindung. Im Wassermolekül entstehen deshalb Teilladungen (Partialladungen): Der Sauerstoff ist δ−, die Wasserstoffatome sind δ+.</p>
+<div class="merk"><p><strong>Merke:</strong> Nichtmetall und Nichtmetall bilden Atombindungen (Elektronenpaarbindung), die Atome teilen sich Elektronen. Metall und Nichtmetall bilden meist Ionenbindungen.</p></div>` },
+
+  { id: "oz", name: "Oxidationszahlen", short: "Oxidationszahlen", ks: ["k9"], html: `
+<p>Oxidationszahlen schreibst du als römische Ziffern über die Elementsymbole (außer Null: 0). Es gibt Regeln, mit denen du sie bestimmst.</p>
+<div class="tblw"><table>
+<tr><th>Regel</th><th>Aussage</th><th>Beispiele</th></tr>
+<tr><td>0</td><td>Metallatome haben in Verbindungen immer positive Oxidationszahlen.</td><td>Na +I, Mg +II, Al +III</td></tr>
+<tr><td>1</td><td>Die Oxidationszahl eines Ions entspricht seiner Ladung.</td><td>Mg^2+ +II, Cl^- −I, S^2- −II</td></tr>
+<tr><td>2</td><td>Atome eines Elements haben die Oxidationszahl 0.</td><td>Fe, Cl_2, O_2, O_3</td></tr>
+<tr><td>3</td><td>Fluor-Atome haben immer −I.</td><td>NaF, OF_2, BrF_5</td></tr>
+<tr><td>4</td><td>Wasserstoff hat meist +I. Ausnahme: Metallhydride (−I).</td><td>HCl, H_2O, NH_3 · aber NaH: H −I</td></tr>
+<tr><td>5</td><td>Sauerstoff hat meist −II. Ausnahme: Peroxide (−I).</td><td>H_2O, MgO · aber H_2O_2: O −I</td></tr>
+<tr><td>6</td><td>Die Summe der Oxidationszahlen entspricht der Gesamtladung des Teilchens (bei Molekülen und Salzen 0).</td><td>CH_4, NH_4^+, PO_4^3-</td></tr>
+</table></div>
+<h4>Rechenbeispiele</h4>
+<div class="eq"><span>HNO_3: H +I, 3 · O (−II) = −VI, Summe 0 → N = +V</span><span>Cr_2O_7^2-: 7 · (−II) = −XIV, Summe −II → 2 Cr = +XII → Cr = +VI</span><span>Cu_2O: O −II, Summe 0 → 2 Cu = +II → Cu = +I</span><span>CaH_2: Ca +II (Metall), Summe 0 → 2 H = −II → H = −I</span></div>
+<h4>Redoxreaktion erkennen</h4>
+<p>Ändern sich bei einer Reaktion Oxidationszahlen, ist es eine <strong>Redoxreaktion</strong>. Ändert sich keine, ist es keine.</p>
+<ul>
+<li><strong>Erhöhung</strong> der Oxidationszahl = Oxidation (Abgabe von Elektronen)</li>
+<li><strong>Erniedrigung</strong> der Oxidationszahl = Reduktion (Aufnahme von Elektronen)</li>
+</ul>` },
+
+  { id: "redox", name: "Redoxreaktionen", short: "Redoxreaktionen", ks: ["k8", "k10"], html: `
+<h4>Oxidation und Reduktion als Elektronenübergänge</h4>
+<ul>
+<li><span class="ox">Oxidation</span>: Abgabe von Elektronen. Die Oxidationszahl steigt.</li>
+<li><span class="rd">Reduktion</span>: Aufnahme von Elektronen. Die Oxidationszahl sinkt.</li>
+<li><strong>Redoxreaktion</strong>: Reaktion mit Elektronenübergängen. Oxidation und Reduktion laufen gleichzeitig ab.</li>
+<li><strong>Reduktionsmittel</strong>: Teilchen, das Elektronen abgibt (Elektronendonator). Es wird selbst oxidiert.</li>
+<li><strong>Oxidationsmittel</strong>: Teilchen, das Elektronen aufnimmt (Elektronenakzeptor). Es wird selbst reduziert.</li>
+</ul>
+<h4>Beispiel: Magnesium verbrennt in Sauerstoff</h4>
+<div class="eq"><span>(I)  Mg → Mg^2+ + 2 e^-   | · 2   Oxidation</span><span>(II) O_2 + 4 e^- → 2 O^2-   Reduktion</span><span>2 Mg + O_2 → 2 MgO</span></div>
+<p>Mg ist der Elektronendonator und das Reduktionsmittel. O_2 ist der Elektronenakzeptor und das Oxidationsmittel.</p>
+<h4>Beispiel: Magnesium verbrennt in Brom</h4>
+<div class="eq"><span>(I)  Mg → Mg^2+ + 2 e^-   Oxidation</span><span>(II) Br_2 + 2 e^- → 2 Br^-   Reduktion</span><span>Mg + Br_2 → MgBr_2</span></div>
+<h4>Beispiel: Kalium verbrennt in Sauerstoff</h4>
+<div class="eq"><span>(I)  K → K^+ + e^-   | · 4   Oxidation</span><span>(II) O_2 + 4 e^- → 2 O^2-   Reduktion</span><span>4 K + O_2 → 2 K_2O</span></div>
+<p>Oxidationsmittel: O_2. Reduktionsmittel: K.</p>
+<h4>So stellst du eine Redoxgleichung auf</h4>
+<ol>
+<li>Edukte und Produkte aufschreiben und Oxidationszahlen bestimmen.</li>
+<li>Teilgleichung der Oxidation mit Elektronen aufstellen.</li>
+<li>Teilgleichung der Reduktion mit Elektronen aufstellen.</li>
+<li>Elektronenzahl angleichen (kleinstes gemeinsames Vielfaches) und die Teilgleichungen mit passenden Zahlen multiplizieren.</li>
+<li>Addieren, wobei die Elektronen wegfallen.</li>
+<li>Atome prüfen. Oxidationsmittel und Reduktionsmittel benennen.</li>
+</ol>
+<h4>Beispiel mit Oxidationszahlen</h4>
+<div class="eq"><span>4 NH_3 + 5 O_2 → 4 NO + 6 H_2O</span><span>Oxidation: N von −III auf +II, also −5 e^- je N-Atom, · 4 = 20 e^-</span><span>Reduktion: O von 0 auf −II, also +2 e^- je O-Atom, · 10 = 20 e^-</span></div>
+<p>Oxidationsmittel: O_2. Reduktionsmittel: NH_3.</p>
+<div class="merk"><p><strong>Merke:</strong> Das Oxidationsmittel wird selbst reduziert. Das Reduktionsmittel wird selbst oxidiert.</p></div>` },
+
+  { id: "reihe", name: "Redoxreihe der Metalle", short: "Redoxreihe", ks: ["k11"], html: `
+<p>Versuch: Metallbleche werden in Lösungen anderer Metallsalze getaucht. Läuft eine Reaktion ab, siehst du einen Belag auf dem Metall.</p>
+<div class="tblw"><table>
+<tr><th>Lösung \\ Metall</th><th>Zink</th><th>Eisen</th><th>Blei</th><th>Kupfer</th><th>Silber</th></tr>
+<tr><td>Zink(II)-sulfat</td><td>–</td><td>keine</td><td>keine</td><td>keine</td><td>keine</td></tr>
+<tr><td>Eisen(II)-sulfat</td><td>Eisen</td><td>–</td><td>keine</td><td>keine</td><td>keine</td></tr>
+<tr><td>Blei(II)-sulfat</td><td>Blei</td><td>Blei</td><td>–</td><td>keine</td><td>keine</td></tr>
+<tr><td>Kupfer(II)-sulfat</td><td>Kupfer</td><td>Kupfer</td><td>Kupfer</td><td>–</td><td>keine</td></tr>
+<tr><td>Silber(I)-nitrat</td><td>Silber</td><td>Silber</td><td>Silber</td><td>Silber</td><td>–</td></tr>
+</table></div>
+<p>„Keine“ heißt: keine Reaktion. Ein Metallname bedeutet: Dieses Metall scheidet sich ab.</p>
+<h4>Ergebnis</h4>
+<div class="eq"><span>Zn   Fe   Pb   Cu   Ag</span><span>← Fähigkeit zur Elektronenabgabe nimmt zu</span><span>Zn^2+   Fe^2+   Pb^2+   Cu^2+   Ag^+</span><span>Fähigkeit zur Elektronenaufnahme nimmt zu →</span></div>
+<div class="merk"><p><strong>Merke:</strong> Ein Metall reagiert mit der Lösung eines anderen Metallsalzes nur, wenn es unedler ist (in der Reihe weiter links) als das Metall in der Lösung. Das unedlere Metall gibt Elektronen an die Ionen des edleren Metalls ab.</p></div>
+<h4>Reaktionsgleichungen mit Teilgleichungen</h4>
+<div class="eq"><span>Blei + Kupfer(II)-sulfat</span><span>Oxidation:  Pb → Pb^2+ + 2 e^-</span><span>Reduktion:  Cu^2+ + 2 e^- → Cu</span><span>Gesamt:  Pb + Cu^2+ → Pb^2+ + Cu</span></div>
+<div class="eq"><span>Blei + Silber(I)-nitrat</span><span>Oxidation:  Pb → Pb^2+ + 2 e^-</span><span>Reduktion:  Ag^+ + e^- → Ag   | · 2</span><span>Gesamt:  Pb + 2 Ag^+ → Pb^2+ + 2 Ag</span></div>
+<p>Das Metall, das sich löst, ist das Reduktionsmittel (Donator). Das Ion, das sich zum Metall abscheidet, ist das Oxidationsmittel (Akzeptor).</p>` },
+
+  { id: "galv", name: "Galvanisches Element", short: "Galvanisches Element", ks: ["k12", "k13", "k14"], html: `
+<p>Ein <strong>galvanisches Element</strong> (galvanische Zelle) ist eine Versuchsanordnung, bei der Oxidation und Reduktion räumlich getrennt ablaufen. Chemische Energie wird dabei in elektrische Energie umgewandelt.</p>
+<h4>Aufbau (Daniell-Element)</h4>
+<ul>
+<li>Zwei <strong>Halbzellen</strong>: eine Metallelektrode taucht in die Lösung ihres Salzes (Zn in ZnSO_4, Cu in CuSO_4).</li>
+<li>Die Halbzellen sind durch ein <strong>Diaphragma</strong> (poröse Wand) getrennt. Statt des Diaphragmas kann man eine Elektrolytbrücke verwenden.</li>
+<li>Die Elektroden sind durch einen Draht verbunden, in dem ein Spannungsmessgerät sitzt.</li>
+</ul>
+<h4>Vorgänge</h4>
+<div class="tblw"><table>
+<tr><th></th><th>Zinkhalbzelle</th><th>Kupferhalbzelle</th></tr>
+<tr><td>Art</td><td>Donatorhalbzelle (unedleres Metall)</td><td>Akzeptorhalbzelle (edleres Metall)</td></tr>
+<tr><td>Pol</td><td>Minuspol (Elektronenüberschuss)</td><td>Pluspol (Elektronenmangel)</td></tr>
+<tr><td>Name</td><td>Anode: Elektrode, an der oxidiert wird</td><td>Kathode: Elektrode, an der reduziert wird</td></tr>
+<tr><td>Vorgang</td><td><span class="ox">Oxidation</span>: Zn → Zn^2+ + 2 e^-</td><td><span class="rd">Reduktion</span>: Cu^2+ + 2 e^- → Cu</td></tr>
+<tr><td>Elektrode</td><td>wird kleiner (Zink geht in Lösung)</td><td>wächst (Kupfer scheidet sich ab)</td></tr>
+</table></div>
+<p>Die Elektronen fließen über den Draht vom Minuspol (Zn) zum Pluspol (Cu). Gesamtreaktion: Zn + Cu^2+ → Zn^2+ + Cu.</p>
+<h4>Ladungsausgleich und Diaphragma</h4>
+<p>In der Zinkhalbzelle entstehen Zn^2+-Ionen, die Halbzelle wird positiver. In der Kupferhalbzelle verschwinden Cu^2+-Ionen, dort überwiegen die SO_4^2--Ionen, die Halbzelle wird negativer. Beim Ladungsausgleich wandern SO_4^2- in die Zinkhalbzelle und Zn^2+ in die Kupferhalbzelle.</p>
+<ul>
+<li>Das Diaphragma ermöglicht die Ionenwanderung zwischen den Lösungen und schließt so den Stromkreis.</li>
+<li>Es verhindert, dass sich die Lösungen rasch vermischen. Ohne Trennung würden die Elektronen direkt von Zn auf Cu^2+ übergehen und es flösse kein Strom durch den Draht.</li>
+</ul>
+<h4>Kurzschreibweise (Zelldiagramm)</h4>
+<div class="eq"><span>Zn | Zn^2+ (c = 1 mol/L) || Cu^2+ (c = 1 mol/L) | Cu</span></div>
+<ul>
+<li>Links steht die Donatorhalbzelle (Minuspol, Oxidation), rechts die Akzeptorhalbzelle (Pluspol, Reduktion).</li>
+<li>Der einfache Strich | ist die Phasengrenze zwischen Metall und Lösung.</li>
+<li>Der Doppelstrich || steht für das Diaphragma oder die Elektrolytbrücke.</li>
+</ul>
+<h4>Zellspannung</h4>
+<p>Die Spannungsreihe mit den Standardpotenzialen E° gibt es in der Klausur dazu.</p>
+<div class="eq"><span>ΔE° = E°(Pluspol) − E°(Minuspol)</span><span>ΔE° = E°(Reduktion) − E°(Oxidation)</span><span>Zn/Cu: ΔE° = 0,337 V − (−0,763 V) = 1,10 V</span></div>
+<div class="merk"><p><strong>Merke:</strong> Der Minuspol ist auf der Seite des Metalls mit dem kleineren (negativeren) Standardpotenzial. Es gibt Elektronen leichter ab. Die Zellspannung ist immer positiv.</p></div>` }
+];
+
+/* ---------- Karteikarten ---------- */
+var CARDS = [
+  ["ionen", "Kation", "Positiv geladenes Ion. Entsteht durch Elektronenabgabe, meist aus Metallatomen."],
+  ["ionen", "Anion", "Negativ geladenes Ion. Entsteht durch Elektronenaufnahme, meist aus Nichtmetallatomen."],
+  ["ionen", "Elektronendonator", "Teilchen, das Elektronen abgibt, zum Beispiel ein Metallatom. Es wird oxidiert."],
+  ["ionen", "Elektronenakzeptor", "Teilchen, das Elektronen aufnimmt, zum Beispiel ein Nichtmetallatom. Es wird reduziert."],
+  ["ionen", "Warum bilden Atome Ionen?", "Sie erreichen so eine volle Außenschale (Edelgaskonfiguration). Das ist besonders stabil."],
+  ["ionen", "Ionenbindung", "Entsteht zwischen Metall und Nichtmetall. Elektronen werden übertragen, die entgegengesetzt geladenen Ionen ziehen sich elektrostatisch an."],
+  ["ionen", "Ionengitter", "Regelmäßige, dreidimensionale Anordnung vieler Kationen und Anionen. Jedes Ion ist von entgegengesetzt geladenen Ionen umgeben."],
+  ["ionen", "Na → Na^+ im Schalenmodell", "Na: 11 p, 12 n, 11 e^- (2 | 8 | 1). Gibt 1 e^- ab. Na^+: 11 p, 12 n, 10 e^- (2 | 8)."],
+  ["ionen", "F → F^- im Schalenmodell", "F: 9 p, 10 n, 9 e^- (2 | 7). Nimmt 1 e^- auf. F^-: 9 p, 10 n, 10 e^- (2 | 8)."],
+  ["ionen", "Was ändert sich beim Schalenmodell einer Ionenbildung nicht?", "Die Zahl der Protonen und Neutronen im Kern. Nur die Zahl der Elektronen ändert sich."],
+  ["eigen", "Warum haben Salze hohe Schmelz- und Siedepunkte?", "Zwischen den Ionen im Gitter wirken starke elektrostatische Anziehungskräfte. Zum Aufbrechen braucht man viel Energie."],
+  ["eigen", "Warum sind Salzkristalle spröde?", "Bei einer Verschiebung der Gitterschichten stehen gleich geladene Ionen nebeneinander. Sie stoßen sich ab und der Kristall zerspringt."],
+  ["eigen", "Warum leitet festes Kochsalz keinen Strom?", "Die Ionen sitzen auf festen Gitterplätzen und sind nicht beweglich. Es gibt keine frei beweglichen Ladungsträger."],
+  ["eigen", "Warum leitet eine Salzlösung oder Salzschmelze Strom?", "Die Ionen sind frei beweglich und transportieren die Ladung. Kationen wandern zum Minuspol, Anionen zum Pluspol."],
+  ["formel", "Verhältnisformel", "Gibt das kleinste ganzzahlige Verhältnis der Ionen im Salz an, zum Beispiel CaF_2: ein Ca^2+ auf zwei F^-."],
+  ["formel", "Vorgehen beim Aufstellen einer Verhältnisformel", "Ionen mit Ladung notieren, Ladungen kreuzen, kürzen, Index 1 weglassen, zusammengesetzte Ionen bei Index über 1 in Klammern."],
+  ["formel", "Römische Zahl in Klammern", "Ladung (Oxidationszahl) des Metall-Ions. Eisen(II) bedeutet Fe^2+."],
+  ["formel", "Silber(I)-fluorid", "AgF"],
+  ["formel", "Zink(II)-chlorid", "ZnCl_2"],
+  ["formel", "Aluminiumoxid", "Al_2O_3"],
+  ["formel", "Calciumsulfat", "CaSO_4"],
+  ["formel", "Aluminiumnitrat", "Al(NO_3)_3"],
+  ["formel", "Ammoniumsulfat", "(NH_4)_2SO_4"],
+  ["formel", "Kupfer(II)-hydroxid", "Cu(OH)_2"],
+  ["formel", "Ladungen von Nitrat, Sulfat, Carbonat, Hydroxid, Ammonium", "NO_3^-, SO_4^2-, CO_3^2-, OH^-, NH_4^+"],
+  ["gleichung", "Schritte zur Reaktionsgleichung", "Wortgleichung, Formeln einsetzen (H_2, O_2, N_2, F_2, Cl_2, Br_2, I_2 sind zweiatomig), Teilchen zählen und Faktoren setzen, prüfen."],
+  ["gleichung", "Was darf man beim Ausgleichen ändern?", "Nur die Faktoren vor den Formeln, nie die Indizes in den Formeln."],
+  ["gleichung", "Natrium reagiert mit Sauerstoff zu Natriumoxid", "4 Na + O_2 → 2 Na_2O"],
+  ["gleichung", "Magnesium wird verbrannt", "2 Mg + O_2 → 2 MgO"],
+  ["gleichung", "Wasserstoff und Sauerstoff reagieren zu Wasser", "2 H_2 + O_2 → 2 H_2O"],
+  ["gleichung", "Eisen(III)-oxid reagiert mit Aluminium", "Fe_2O_3 + 2 Al → 2 Fe + Al_2O_3"],
+  ["gleichung", "Kupfer(I)-oxid reagiert mit Kohlenstoff", "2 Cu_2O + C → 4 Cu + CO_2"],
+  ["gleichung", "Aluminium und Brom reagieren zu Aluminiumbromid", "2 Al + 3 Br_2 → 2 AlBr_3"],
+  ["gleichung", "Magnesium reagiert mit Salzsäure", "Mg + 2 HCl → MgCl_2 + H_2"],
+  ["gleichung", "Natrium reagiert mit Wasser", "2 Na + 2 H_2O → 2 NaOH + H_2"],
+  ["en", "Elektronegativität (EN)", "Fähigkeit eines Atoms in einer chemischen Verbindung, die Bindungselektronen an sich zu ziehen."],
+  ["en", "ΔEN von 0 bis 0,4", "Unpolare Atombindung. Beide Atome ziehen gleich stark an den Bindungselektronen."],
+  ["en", "ΔEN von 0,4 bis 1,7", "Polare Atombindung. Das Atom mit höherem EN-Wert ist partiell negativ (δ−), das andere partiell positiv (δ+)."],
+  ["en", "ΔEN über 1,7", "Ionische Bindung. Ein Atom bekommt die Elektronen komplett, es entstehen Ionen."],
+  ["en", "Bindungstyp in H_2O", "ΔEN = 3,5 − 2,1 = 1,4, also polare Atombindung."],
+  ["en", "Bindungstyp in NaCl", "ΔEN = 3,0 − 0,9 = 2,1, also ionische Bindung."],
+  ["en", "Bindungstyp in CH_4", "ΔEN = 2,5 − 2,1 = 0,4, also unpolare Atombindung."],
+  ["oz", "Regel 0: Metalle", "Metallatome haben in Verbindungen immer positive Oxidationszahlen."],
+  ["oz", "Regel 1: Ionen", "Die Oxidationszahl eines Ions entspricht seiner Ladung."],
+  ["oz", "Regel 2: Elemente", "Atome eines Elements haben die Oxidationszahl 0."],
+  ["oz", "Regel 3: Fluor", "Fluor hat immer die Oxidationszahl −I."],
+  ["oz", "Regel 4: Wasserstoff", "Meist +I. Ausnahme: Metallhydride (−I)."],
+  ["oz", "Regel 5: Sauerstoff", "Meist −II. Ausnahme: Peroxide (−I)."],
+  ["oz", "Regel 6: Summe", "Die Summe der Oxidationszahlen entspricht der Gesamtladung des Teilchens."],
+  ["oz", "Oxidationszahl von N in HNO_3", "+V, denn H ist +I und 3 O sind −VI, die Summe ist 0."],
+  ["oz", "Wann liegt eine Redoxreaktion vor?", "Wenn sich bei der Reaktion Oxidationszahlen ändern."],
+  ["oz", "Erhöhung der Oxidationszahl", "Oxidation (Abgabe von Elektronen)."],
+  ["oz", "Erniedrigung der Oxidationszahl", "Reduktion (Aufnahme von Elektronen)."],
+  ["redox", "Oxidation", "Abgabe von Elektronen. Die Oxidationszahl steigt."],
+  ["redox", "Reduktion", "Aufnahme von Elektronen. Die Oxidationszahl sinkt."],
+  ["redox", "Redoxreaktion", "Reaktion mit Elektronenübergang. Oxidation und Reduktion laufen gleichzeitig ab."],
+  ["redox", "Oxidationsmittel", "Nimmt Elektronen auf (Elektronenakzeptor) und wird selbst reduziert."],
+  ["redox", "Reduktionsmittel", "Gibt Elektronen ab (Elektronendonator) und wird selbst oxidiert."],
+  ["redox", "Redoxgleichung aufstellen", "Teilgleichungen mit Elektronen aufstellen, Elektronenzahl angleichen, addieren, Atome prüfen."],
+  ["redox", "2 Mg + O_2 → 2 MgO: Teilgleichungen", "Oxidation: Mg → Mg^2+ + 2 e^-  | · 2. Reduktion: O_2 + 4 e^- → 2 O^2-."],
+  ["redox", "Mg + Br_2 → MgBr_2: Teilgleichungen", "Oxidation: Mg → Mg^2+ + 2 e^-. Reduktion: Br_2 + 2 e^- → 2 Br^-."],
+  ["redox", "4 K + O_2 → 2 K_2O: Mittel", "Oxidationsmittel: O_2. Reduktionsmittel: K."],
+  ["redox", "4 NH_3 + 5 O_2 → 4 NO + 6 H_2O: Oxidationszahlen", "N: −III → +II (Oxidation, −5 e^- · 4). O: 0 → −II (Reduktion, +2 e^- · 10)."],
+  ["reihe", "Redoxreihe der Metalle aus dem Versuch", "Zn, Fe, Pb, Cu, Ag. Nach links nimmt die Fähigkeit zur Elektronenabgabe zu, nach rechts die der Ionen zur Elektronenaufnahme."],
+  ["reihe", "Wann reagiert ein Metall mit einer Metallsalzlösung?", "Nur wenn das Metall unedler ist (weiter links in der Reihe) als das Metall in der Lösung."],
+  ["reihe", "Blei + Kupfer(II)-sulfat", "Pb + Cu^2+ → Pb^2+ + Cu. Blei wird oxidiert, Cu^2+ wird reduziert."],
+  ["reihe", "Blei + Silber(I)-nitrat", "Pb + 2 Ag^+ → Pb^2+ + 2 Ag. Ox: Pb → Pb^2+ + 2 e^-. Red: Ag^+ + e^- → Ag | · 2."],
+  ["reihe", "Reagiert Kupfer mit Zink(II)-sulfatlösung?", "Nein. Kupfer ist edler als Zink und kann keine Elektronen an Zn^2+ abgeben."],
+  ["reihe", "Reagiert Zink mit Silber(I)-nitratlösung?", "Ja. Zink ist unedler. Es scheidet sich Silber ab."],
+  ["galv", "Galvanisches Element", "Anordnung, in der Oxidation und Reduktion räumlich getrennt ablaufen. Chemische Energie wird in elektrische Energie umgewandelt."],
+  ["galv", "Halbzelle", "Eine Metallelektrode, die in die Lösung ihres Salzes taucht."],
+  ["galv", "Anode", "Elektrode, an der oxidiert wird. Im galvanischen Element der Minuspol."],
+  ["galv", "Kathode", "Elektrode, an der reduziert wird. Im galvanischen Element der Pluspol."],
+  ["galv", "Donatorhalbzelle und Akzeptorhalbzelle", "Donator: Oxidation, Minuspol, Elektronenüberschuss (Zn). Akzeptor: Reduktion, Pluspol, Elektronenmangel (Cu)."],
+  ["galv", "Funktion des Diaphragmas", "Ermöglicht die Ionenwanderung (Ladungsausgleich) und verhindert, dass sich die Lösungen rasch vermischen."],
+  ["galv", "Ionenwanderung im Daniell-Element", "SO_4^2- wandert in die Zinkhalbzelle, Zn^2+ in die Kupferhalbzelle."],
+  ["galv", "Was passiert mit den Elektroden im Daniell-Element?", "Die Zinkelektrode wird kleiner. Die Kupferelektrode wächst."],
+  ["galv", "Zelldiagramm des Daniell-Elements", "Zn | Zn^2+ (c = 1 mol/L) || Cu^2+ (c = 1 mol/L) | Cu"],
+  ["galv", "Zellspannung berechnen", "ΔE° = E°(Pluspol) − E°(Minuspol) = E°(Reduktion) − E°(Oxidation)"],
+  ["galv", "Zellspannung Zn/Cu", "0,337 V − (−0,763 V) = 1,10 V"]
+].map(function (c) { return { t: c[0], f: c[1], b: c[2] }; });
+
+/* ---------- Quizfragen: erste Antwort ist richtig, die Reihenfolge wird gemischt ---------- */
+var QUIZ = [
+  ["ionen", "Was ist ein Kation?", ["Ein positiv geladenes Ion, entstanden durch Elektronenabgabe", "Ein negativ geladenes Ion, entstanden durch Elektronenaufnahme", "Ein ungeladenes Atom", "Ein Teilchen mit mehr Neutronen als Protonen"], "Kationen entstehen, wenn Atome Elektronen abgeben."],
+  ["ionen", "Was ist ein Anion?", ["Ein negativ geladenes Ion, entstanden durch Elektronenaufnahme", "Ein positiv geladenes Ion, entstanden durch Elektronenabgabe", "Ein Atom mit voller Außenschale", "Ein Molekül aus zwei Atomen"], "Anionen entstehen, wenn Atome Elektronen aufnehmen."],
+  ["ionen", "Natrium reagiert mit Fluor. Welche Aussage stimmt?", ["Natrium ist der Elektronendonator, Fluor der Elektronenakzeptor", "Natrium ist der Elektronenakzeptor, Fluor der Elektronendonator", "Beide geben Elektronen ab", "Beide teilen sich ein Elektronenpaar"], "Das Metall gibt Elektronen ab, das Nichtmetall nimmt sie auf."],
+  ["ionen", "Wie viele Elektronen hat ein Na^+-Ion? (Natrium hat 11 Protonen.)", ["10", "11", "12", "9"], "Das Natriumatom hat 11 Elektronen und gibt eines ab."],
+  ["ionen", "Wie viele Neutronen hat ein Natriumatom mit der Massenzahl 23?", ["12", "11", "23", "10"], "Neutronen = Massenzahl − Protonenzahl = 23 − 11 = 12."],
+  ["ionen", "Wie sind die Elektronen im F^--Ion auf die Schalen verteilt?", ["2 | 8", "2 | 7", "2 | 8 | 1", "2 | 6"], "Fluor (2 | 7) nimmt ein Elektron auf. Die zweite Schale ist dann voll."],
+  ["ionen", "Warum geben Metallatome Elektronen ab?", ["Sie erreichen so eine volle Außenschale (Edelgaskonfiguration)", "Sie werden dadurch schwerer", "Sie wollen mehr Neutronen", "Sie verlieren sonst Protonen"], "Die Edelgaskonfiguration ist besonders stabil."],
+  ["ionen", "Was hält die Ionen im Ionengitter zusammen?", ["Elektrostatische Anziehungskräfte zwischen entgegengesetzt geladenen Ionen", "Gemeinsame Elektronenpaare", "Das Wasser zwischen den Ionen", "Magnetische Kräfte"], "Positive und negative Ionen ziehen sich an."],
+  ["ionen", "Welche Ionen entstehen, wenn Magnesium mit Sauerstoff reagiert?", ["Mg^2+ und O^2-", "Mg^+ und O^-", "Mg^2- und O^2+", "Mg^2+ und O^-"], "Magnesium gibt zwei Elektronen ab, Sauerstoff nimmt zwei auf."],
+  ["ionen", "Zwischen welchen Atomen entsteht eine Ionenbindung?", ["Zwischen Metall und Nichtmetall", "Zwischen zwei Metallen", "Zwischen zwei gleichen Nichtmetallen", "Zwischen Edelgasen"], "Das Metall gibt Elektronen ab, das Nichtmetall nimmt sie auf."],
+  ["ionen", "Was ändert sich beim Übergang vom Na-Atom zum Na^+-Ion?", ["Die Zahl der Elektronen", "Die Zahl der Protonen", "Die Zahl der Neutronen", "Die Ordnungszahl"], "Nur die Elektronenhülle ändert sich."],
+
+  ["eigen", "Warum haben Salze hohe Schmelzpunkte?", ["Im Ionengitter wirken starke Anziehungskräfte, die viel Energie zum Überwinden brauchen", "Die Ionen sind leicht beweglich", "Salze bestehen aus Molekülen", "Salze enthalten viel Wasser"], "Je stärker die Anziehung im Gitter, desto mehr Energie braucht man zum Schmelzen."],
+  ["eigen", "Ein Salzkristall zerspringt beim Schlag mit dem Hammer. Warum?", ["Verschobene Gitterschichten bringen gleich geladene Ionen nebeneinander, die sich abstoßen", "Die Ionen schmelzen durch die Wärme", "Die Elektronen werden freigesetzt", "Das Gitter wird noch stabiler"], "Das nennt man Sprödigkeit."],
+  ["eigen", "Warum leitet festes Kochsalz keinen Strom?", ["Die Ionen sind auf festen Gitterplätzen und nicht beweglich", "Es enthält keine Ionen", "Es enthält keine Elektronen", "Es ist ein Nichtleiter, weil es weiß ist"], "Ohne bewegliche Ladungsträger gibt es keinen Stromfluss."],
+  ["eigen", "Wann leitet Kochsalz den elektrischen Strom?", ["In der Lösung und in der Schmelze", "Nur als Feststoff", "Nur bei sehr tiefen Temperaturen", "Nie"], "Dort sind die Ionen frei beweglich."],
+  ["eigen", "Was sind die Ladungsträger in einer Salzlösung?", ["Ionen", "Elektronen", "Neutronen", "Moleküle"], "Kationen und Anionen wandern in entgegengesetzte Richtungen."],
+  ["eigen", "Welche Eigenschaft gehört nicht zu Salzen?", ["Gute Leitfähigkeit im festen Zustand", "Hoher Schmelzpunkt", "Sprödigkeit", "Leitfähigkeit in der Schmelze"], "Im festen Zustand leiten Salze nicht."],
+
+  ["formel", "Wie lautet die Formel von Calciumfluorid?", ["CaF_2", "CaF", "Ca_2F", "Ca_2F_2"], "Ca^2+ braucht zwei F^-."],
+  ["formel", "Wie lautet die Formel von Aluminiumoxid?", ["Al_2O_3", "AlO", "Al_3O_2", "Al_2O_2"], "Gesamtladung: 2 · (+3) + 3 · (−2) = 0."],
+  ["formel", "Wie lautet die Formel von Kaliumsulfid?", ["K_2S", "KS", "KS_2", "K_2S_2"], "Zwei K^+ gleichen ein S^2- aus."],
+  ["formel", "Wie lautet die Formel von Magnesiumbromid?", ["MgBr_2", "MgBr", "Mg_2Br", "Mg_2Br_2"], "Mg^2+ und zwei Br^-."],
+  ["formel", "Wie lautet die Formel von Bariumoxid?", ["BaO", "Ba_2O", "BaO_2", "Ba_2O_2"], "Ba^2+ und O^2- gleichen sich im Verhältnis 1 : 1 aus."],
+  ["formel", "Wie lautet die Formel von Silber(I)-fluorid?", ["AgF", "AgF_2", "Ag_2F", "AgF_3"], "Die römische Zahl I bedeutet Ag^+."],
+  ["formel", "Wie lautet die Formel von Zink(II)-chlorid?", ["ZnCl_2", "ZnCl", "Zn_2Cl", "Zn_2Cl_2"], "Zn^2+ braucht zwei Cl^-."],
+  ["formel", "Wie lautet die Formel von Natriumnitrat?", ["NaNO_3", "Na(NO_3)_2", "Na_2NO_3", "NaN_3O"], "Na^+ und NO_3^- im Verhältnis 1 : 1."],
+  ["formel", "Wie lautet die Formel von Calciumsulfat?", ["CaSO_4", "Ca(SO_4)_2", "Ca_2SO_4", "CaS_2O_4"], "Ca^2+ und SO_4^2- im Verhältnis 1 : 1."],
+  ["formel", "Wie lautet die Formel von Magnesiumcarbonat?", ["MgCO_3", "Mg(CO_3)_2", "Mg_2CO_3", "MgC_2O_3"], "Mg^2+ und CO_3^2-."],
+  ["formel", "Wie lautet die Formel von Aluminiumnitrat?", ["Al(NO_3)_3", "AlNO_3", "Al_3NO_3", "Al_3(NO_3)"], "Al^3+ braucht drei NO_3^-, deshalb Klammern."],
+  ["formel", "Wie lautet die Formel von Kupfer(II)-hydroxid?", ["Cu(OH)_2", "CuOH", "Cu_2OH", "CuOH_2"], "Cu^2+ braucht zwei OH^-."],
+  ["formel", "Wie lautet die Formel von Ammoniumsulfat?", ["(NH_4)_2SO_4", "NH_4SO_4", "NH_4(SO_4)_2", "(NH_4)SO_4"], "Zwei NH_4^+ gleichen ein SO_4^2- aus."],
+  ["formel", "Wie lautet die Formel von Eisen(III)-oxid?", ["Fe_2O_3", "FeO", "Fe_3O_2", "Fe_2O_2"], "Fe^3+ und O^2-: 2 · (+3) + 3 · (−2) = 0."],
+  ["formel", "Wie lautet die Formel von Zink(II)-carbonat?", ["ZnCO_3", "Zn(CO_3)_2", "Zn_2CO_3", "ZnC_2O_3"], "Zn^2+ und CO_3^2-."],
+  ["formel", "Was bedeutet die römische Zahl in Eisen(II)-sulfat?", ["Das Eisen-Ion hat die Ladung 2+", "Es sind zwei Eisenatome enthalten", "Es sind zwei Sulfat-Ionen enthalten", "Das Salz hat zwei Elektronen"], "Die römische Zahl gibt die Ladung des Metall-Ions an."],
+  ["formel", "Wann setzt man ein zusammengesetztes Ion in Klammern?", ["Wenn es mehrfach vorkommt, also der Index größer als 1 ist", "Immer", "Nur bei Anionen", "Nie"], "Beispiel: Al(NO_3)_3, aber NaNO_3."],
+
+  ["gleichung", "Warum steht in 2 Na + Cl_2 → 2 NaCl vor Na die 2?", ["Auf der rechten Seite stehen 2 Na, links müssen auch 2 stehen", "Weil Natrium zweiatomig ist", "Weil Chlor 2 Elektronen abgibt", "Das ist eine Konvention ohne Grund"], "Beide Seiten müssen von jedem Atom gleich viele enthalten."],
+  ["gleichung", "Natrium reagiert mit Sauerstoff zu Natriumoxid. Welche Gleichung stimmt?", ["4 Na + O_2 → 2 Na_2O", "2 Na + O_2 → 2 Na_2O", "Na + O_2 → NaO_2", "2 Na + O_2 → Na_2O"], "Links 4 Na und 2 O, rechts 4 Na und 2 O."],
+  ["gleichung", "Magnesium wird verbrannt. Welche Gleichung stimmt?", ["2 Mg + O_2 → 2 MgO", "Mg + O_2 → MgO", "Mg + O → MgO", "Mg_2 + O_2 → 2 MgO"], "Sauerstoff ist zweiatomig, es entstehen zwei MgO."],
+  ["gleichung", "Wasserstoff und Sauerstoff reagieren zu Wasser. Welche Gleichung stimmt?", ["2 H_2 + O_2 → 2 H_2O", "H_2 + O_2 → H_2O", "H_2 + O_2 → H_2O_2", "2 H + O → H_2O"], "Links 4 H und 2 O, rechts 4 H und 2 O."],
+  ["gleichung", "Aluminium und Brom reagieren zu Aluminiumbromid. Welche Gleichung stimmt?", ["2 Al + 3 Br_2 → 2 AlBr_3", "Al + Br_2 → AlBr_2", "Al + 3 Br_2 → AlBr_3", "2 Al + Br_2 → 2 AlBr"], "Links 2 Al und 6 Br, rechts 2 Al und 6 Br."],
+  ["gleichung", "Magnesium reagiert mit Salzsäure. Welche Gleichung stimmt?", ["Mg + 2 HCl → MgCl_2 + H_2", "Mg + HCl → MgCl + H", "Mg + HCl → MgCl_2 + H_2", "2 Mg + HCl → Mg_2Cl + H_2"], "Links 1 Mg, 2 H, 2 Cl, rechts ebenso."],
+  ["gleichung", "Natrium reagiert mit Wasser zu Natronlauge und Wasserstoff. Welche Gleichung stimmt?", ["2 Na + 2 H_2O → 2 NaOH + H_2", "Na + H_2O → NaOH + H_2", "Na + 2 H_2O → NaOH + H_2", "2 Na + H_2O → Na_2O + H_2"], "Links 2 Na, 4 H, 2 O, rechts 2 Na, 2 O, 4 H."],
+  ["gleichung", "Eisen(III)-oxid reagiert mit Aluminium zu Eisen und Aluminiumoxid. Welche Gleichung stimmt?", ["Fe_2O_3 + 2 Al → 2 Fe + Al_2O_3", "FeO + Al → Fe + AlO", "Fe_2O_3 + Al → Fe + Al_2O_3", "2 Fe_2O_3 + 2 Al → 4 Fe + Al_2O_3"], "Beide Seiten: 2 Fe, 2 Al, 3 O."],
+  ["gleichung", "Kupfer(I)-oxid und Kohlenstoff reagieren zu Kupfer und Kohlenstoffdioxid. Welche Gleichung stimmt?", ["2 Cu_2O + C → 4 Cu + CO_2", "Cu_2O + C → 2 Cu + CO", "CuO + C → Cu + CO_2", "Cu_2O + C → Cu + CO_2"], "Links 4 Cu, 2 O, 1 C. Rechts 4 Cu, 1 C, 2 O."],
+  ["gleichung", "Was darf man beim Ausgleichen einer Reaktionsgleichung ändern?", ["Nur die Faktoren vor den Formeln", "Die Indizes in den Formeln", "Die Namen der Stoffe", "Die Reihenfolge der Atome in der Formel"], "Ändert man Indizes, ändert man den Stoff."],
+
+  ["en", "Was ist Elektronegativität?", ["Die Fähigkeit eines Atoms in einer Verbindung, Bindungselektronen an sich zu ziehen", "Die Zahl der Elektronen eines Atoms", "Die Ladung eines Ions", "Die Masse der Elektronen"], "Je höher der EN-Wert, desto stärker die Anziehung."],
+  ["en", "Welchen Bindungstyp hat ein Molekül mit ΔEN = 1,0?", ["Polare Atombindung", "Unpolare Atombindung", "Ionenbindung", "Metallbindung"], "Zwischen 0,4 und 1,7 liegt die polare Atombindung."],
+  ["en", "Welche Bindung liegt in O_2 vor?", ["Unpolare Atombindung", "Polare Atombindung", "Ionenbindung", "Keine Bindung"], "ΔEN = 3,5 − 3,5 = 0."],
+  ["en", "Welche Bindung liegt in H_2O vor? (EN: H 2,1; O 3,5)", ["Polare Atombindung", "Unpolare Atombindung", "Ionenbindung", "Wasserstoffbrücke"], "ΔEN = 1,4."],
+  ["en", "Welche Bindung liegt in MgCl_2 vor? (EN: Mg 1,2; Cl 3,0)", ["Ionenbindung", "Polare Atombindung", "Unpolare Atombindung", "Keine"], "ΔEN = 1,8, das liegt über 1,7."],
+  ["en", "Welche Bindung liegt in Li_2O vor? (EN: Li 1,0; O 3,5)", ["Ionenbindung", "Polare Atombindung", "Unpolare Atombindung", "Keine"], "ΔEN = 2,5."],
+  ["en", "Welche Bindung liegt in HBr vor? (EN: H 2,1; Br 2,8)", ["Polare Atombindung", "Unpolare Atombindung", "Ionenbindung", "Keine"], "ΔEN = 0,7."],
+  ["en", "Welche Bindung liegt in CH_4 vor? (EN: C 2,5; H 2,1)", ["Unpolare Atombindung", "Polare Atombindung", "Ionenbindung", "Keine"], "ΔEN = 0,4, das ist noch unpolar."],
+  ["en", "Welche Bindung liegt in CO_2 vor? (EN: C 2,5; O 3,5)", ["Polare Atombindung", "Unpolare Atombindung", "Ionenbindung", "Keine"], "ΔEN = 1,0."],
+  ["en", "Welche Bindung liegt in NH_3 vor? (EN: N 3,0; H 2,1)", ["Polare Atombindung", "Unpolare Atombindung", "Ionenbindung", "Keine"], "ΔEN = 0,9."],
+  ["en", "Im HCl-Molekül (EN: H 2,1; Cl 3,0): Welches Atom trägt die negative Teilladung?", ["Chlor", "Wasserstoff", "Beide gleich", "Keines"], "Das Atom mit dem höheren EN-Wert zieht die Bindungselektronen stärker an."],
+  ["en", "Was gilt für die Polarität einer Bindung?", ["Je größer ΔEN, desto polarer", "Je kleiner ΔEN, desto polarer", "ΔEN spielt keine Rolle", "Sie hängt nur von der Masse ab"], "Bei sehr großem ΔEN wird die Bindung ionisch."],
+
+  ["oz", "Welche Oxidationszahl hat Sauerstoff meistens?", ["−II", "−I", "0", "+II"], "Ausnahme sind Peroxide mit −I."],
+  ["oz", "Welche Oxidationszahl haben Atome eines Elements, z. B. in Cl_2?", ["0", "+I", "−I", "Das hängt vom Element ab"], "Regel 2."],
+  ["oz", "Welche Oxidationszahl hat Fluor in Verbindungen?", ["−I", "+I", "0", "−II"], "Fluor ist das Element mit der höchsten Elektronegativität."],
+  ["oz", "Welche Oxidationszahl hat Wasserstoff in CaH_2?", ["−I", "+I", "0", "+II"], "In Metallhydriden hat Wasserstoff −I."],
+  ["oz", "Welche Oxidationszahl hat Stickstoff in HNO_3?", ["+V", "+III", "−III", "+I"], "+I + 3 · (−II) + x = 0 ergibt x = +V."],
+  ["oz", "Welche Oxidationszahl hat Mangan in MnO_4^-?", ["+VII", "+VI", "+IV", "+II"], "4 · (−II) + x = −I ergibt x = +VII."],
+  ["oz", "Welche Oxidationszahl hat Chrom in Cr_2O_7^2-?", ["+VI", "+III", "+VII", "+XII"], "7 · (−II) + 2x = −II ergibt x = +VI."],
+  ["oz", "Welche Oxidationszahl hat Sauerstoff in Li_2O_2?", ["−I", "−II", "0", "+I"], "Li_2O_2 ist ein Peroxid."],
+  ["oz", "Welche Oxidationszahl hat Chlor in HClO_4?", ["+VII", "+V", "+I", "−I"], "+I + 4 · (−II) + x = 0 ergibt x = +VII."],
+  ["oz", "Welche Oxidationszahl hat Stickstoff in N_2O?", ["+I", "+II", "−I", "+III"], "2x + (−II) = 0 ergibt x = +I."],
+  ["oz", "Welche Oxidationszahl hat Phosphor in PO_4^3-?", ["+V", "+III", "+IV", "−III"], "4 · (−II) + x = −III ergibt x = +V."],
+  ["oz", "Welche Oxidationszahl hat Iod in IF_7?", ["+VII", "+I", "−VII", "+V"], "7 · (−I) + x = 0 ergibt x = +VII."],
+  ["oz", "Welche Oxidationszahl hat Kohlenstoff in C_2H_4?", ["−II", "+II", "−IV", "0"], "4 · (+I) + 2x = 0 ergibt x = −II."],
+  ["oz", "Welche Oxidationszahl hat Kupfer in Cu_2O?", ["+I", "+II", "−I", "+III"], "2x + (−II) = 0 ergibt x = +I."],
+  ["oz", "Was gilt für die Summe der Oxidationszahlen in einem Teilchen?", ["Sie entspricht der Gesamtladung des Teilchens", "Sie ist immer null", "Sie ist immer positiv", "Sie entspricht der Zahl der Atome"], "Bei Molekülen und Salzen ist die Summe null, bei Ionen die Ionenladung."],
+  ["oz", "Was gilt für die Oxidationszahlen von Metallen in Verbindungen?", ["Sie sind immer positiv", "Sie sind immer negativ", "Sie sind immer null", "Sie sind immer +I"], "Metalle geben Elektronen ab."],
+  ["oz", "Bei welcher Reaktion handelt es sich um eine Redoxreaktion?", ["2 Mg + O_2 → 2 MgO", "HCl + NaOH → NaCl + H_2O", "CaCO_3 → CaO + CO_2", "AgNO_3 + NaCl → AgCl + NaNO_3"], "Nur bei der Magnesiumverbrennung ändern sich Oxidationszahlen (0 → +II und 0 → −II)."],
+  ["oz", "Warum ist HCl + NaOH → NaCl + H_2O keine Redoxreaktion?", ["Keine Oxidationszahl ändert sich", "Es entsteht Wasser", "Es sind zu viele Stoffe beteiligt", "Es findet keine Reaktion statt"], "H +I, Cl −I, Na +I, O −II bleiben gleich."],
+  ["oz", "Was bedeutet eine Erhöhung der Oxidationszahl?", ["Oxidation, das Teilchen gibt Elektronen ab", "Reduktion, das Teilchen nimmt Elektronen auf", "Es ist keine Aussage möglich", "Das Teilchen wird zum Molekül"], "Oxidationszahl hoch bedeutet Elektronen weg."],
+
+  ["redox", "Oxidation ist ...", ["die Abgabe von Elektronen", "die Aufnahme von Elektronen", "die Abgabe von Protonen", "die Aufnahme von Neutronen"], "Die Oxidationszahl steigt dabei."],
+  ["redox", "Reduktion ist ...", ["die Aufnahme von Elektronen", "die Abgabe von Elektronen", "die Aufnahme von Sauerstoff", "die Bildung eines Salzes"], "Die Oxidationszahl sinkt dabei."],
+  ["redox", "Was ist ein Reduktionsmittel?", ["Ein Teilchen, das Elektronen abgibt und dabei selbst oxidiert wird", "Ein Teilchen, das Elektronen aufnimmt und dabei selbst reduziert wird", "Ein Katalysator", "Ein Lösungsmittel"], "Es reduziert den Reaktionspartner."],
+  ["redox", "Was ist ein Oxidationsmittel?", ["Ein Teilchen, das Elektronen aufnimmt und dabei selbst reduziert wird", "Ein Teilchen, das Elektronen abgibt und dabei selbst oxidiert wird", "Ein Teilchen, das Sauerstoff abgibt und unverändert bleibt", "Ein Teilchen ohne Elektronen"], "Es oxidiert den Reaktionspartner."],
+  ["redox", "Mg + Br_2 → MgBr_2. Was ist das Oxidationsmittel?", ["Br_2", "Mg", "MgBr_2", "Mg^2+"], "Br_2 nimmt Elektronen auf."],
+  ["redox", "Mg + Br_2 → MgBr_2. Was ist das Reduktionsmittel?", ["Mg", "Br_2", "MgBr_2", "Br^-"], "Mg gibt Elektronen ab."],
+  ["redox", "Welche Teilgleichung beschreibt die Reduktion bei der Verbrennung von Kalium in Sauerstoff?", ["O_2 + 4 e^- → 2 O^2-", "O_2 → 2 O^2- + 4 e^-", "K → K^+ + e^-", "O_2 + 2 e^- → 2 O^-"], "Sauerstoff nimmt Elektronen auf."],
+  ["redox", "Wie lautet die Gesamtgleichung der Verbrennung von Kalium in Sauerstoff?", ["4 K + O_2 → 2 K_2O", "2 K + O_2 → 2 K_2O", "K + O_2 → KO_2", "2 K + O_2 → K_2O_2"], "Vier Elektronen werden von 4 K abgegeben und von O_2 aufgenommen."],
+  ["redox", "Warum multipliziert man bei 2 Mg + O_2 → 2 MgO die Oxidation mit 2?", ["Die abgegebene und die aufgenommene Elektronenzahl müssen gleich sein", "Weil Magnesium zweiatomig ist", "Weil zwei Sauerstoffatome da sind", "Das ist zufällig"], "2 · 2 e^- = 4 e^-, und O_2 nimmt 4 e^- auf."],
+  ["redox", "In 4 NH_3 + 5 O_2 → 4 NO + 6 H_2O ändert sich N von −III nach +II. Was bedeutet das?", ["N wird oxidiert und gibt je Atom 5 Elektronen ab", "N wird reduziert und nimmt 5 Elektronen auf", "N verändert sich nicht", "N gibt 2 Elektronen ab"], "Die Oxidationszahl steigt um fünf."],
+  ["redox", "In 4 NH_3 + 5 O_2 → 4 NO + 6 H_2O: Was ist das Oxidationsmittel?", ["O_2", "NH_3", "NO", "H_2O"], "O_2 nimmt Elektronen auf (0 → −II)."],
+  ["redox", "Bei Zn + Cu^2+ → Zn^2+ + Cu: Was wird reduziert?", ["Cu^2+", "Zn", "Zn^2+", "Cu"], "Cu^2+ nimmt zwei Elektronen auf."],
+  ["redox", "Was gilt immer bei einer Redoxreaktion?", ["Oxidation und Reduktion laufen gleichzeitig ab", "Es entsteht ein Gas", "Es wird Wärme frei", "Es ist ein Salz beteiligt"], "Die abgegebenen Elektronen werden von einem anderen Teilchen aufgenommen."],
+  ["redox", "Was passiert mit dem Reduktionsmittel selbst?", ["Es wird oxidiert", "Es wird reduziert", "Es bleibt unverändert", "Es verdampft"], "Es gibt Elektronen ab."],
+
+  ["reihe", "Reagiert ein Zinkblech mit Kupfer(II)-sulfatlösung?", ["Ja, es scheidet sich Kupfer ab", "Nein, Zink ist edler als Kupfer", "Ja, es scheidet sich Zink ab", "Es hängt von der Temperatur ab"], "Zink ist unedler als Kupfer."],
+  ["reihe", "Reagiert ein Silberblech mit Kupfer(II)-sulfatlösung?", ["Nein, Silber ist edler als Kupfer", "Ja, es scheidet sich Kupfer ab", "Ja, es scheidet sich Silber ab", "Nur beim Erhitzen"], "Silber kann Cu^2+ keine Elektronen geben."],
+  ["reihe", "Welches der Metalle Zn, Fe, Pb, Cu, Ag gibt am leichtesten Elektronen ab?", ["Zink", "Eisen", "Kupfer", "Silber"], "Die Fähigkeit zur Elektronenabgabe nimmt in der Reihe nach links zu."],
+  ["reihe", "Welches der Ionen Zn^2+, Fe^2+, Pb^2+, Cu^2+, Ag^+ nimmt am leichtesten Elektronen auf?", ["Ag^+", "Zn^2+", "Fe^2+", "Cu^2+"], "Die Fähigkeit zur Elektronenaufnahme nimmt nach rechts zu."],
+  ["reihe", "Wie lautet die Gleichung für Blei + Kupfer(II)-sulfat?", ["Pb + Cu^2+ → Pb^2+ + Cu", "Pb + Cu → Pb^2+ + Cu^2+", "Pb^2+ + Cu → Pb + Cu^2+", "2 Pb + Cu^2+ → 2 Pb^+ + Cu"], "Blei wird oxidiert, Cu^2+ wird reduziert."],
+  ["reihe", "Wie lautet die Gleichung für Blei + Silber(I)-nitrat?", ["Pb + 2 Ag^+ → Pb^2+ + 2 Ag", "Pb + Ag^+ → Pb^2+ + Ag", "Pb + 2 Ag → Pb^2+ + 2 Ag^+", "2 Pb + Ag^+ → 2 Pb^2+ + Ag"], "Pb gibt 2 e^- ab, jedes Ag^+ nimmt nur 1 e^- auf."],
+  ["reihe", "Wann reagiert ein Metall mit einer Metallsalzlösung?", ["Wenn es unedler ist als das Metall in der Lösung", "Wenn es edler ist als das Metall in der Lösung", "Immer", "Nur bei Silber"], "Das unedlere Metall gibt Elektronen an die Ionen des edleren ab."],
+  ["reihe", "Reagiert Eisen mit Zink(II)-sulfatlösung?", ["Nein", "Ja, es scheidet sich Zink ab", "Ja, es scheidet sich Eisen ab", "Nur bei hoher Konzentration"], "Eisen ist edler als Zink."],
+  ["reihe", "Reagiert Kupfer mit Silber(I)-nitratlösung?", ["Ja, es scheidet sich Silber ab", "Nein", "Ja, es scheidet sich Kupfer ab", "Nur mit Zink zusammen"], "Kupfer ist unedler als Silber."],
+  ["reihe", "Ordne nach zunehmender Fähigkeit zur Elektronenabgabe.", ["Ag, Cu, Pb, Fe, Zn", "Zn, Fe, Pb, Cu, Ag", "Cu, Ag, Zn, Fe, Pb", "Fe, Zn, Ag, Cu, Pb"], "Zink gibt am leichtesten ab, Silber am schwersten."],
+
+  ["galv", "Was ist ein galvanisches Element?", ["Eine Anordnung, in der Oxidation und Reduktion räumlich getrennt ablaufen und elektrische Energie entsteht", "Eine Anordnung, in der Strom eine Reaktion erzwingt", "Ein Gemisch zweier Salzlösungen", "Ein Metallstück in Wasser"], "Chemische Energie wird in elektrische Energie umgewandelt."],
+  ["galv", "Welche Elektrode ist im Daniell-Element der Minuspol?", ["Zink", "Kupfer", "Beide", "Keine"], "Zink ist unedler und gibt Elektronen ab."],
+  ["galv", "Was ist die Anode?", ["Die Elektrode, an der oxidiert wird", "Die Elektrode, an der reduziert wird", "Das Diaphragma", "Die Lösung"], "Im galvanischen Element ist die Anode der Minuspol."],
+  ["galv", "Was ist die Kathode?", ["Die Elektrode, an der reduziert wird", "Die Elektrode, an der oxidiert wird", "Das Spannungsmessgerät", "Die Salzbrücke"], "Im galvanischen Element ist die Kathode der Pluspol."],
+  ["galv", "Welche Reaktion läuft am Pluspol des Daniell-Elements ab?", ["Cu^2+ + 2 e^- → Cu", "Zn → Zn^2+ + 2 e^-", "Cu → Cu^2+ + 2 e^-", "Zn^2+ + 2 e^- → Zn"], "Hier findet die Reduktion statt."],
+  ["galv", "In welche Richtung fließen die Elektronen im Draht des Daniell-Elements?", ["Von der Zinkelektrode zur Kupferelektrode", "Von der Kupferelektrode zur Zinkelektrode", "In beide Richtungen abwechselnd", "Gar nicht"], "Vom Minuspol zum Pluspol."],
+  ["galv", "Was passiert mit der Zinkelektrode im Daniell-Element?", ["Sie wird kleiner, weil Zink in Lösung geht", "Sie wird größer", "Sie bleibt unverändert", "Sie löst sich sofort vollständig auf"], "Zn → Zn^2+ + 2 e^-."],
+  ["galv", "Was passiert mit der Kupferelektrode im Daniell-Element?", ["Sie wächst, weil sich Kupfer abscheidet", "Sie wird kleiner", "Sie bleibt unverändert", "Sie wird zu Zink"], "Cu^2+ + 2 e^- → Cu."],
+  ["galv", "Welche Funktion hat das Diaphragma?", ["Es ermöglicht die Ionenwanderung und verhindert das rasche Vermischen der Lösungen", "Es leitet die Elektronen", "Es erzeugt die Spannung", "Es verhindert jede Reaktion"], "Ohne Ionenwanderung kommt der Stromfluss zum Erliegen."],
+  ["galv", "Welche Ionen wandern im Daniell-Element in die Zinkhalbzelle?", ["SO_4^2-", "Zn^2+", "Cu^2+", "Elektronen"], "Die Anionen gleichen die positive Ladung durch Zn^2+ aus."],
+  ["galv", "Wie lautet das Zelldiagramm des Daniell-Elements?", ["Zn | Zn^2+ || Cu^2+ | Cu", "Cu | Cu^2+ || Zn^2+ | Zn", "Zn^2+ | Zn || Cu | Cu^2+", "Zn | Cu || Zn^2+ | Cu^2+"], "Links die Donatorhalbzelle, rechts die Akzeptorhalbzelle."],
+  ["galv", "Was steht im Zelldiagramm links?", ["Die Halbzelle mit der Oxidation (Minuspol)", "Die Halbzelle mit der Reduktion (Pluspol)", "Das Diaphragma", "Das Messgerät"], "Das Zelldiagramm folgt dem Elektronenfluss."],
+  ["galv", "Wie berechnet man die Zellspannung?", ["ΔE° = E°(Pluspol) − E°(Minuspol)", "ΔE° = E°(Minuspol) − E°(Pluspol)", "ΔE° = E°(Pluspol) + E°(Minuspol)", "ΔE° = E°(Pluspol) · E°(Minuspol)"], "Die Spannung ist die positive Differenz."],
+  ["galv", "Wie groß ist die Zellspannung des Daniell-Elements? (Zn: −0,763 V, Cu: +0,337 V)", ["1,10 V", "0,43 V", "−1,10 V", "−0,43 V"], "0,337 V − (−0,763 V) = 1,10 V."],
+  ["galv", "Wie groß ist die Zellspannung der Zelle Zn/Ag? (Zn: −0,763 V, Ag: +0,799 V)", ["1,56 V", "0,04 V", "1,10 V", "0,84 V"], "0,799 V − (−0,763 V) = 1,562 V."],
+  ["galv", "Wie groß ist die Zellspannung der Zelle Fe/Cu? (Fe: −0,440 V, Cu: +0,337 V)", ["0,78 V", "0,10 V", "0,34 V", "1,10 V"], "0,337 V − (−0,440 V) = 0,777 V."],
+  ["galv", "Welche Elektrode ist in einer Zelle aus Cu und Ag der Minuspol?", ["Kupfer", "Silber", "Beide", "Das lässt sich nicht sagen"], "Kupfer hat das kleinere Standardpotenzial und gibt leichter Elektronen ab."],
+  ["galv", "Welche Zellspannung hat ein galvanisches Element immer?", ["Eine positive", "Eine negative", "Null", "Das hängt von der Richtung des Kabels ab"], "Man rechnet mit Pluspol minus Minuspol."]
+].map(function (q) { return { t: q[0], q: q[1], o: q[2], e: q[3] }; });
+
+/* ---------- Grundlagen ---------- */
+var KEY = "klausurtrainer-chemie-11";
+function loadState() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
+function saveState() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+var state = loadState();
+state.k = state.k || {};
+state.best = state.best || {};
+
+function $(id) { return document.getElementById(id); }
+function shuffle(a) {
+  a = a.slice();
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function rnd(n) { return Math.floor(Math.random() * n); }
+var TOPIC_BY_ID = {};
+TOPICS.forEach(function (t) { TOPIC_BY_ID[t.id] = t; });
+var TOTAL = 0;
+COMPS.forEach(function (g) { TOTAL += g.items.length; });
+
+/* ---------- Navigation ---------- */
+var TABS = ["kompetenzen", "lernen", "karten", "quiz", "werkstatt", "spiele"];
+function showTab(id) {
+  TABS.forEach(function (t) {
+    $("p-" + t).hidden = t !== id;
+    $("t-" + t).setAttribute("aria-selected", t === id ? "true" : "false");
+  });
+}
+function goTab(id) { showTab(id); window.scrollTo(0, 0); }
+function goLearn(id) {
+  showTab("lernen");
+  var d = $("learn-" + id);
+  if (d) {
+    d.open = true;
+    d.scrollIntoView({ block: "start" });
+  }
+}
+function goTool(id) { showTab("werkstatt"); setTool(id); window.scrollTo(0, 0); }
+function goQuiz(topic) { showTab("quiz"); startQuiz(topic); window.scrollTo(0, 0); }
+TABS.forEach(function (t) { $("t-" + t).onclick = function () { goTab(t); }; });
+
+/* ---------- Kompetenzen ---------- */
+function renderComps() {
+  var h = "";
+  COMPS.forEach(function (g) {
+    h += '<div class="grp"><h2>' + g.g + "</h2>";
+    g.items.forEach(function (c) {
+      var act = c.tool ? 'data-tool="' + c.tool + '"' : 'data-quiz="' + c.quiz + '"';
+      h += '<div class="comp"><input type="checkbox" id="c-' + c.id + '"' + (state.k[c.id] ? " checked" : "") + '>' +
+        '<label for="c-' + c.id + '">' + chem(c.t) + "</label>" +
+        '<div class="acts"><button type="button" class="btn small" data-learn="' + c.learn + '">Lernen</button>' +
+        '<button type="button" class="btn small" ' + act + ">Üben</button></div></div>";
+    });
+    h += "</div>";
+  });
+  h += '<div class="info">' +
+    '<div class="card"><h3>Kommt nicht dran</h3><p>Metallbindung und Standard-Wasserstoffelektrode. Dafür musst du nicht lernen.</p></div>' +
+    '<div class="card"><h3>Gibt es zur Klausur dazu</h3><p>Die Tabelle der elektrochemischen Spannungsreihe. Du musst die Werte nicht auswendig kennen.</p></div></div>';
+  var el = $("p-kompetenzen");
+  el.innerHTML = h;
+  el.onchange = function (e) {
+    var cb = e.target;
+    if (cb.type !== "checkbox") return;
+    state.k[cb.id.slice(2)] = cb.checked;
+    saveState();
+    updateProgress();
+  };
+  el.onclick = function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.learn) goLearn(b.dataset.learn);
+    else if (b.dataset.tool) goTool(b.dataset.tool);
+    else if (b.dataset.quiz) goQuiz(b.dataset.quiz);
+  };
+}
+function updateProgress() {
+  var n = 0;
+  COMPS.forEach(function (g) { g.items.forEach(function (c) { if (state.k[c.id]) n++; }); });
+  var pct = Math.round(n / TOTAL * 100);
+  $("bar").style.width = pct + "%";
+  $("bar-wrap").setAttribute("aria-valuenow", pct);
+  $("prog-text").textContent = n + " von " + TOTAL + " Kompetenzen sicher";
+  TOPICS.forEach(function (t) {
+    var c = $("lc-" + t.id);
+    if (!c) return;
+    var d = t.ks.filter(function (k) { return state.k[k]; }).length;
+    c.textContent = d + "/" + t.ks.length;
+  });
+}
+
+/* ---------- Lernen ---------- */
+function renderLearn() {
+  $("p-lernen").innerHTML = TOPICS.map(function (t) {
+    return '<details class="learn" id="learn-' + t.id + '"><summary><span class="st">' + t.name + '</span><span class="chip" id="lc-' + t.id + '"></span></summary><div class="lbody">' + chem(t.html) + "</div></details>";
+  }).join("");
+}
+
+/* ---------- Filter-Chips ---------- */
+function renderFilters(container, current, onPick, extra) {
+  var opts = (extra || [["alle", "Alle Themen"]]).concat(TOPICS.map(function (t) { return [t.id, t.short]; }));
+  container.innerHTML = opts.map(function (o) {
+    return '<button class="filter" type="button" data-id="' + o[0] + '" aria-pressed="' + (o[0] === current) + '">' + o[1] + "</button>";
+  }).join("");
+  container.onclick = function (e) {
+    var b = e.target.closest(".filter");
+    if (b) onPick(b.getAttribute("data-id"));
+  };
+}
+
+/* ---------- Karteikarten ---------- */
+var cs = { topic: "alle", queue: [], flipped: false, known: 0, total: 0 };
+function startCards(topic) {
+  cs.topic = topic;
+  var pool = CARDS.filter(function (c) { return topic === "alle" || c.t === topic; });
+  cs.queue = shuffle(pool); cs.total = pool.length; cs.known = 0; cs.flipped = false;
+  renderFilters($("card-filters"), topic, startCards);
+  renderCard();
+}
+function renderCard() {
+  var area = $("card-area");
+  if (!cs.queue.length) {
+    area.innerHTML = '<div class="card"><h3 class="sec">Stapel geschafft</h3><p>Du hast alle ' + cs.total + ' Karten gewusst.</p><button class="btn primary" type="button" id="again">Nochmal mischen</button></div>';
+    $("again").onclick = function () { startCards(cs.topic); };
+    return;
+  }
+  var c = cs.queue[0];
+  area.innerHTML = '<div class="meta">Noch ' + cs.queue.length + " offen · gewusst: " + cs.known + " von " + cs.total + "</div>" +
+    '<button type="button" class="flash' + (cs.flipped ? " back" : "") + '" id="flash" aria-label="Karte umdrehen"><span class="side">' + (cs.flipped ? "Antwort" : "Frage · tippen zum Umdrehen") + '</span><span class="txt">' + chem(cs.flipped ? c.b : c.f) + "</span></button>" +
+    '<div class="row"><button class="btn" type="button" id="again-card"' + (cs.flipped ? "" : " disabled") + '>Nochmal</button><button class="btn primary" type="button" id="known"' + (cs.flipped ? "" : " disabled") + ">Gewusst</button></div>";
+  $("flash").onclick = function () { cs.flipped = !cs.flipped; renderCard(); $("flash").focus(); };
+  $("again-card").onclick = function () { cs.queue.push(cs.queue.shift()); cs.flipped = false; renderCard(); };
+  $("known").onclick = function () { cs.queue.shift(); cs.known++; cs.flipped = false; renderCard(); };
+}
+
+/* ---------- Quiz ---------- */
+var qz = { topic: "mix", pool: [], i: 0, score: 0, wrong: [], answered: false, opts: [], retry: false };
+function startQuiz(topic, custom) {
+  qz.topic = topic;
+  if (custom) qz.pool = shuffle(custom);
+  else if (topic === "mix") qz.pool = shuffle(QUIZ).slice(0, 15);
+  else if (topic === "alle") qz.pool = shuffle(QUIZ);
+  else qz.pool = shuffle(QUIZ.filter(function (q) { return q.t === topic; }));
+  qz.i = 0; qz.score = 0; qz.wrong = []; qz.answered = false;
+  renderFilters($("quiz-filters"), topic, function (id) { qz.retry = false; startQuiz(id); }, [["mix", "Klausur-Mix (15)"], ["alle", "Alle Fragen"]]);
+  renderQuiz();
+}
+function renderQuiz() {
+  var area = $("quiz-area");
+  if (qz.i >= qz.pool.length) {
+    var n = qz.pool.length, pct = Math.round(qz.score / n * 100);
+    var key = qz.topic;
+    if (!qz.retry && key !== "mix" && pct > (state.best[key] || 0)) { state.best[key] = pct; saveState(); }
+    var best = state.best[key];
+    var wrongHtml = qz.wrong.length ? "<p>Das solltest du nochmal ansehen:</p><ul class=\"wrong-list\">" + qz.wrong.map(function (q) { return "<li>" + chem(q.q) + "</li>"; }).join("") + "</ul>" : "<p>Alles richtig.</p>";
+    area.innerHTML = '<div class="card"><div class="meta">Ergebnis</div><div class="score">' + qz.score + " / " + n + "</div>" +
+      (best && key !== "mix" ? '<p class="meta" style="margin-top:8px">Bestwert für dieses Thema: ' + best + " %</p>" : "") + wrongHtml +
+      '<div class="row">' + (qz.wrong.length ? '<button class="btn" type="button" id="retry">Nur Fehler wiederholen</button>' : "") +
+      '<button class="btn primary" type="button" id="restart">Neue Runde</button></div></div>';
+    var r = $("retry");
+    if (r) r.onclick = function () { qz.retry = true; startQuiz(qz.topic, qz.wrong.slice()); };
+    $("restart").onclick = function () { qz.retry = false; startQuiz(qz.topic); };
+    return;
+  }
+  var q = qz.pool[qz.i];
+  if (!qz.answered) qz.opts = shuffle(q.o.map(function (t, k) { return { t: t, ok: k === 0 }; }));
+  area.innerHTML = '<div class="card"><div class="meta">Frage ' + (qz.i + 1) + " von " + qz.pool.length + " · " + qz.score + " richtig</div>" +
+    '<div class="q-text">' + chem(q.q) + '</div><div class="opts">' +
+    qz.opts.map(function (o, k) { return '<button type="button" class="opt" data-k="' + k + '">' + chem(o.t) + "</button>"; }).join("") +
+    '</div><div id="fb"></div><div class="row"><button class="btn primary" type="button" id="next" hidden>' + (qz.i + 1 === qz.pool.length ? "Ergebnis zeigen" : "Weiter") + "</button></div></div>";
+  var btns = area.querySelectorAll(".opt");
+  Array.prototype.forEach.call(btns, function (b) {
+    b.onclick = function () {
+      if (qz.answered) return;
+      qz.answered = true;
+      var k = +b.getAttribute("data-k"), ok = qz.opts[k].ok;
+      if (ok) qz.score++; else qz.wrong.push(q);
+      Array.prototype.forEach.call(btns, function (x, idx) {
+        x.disabled = true;
+        if (qz.opts[idx].ok) x.classList.add("right");
+        else if (idx === k) x.classList.add("wrong");
+      });
+      $("fb").innerHTML = '<div class="fb"><strong class="' + (ok ? "ok" : "no") + '">' + (ok ? "Richtig." : "Nicht ganz.") + "</strong> " + chem(q.e) + "</div>";
+      $("next").hidden = false;
+      $("next").focus();
+    };
+  });
+  $("next").onclick = function () { qz.i++; qz.answered = false; renderQuiz(); };
+}
+
+/* ---------- Werkstatt: Hilfen ---------- */
+function opt(list, fn, sel) {
+  return list.map(function (x, i) { return '<option value="' + i + '"' + (i === sel ? " selected" : "") + ">" + fn(x, i) + "</option>"; }).join("");
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+var ROM = ["", "I", "II", "III"];
+
+/* ---------- Werkzeug: Verhältnisformeln ---------- */
+function toolFormel(el) {
+  el.innerHTML = '<div class="card"><h3 class="sec">Salz bauen</h3><p>Wähle ein Kation und ein Anion. Du siehst, wie die Verhältnisformel entsteht.</p>' +
+    '<div class="grid2"><label class="field">Kation<select id="f-c">' + opt(CATS, function (c) { return uni(catIon(c)) + "  " + c.n + (c.r ? "(" + ROM[c.z] + ")" : ""); }, 13) + "</select></label>" +
+    '<label class="field">Anion<select id="f-a">' + opt(ANS, function (a) { return uni(anIon(a)) + "  " + cap(a.n); }, 4) + "</select></label></div>" +
+    '<div class="result" id="f-res" aria-live="polite"></div></div>' +
+    '<div class="card"><h3 class="sec">Formel-Training</h3>' +
+    '<div class="filters" id="f-mode"></div><div id="f-train"></div></div>';
+  var sc = el.querySelector("#f-c"), sa = el.querySelector("#f-a");
+  function show() {
+    var c = CATS[+sc.value], a = ANS[+sa.value];
+    var r = saltCounts(c, a), raw = ionStr(c, a.z) + ionStr(a, c.z), fin = saltMarkup(c, a);
+    el.querySelector("#f-res").innerHTML =
+      "<div><strong>" + saltName(c, a) + "</strong></div>" +
+      "<div>1. Ionen: " + chem(catIon(c)) + " und " + chem(anIon(a)) + "</div>" +
+      "<div>2. Ladungen kreuzen: " + chem(raw) + "</div>" +
+      (raw !== fin ? "<div>3. Kürzen auf das kleinste Verhältnis: " + chem(fin) + "</div>" : "") +
+      "<div>Probe: " + r.nc + " · (+" + c.z + ") + " + r.na + " · (−" + a.z + ") = 0</div>" +
+      '<div class="big">' + chem(fin) + "</div>";
+  }
+  sc.onchange = show; sa.onchange = show; show();
+
+  var tr = { c: null, a: null, ok: 0, n: 0, mode: "alle", done: false, tipp: false };
+  function pick() {
+    var c, a, t = 0, prev = tr.c && saltMarkup(tr.c, tr.a) + saltName(tr.c, tr.a);
+    do {
+      c = CATS[rnd(CATS.length)]; a = ANS[rnd(ANS.length)]; t++;
+      var poly = !!(c.poly || a.poly);
+      var ok = tr.mode === "alle" || (tr.mode === "einfach" && !poly) || (tr.mode === "zus" && poly);
+      if (ok && prev && prev === saltMarkup(c, a) + saltName(c, a)) ok = false;
+    } while (!ok && t < 300);
+    tr.c = c; tr.a = a; tr.done = false; tr.tipp = false;
+    drawTrain();
+  }
+  function drawModes() {
+    var m = [["alle", "Alles"], ["einfach", "Einfache Ionen"], ["zus", "Zusammengesetzte Ionen"]];
+    var box = el.querySelector("#f-mode");
+    box.innerHTML = m.map(function (x) { return '<button class="filter" type="button" data-m="' + x[0] + '" aria-pressed="' + (tr.mode === x[0]) + '">' + x[1] + "</button>"; }).join("");
+    box.onclick = function (e) { var b = e.target.closest(".filter"); if (b) { tr.mode = b.dataset.m; drawModes(); pick(); } };
+  }
+  function drawTrain(fb) {
+    var box = el.querySelector("#f-train");
+    box.innerHTML = '<p class="meta">' + tr.ok + " von " + tr.n + " richtig</p>" +
+      '<div class="q-text">Wie lautet die Formel von ' + tr.c_name() + "?</div>" +
+      '<label class="field">Deine Formel (zum Beispiel Al2(SO4)3)<input type="text" id="f-in" autocomplete="off" autocapitalize="off" spellcheck="false"' + (tr.done ? " disabled" : "") + "></label>" +
+      '<div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="f-chk"' + (tr.done ? " disabled" : "") + '>Prüfen</button><button class="btn" type="button" id="f-tip"' + (tr.done ? " disabled" : "") + '>Tipp: Ladungen</button><button class="btn" type="button" id="f-next">' + (tr.done ? "Nächste Aufgabe" : "Überspringen") + "</button></div>" +
+      (tr.tipp ? '<div class="fb" style="margin-top:12px">' + chem(catIon(tr.c)) + " und " + chem(anIon(tr.a)) + "</div>" : "") + (fb || "");
+    var inp = box.querySelector("#f-in");
+    if (!tr.done) inp.focus();
+    inp.onkeydown = function (e) { if (e.key === "Enter") box.querySelector("#f-chk").click(); };
+    box.querySelector("#f-chk").onclick = function () {
+      var good = normInput(inp.value) === normInput(saltMarkup(tr.c, tr.a));
+      tr.n++; if (good) tr.ok++; tr.done = true;
+      var r = saltCounts(tr.c, tr.a);
+      drawTrain('<div class="fb" style="margin-top:12px"><strong class="' + (good ? "ok" : "no") + '">' + (good ? "Richtig." : "Nicht ganz.") + "</strong> " +
+        (good ? "" : "Richtig ist ") + "<span class=\"mono\">" + chem(saltMarkup(tr.c, tr.a)) + "</span>. " + chem(catIon(tr.c)) + " und " + chem(anIon(tr.a)) + ", also " + r.nc + " · (+" + tr.c.z + ") + " + r.na + " · (−" + tr.a.z + ") = 0.</div>");
+    };
+    box.querySelector("#f-tip").onclick = function () { tr.tipp = true; var v = inp.value; drawTrain(); box.querySelector("#f-in").value = v; };
+    box.querySelector("#f-next").onclick = pick;
+  }
+  tr.c_name = function () { return "<strong>" + saltName(tr.c, tr.a) + "</strong>"; };
+  drawModes(); pick();
+}
+
+/* ---------- Werkzeug: Schalenmodell ---------- */
+function atomSVG(cx, cy, sym, z, e, hi) {
+  var sh = shells(e), s = "";
+  for (var i = 0; i < sh.length; i++) {
+    var r = 30 + 15 * i;
+    s += '<circle class="ring" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>';
+  }
+  s += '<circle class="nuc" cx="' + cx + '" cy="' + cy + '" r="17"/><text class="t tb" x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" style="font-size:11px">' + z + "+</text>";
+  for (var k = 0; k < sh.length; k++) {
+    var rr = 30 + 15 * k, c = sh[k];
+    for (var j = 0; j < c; j++) {
+      var ang = (-90 + (360 / c) * j) * Math.PI / 180;
+      var h = k === sh.length - 1 && hi > 0 && j >= c - hi;
+      s += '<circle class="' + (h ? "elh" : "el") + '" cx="' + (cx + rr * Math.cos(ang)).toFixed(1) + '" cy="' + (cy + rr * Math.sin(ang)).toFixed(1) + '" r="' + (h ? 4.6 : 3.8) + '"/>';
+    }
+  }
+  return s;
+}
+function atomRadius(e) { var n = shells(e).length; return (n ? 30 + 15 * (n - 1) : 17) + 8; }
+function toolSchale(el) {
+  var ms = ["Li", "Na", "K", "Mg", "Ca", "Al"], xs = ["F", "Cl", "O", "S", "N"];
+  el.innerHTML = '<div class="card"><h3 class="sec">Reaktion im Schalenmodell</h3><p>Wähle ein Metall und ein Nichtmetall. Orange Elektronen wechseln vom Metall zum Nichtmetall.</p>' +
+    '<div class="grid2"><label class="field">Metall<select id="s-m">' + opt(ms, function (m) { return AT[m].n + " (" + m + ")"; }, 1) + "</select></label>" +
+    '<label class="field">Nichtmetall<select id="s-x">' + opt(xs, function (x) { return AT[x].n + " (" + x + ")"; }, 0) + "</select></label></div>" +
+    '<div class="svgwrap" id="s-svg"></div><div class="tblw" id="s-tbl"></div><div class="result" id="s-txt" aria-live="polite"></div></div>';
+  var sm = el.querySelector("#s-m"), sx = el.querySelector("#s-x");
+  function draw() {
+    var m = ms[+sm.value], x = xs[+sx.value];
+    var rx = saltReaction(m, x), M = rx.M, X = rx.X;
+    var vm = M.v, vx = X.v;
+    var anCharge = vx;
+    var row1 = [], row2 = [], i;
+    for (i = 0; i < rx.nM; i++) { row1.push({ g: 0, sym: m, z: M.z, e: M.z, hi: vm, lbl: m }); row2.push({ g: 0, sym: m, z: M.z, e: M.z - vm, hi: 0, lbl: uc(m, vm) }); }
+    for (i = 0; i < rx.nX; i++) { row1.push({ g: 1, sym: x, z: X.z, e: X.z, hi: 0, lbl: x }); row2.push({ g: 1, sym: x, z: X.z, e: X.z + vx, hi: vx, lbl: uc(x, -anCharge) }); }
+    var rmax = 0;
+    row1.concat(row2).forEach(function (a) { rmax = Math.max(rmax, atomRadius(a.e), atomRadius(a.z)); });
+    function rowW(r) {
+      var w = 0;
+      r.forEach(function (a, i) { w += 2 * rmax; if (i < r.length - 1) w += r[i + 1].g !== a.g ? 56 : 14; });
+      return w;
+    }
+    var W = Math.max(560, rowW(row1) + 40, rowW(row2) + 40);
+    var cy1 = 34 + rmax, cy2 = cy1 + rmax + 112 + rmax, H = cy2 + rmax + 34;
+    function drawRow(r, cy, plusColor) {
+      var x0 = (W - rowW(r)) / 2, s = "";
+      r.forEach(function (a, i) {
+        var cx = x0 + rmax;
+        s += atomSVG(cx, cy, a.sym, a.z, a.e, a.hi);
+        s += '<text class="t tb" x="' + cx + '" y="' + (cy + rmax + 16) + '" text-anchor="middle">' + a.lbl + "</text>";
+        x0 += 2 * rmax;
+        if (i < r.length - 1) {
+          var gap = r[i + 1].g !== a.g ? 56 : 14;
+          if (gap > 20) s += '<text class="t" x="' + (x0 + gap / 2) + '" y="' + (cy + 6) + '" text-anchor="middle" style="font-size:22px">+</text>';
+          x0 += gap;
+        }
+      });
+      return s;
+    }
+    var s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Schalenmodell vor und nach der Reaktion">';
+    s += '<text class="tm" x="14" y="20">Vorher: Atome</text>' + drawRow(row1, cy1);
+    var ay = cy1 + rmax + 34;
+    s += '<line class="ln" x1="' + W / 2 + '" y1="' + ay + '" x2="' + W / 2 + '" y2="' + (ay + 40) + '"/><polygon class="arr" points="' + (W / 2 - 8) + "," + (ay + 36) + " " + (W / 2 + 8) + "," + (ay + 36) + " " + W / 2 + "," + (ay + 50) + '"/>';
+    s += '<text class="tox" x="' + (W / 2 + 18) + '" y="' + (ay + 30) + '">' + (rx.nM * vm) + " e⁻ gehen vom Metall zum Nichtmetall</text>";
+    s += '<text class="tm" x="14" y="' + (cy2 - rmax - 8) + '">Nachher: Ionen</text>' + drawRow(row2, cy2);
+    s += "</svg>";
+    el.querySelector("#s-svg").innerHTML = s;
+    function trow(name, a, e) {
+      return "<tr><td>" + name + "</td><td>" + a.z + "</td><td>" + (a.a - a.z) + "</td><td>" + e + "</td><td>" + shells(e).join(" | ") + "</td></tr>";
+    }
+    el.querySelector("#s-tbl").innerHTML = '<table><tr><th>Teilchen</th><th>Protonen</th><th>Neutronen</th><th>Elektronen</th><th>Schalen</th></tr>' +
+      trow(M.n + "-Atom", M, M.z) + trow(X.n + "-Atom", X, X.z) + trow(chem(m + "^" + (vm > 1 ? vm : "") + "+") + " (Kation)", M, M.z - vm) + trow(chem(x + "^" + (vx > 1 ? vx : "") + "-") + " (Anion)", X, X.z + vx) + "</table>";
+    el.querySelector("#s-txt").innerHTML =
+      "<div>" + M.n + " ist ein Metall und der <strong>Elektronendonator</strong>. Jedes Atom gibt " + vm + " Elektron" + (vm > 1 ? "en" : "") + " ab und wird zum Kation " + chem(m + "^" + (vm > 1 ? vm : "") + "+") + ".</div>" +
+      "<div>" + X.n + " ist ein Nichtmetall und der <strong>Elektronenakzeptor</strong>. Jedes Atom nimmt " + vx + " Elektron" + (vx > 1 ? "en" : "") + " auf und wird zum Anion " + chem(x + "^" + (vx > 1 ? vx : "") + "-") + ".</div>" +
+      (rx.nM > 1 || rx.nX > 1 ? "<div>Damit abgegebene und aufgenommene Elektronen gleich viele sind, reagieren " + rx.nM + " " + M.n + "-Atom" + (rx.nM > 1 ? "e" : "") + " mit " + rx.nX + " " + X.n + "-Atom" + (rx.nX > 1 ? "en" : "") + " (" + rx.nM * vm + " Elektronen).</div>" : "") +
+      "<div>Es entsteht das Salz <strong>" + M.n + (X.an) + "</strong> mit der Verhältnisformel <span class=\"mono\">" + chem(rx.formula) + "</span>.</div>";
+  }
+  sm.onchange = draw; sx.onchange = draw; draw();
+}
+
+/* ---------- Werkzeug: Gleichungen ausgleichen ---------- */
+var RXN = [
+  { s: "Natrium reagiert mit Sauerstoff zu Natriumoxid.", l: ["Na", "O2"], r: ["Na2O"], c: [4, 1, 2] },
+  { s: "Magnesium wird verbrannt.", l: ["Mg", "O2"], r: ["MgO"], c: [2, 1, 2] },
+  { s: "Wasserstoff und Sauerstoff reagieren zu Wasser.", l: ["H2", "O2"], r: ["H2O"], c: [2, 1, 2] },
+  { s: "Eisen(III)-oxid reagiert mit Aluminium zu Eisen und Aluminiumoxid.", l: ["Fe2O3", "Al"], r: ["Fe", "Al2O3"], c: [1, 2, 2, 1] },
+  { s: "Zur Kupferherstellung bringt man Kupfer(I)-oxid und Kohlenstoff zur Reaktion. Dabei entweicht gasförmiges Kohlendioxid.", l: ["Cu2O", "C"], r: ["Cu", "CO2"], c: [2, 1, 4, 1] },
+  { s: "Aluminium und Brom reagieren zu Aluminiumbromid.", l: ["Al", "Br2"], r: ["AlBr3"], c: [2, 3, 2] },
+  { s: "Magnesium reagiert mit Salzsäure zu Magnesiumchlorid und Wasserstoff.", l: ["Mg", "HCl"], r: ["MgCl2", "H2"], c: [1, 2, 1, 1] },
+  { s: "Natrium reagiert mit Wasser zu Natronlauge und Wasserstoff.", l: ["Na", "H2O"], r: ["NaOH", "H2"], c: [2, 2, 2, 1] },
+  { s: "Kalium verbrennt in reinem Sauerstoff.", l: ["K", "O2"], r: ["K2O"], c: [4, 1, 2] },
+  { s: "Aluminium verbrennt in reinem Sauerstoff.", l: ["Al", "O2"], r: ["Al2O3"], c: [4, 3, 2] },
+  { s: "Ammoniak verbrennt mit Sauerstoff zu Stickstoffmonoxid und Wasser.", l: ["NH3", "O2"], r: ["NO", "H2O"], c: [4, 5, 4, 6] },
+  { s: "Zink reagiert mit Silbernitrat zu Zinknitrat und Silber.", l: ["Zn", "AgNO3"], r: ["Zn(NO3)2", "Ag"], c: [1, 2, 1, 2] }
+];
+function toolGleichung(el) {
+  var cur = 0;
+  el.innerHTML = '<div class="card"><h3 class="sec">Gleichungen ausgleichen</h3><p>Setze die Faktoren so, dass von jedem Atom links und rechts gleich viele stehen. Ein leeres Feld zählt als 1.</p>' +
+    '<div class="info"><div class="card"><h3>Wichtig für die Klausur</h3><p>Du musst die Verhältnisformeln der Salze und die zweiatomigen Moleküle (H<sub>2</sub>, N<sub>2</sub>, O<sub>2</sub>, F<sub>2</sub>, Cl<sub>2</sub>, Br<sub>2</sub>, I<sub>2</sub>) selbst wissen. Hier sind sie zur Vereinfachung schon vorgegeben.</p></div></div>' +
+    '<label class="field">Aufgabe<select id="g-sel">' + opt(RXN, function (r, i) { return (i + 1) + ". " + r.s.slice(0, 60) + (r.s.length > 60 ? "…" : ""); }, 0) + "</select></label>" +
+    '<div id="g-body"></div></div>';
+  var sel = el.querySelector("#g-sel");
+  function draw(fb) {
+    var R = RXN[cur], terms = R.l.concat(R.r), nl = R.l.length;
+    var h = "<p><strong>" + R.s + "</strong></p><div class=\"eqrow\">";
+    terms.forEach(function (f, i) {
+      if (i === nl) h += '<span class="plus">→</span>';
+      else if (i > 0) h += '<span class="plus">+</span>';
+      h += '<input type="number" min="1" max="12" inputmode="numeric" placeholder="1" data-i="' + i + '" aria-label="Faktor vor ' + f + '"><span>' + dispF(f) + "</span>";
+    });
+    h += '</div><div class="row"><button class="btn primary" type="button" id="g-chk">Prüfen</button><button class="btn" type="button" id="g-sol">Lösung zeigen</button><button class="btn" type="button" id="g-next">Nächste Aufgabe</button></div><div id="g-fb"></div>';
+    el.querySelector("#g-body").innerHTML = h;
+    var inputs = el.querySelectorAll("#g-body input");
+    el.querySelector("#g-chk").onclick = function () {
+      var co = Array.prototype.map.call(inputs, function (i) { var v = parseInt(i.value, 10); return isNaN(v) ? (i.value === "" ? 1 : 0) : v; });
+      if (co.some(function (c) { return c < 1; })) { el.querySelector("#g-fb").innerHTML = '<div class="fb"><strong class="no">Ungültig.</strong> Trage ganze Zahlen ab 1 ein.</div>'; return; }
+      report(co);
+    };
+    el.querySelector("#g-sol").onclick = function () {
+      Array.prototype.forEach.call(inputs, function (i, k) { i.value = R.c[k]; });
+      report(R.c, true);
+    };
+    el.querySelector("#g-next").onclick = function () { cur = (cur + 1) % RXN.length; sel.value = cur; draw(); };
+  }
+  function report(co, solution) {
+    var R = RXN[cur], nl = R.l.length;
+    var left = R.l.map(function (f, i) { return { f: f, coef: co[i] }; });
+    var right = R.r.map(function (f, i) { return { f: f, coef: co[nl + i] }; });
+    var a = countAtoms(left), b = countAtoms(right), keys = {};
+    Object.keys(a).concat(Object.keys(b)).forEach(function (k) { keys[k] = 1; });
+    var chips = Object.keys(keys).map(function (k) {
+      var ok = (a[k] || 0) === (b[k] || 0);
+      return '<span class="' + (ok ? "ok" : "no") + '">' + k + ": " + (a[k] || 0) + " → " + (b[k] || 0) + "</span>";
+    }).join("");
+    var bal = isBalanced(left, right), g = co.reduce(gcd);
+    var msg;
+    if (solution) msg = '<strong>Lösung.</strong> So stimmen alle Atomzahlen.';
+    else if (bal && g === 1) msg = '<strong class="ok">Richtig.</strong> Die Gleichung ist ausgeglichen.';
+    else if (bal) msg = '<strong class="no">Fast.</strong> Ausgeglichen, aber du kannst alle Faktoren noch durch ' + g + " teilen.";
+    else msg = '<strong class="no">Noch nicht ausgeglichen.</strong> Rot markierte Atome stimmen links und rechts nicht überein.';
+    el.querySelector("#g-fb").innerHTML = '<div class="fb" style="margin-top:12px">' + msg + '</div><div class="cnt" aria-label="Atomzahlen links und rechts">' + chips + "</div>";
+  }
+  sel.onchange = function () { cur = +sel.value; draw(); };
+  draw();
+}
+
+/* ---------- Werkzeug: Bindungstyp ---------- */
+var EN = { H: 2.1, Li: 1.0, Be: 1.5, B: 2.0, C: 2.5, N: 3.0, O: 3.5, F: 4.0, Na: 0.9, Mg: 1.2, Al: 1.5, Si: 1.8, P: 2.1, S: 2.5, Cl: 3.0, K: 0.8, Ca: 1.0, Br: 2.8, I: 2.5 };
+function bondType(d) { return d <= 0.4 ? "unpolar" : d < 1.7 ? "polar" : "ionisch"; }
+var BONDS = [
+  ["Wasser", "H_2O", "H", "O"], ["Sauerstoff", "O_2", "O", "O"], ["Ammoniak", "NH_3", "N", "H"], ["Magnesiumchlorid", "MgCl_2", "Mg", "Cl"],
+  ["Lithiumoxid", "Li_2O", "Li", "O"], ["Bromwasserstoff", "HBr", "H", "Br"], ["Methan", "CH_4", "C", "H"], ["Kohlenstoffdioxid", "CO_2", "C", "O"],
+  ["Chlorwasserstoff", "HCl", "H", "Cl"], ["Natriumchlorid", "NaCl", "Na", "Cl"], ["Chlor", "Cl_2", "Cl", "Cl"], ["Calciumfluorid", "CaF_2", "Ca", "F"],
+  ["Stickstoff", "N_2", "N", "N"], ["Schwefelwasserstoff", "H_2S", "H", "S"]
+];
+function toolBindung(el) {
+  var syms = Object.keys(EN);
+  el.innerHTML = '<div class="card"><h3 class="sec">Bindungstyp bestimmen</h3><p>Wähle zwei Elemente. Die EN-Differenz entscheidet über den Bindungstyp.</p>' +
+    '<div class="grid2"><label class="field">Element A<select id="b-a">' + opt(syms, function (s) { return s + " (EN " + fmt(EN[s], 1) + ")"; }, syms.indexOf("H")) + "</select></label>" +
+    '<label class="field">Element B<select id="b-b">' + opt(syms, function (s) { return s + " (EN " + fmt(EN[s], 1) + ")"; }, syms.indexOf("O")) + "</select></label></div>" +
+    '<div class="result" id="b-res" aria-live="polite"></div></div>' +
+    '<div class="card"><h3 class="sec">Training</h3><div id="b-train"></div></div>' +
+    '<details class="learn"><summary><span class="st">EN-Werte der Elemente in diesem Trainer</span></summary><div class="lbody"><div class="tblw"><table><tr>' +
+    syms.map(function (s) { return "<th>" + s + "</th>"; }).join("") + "</tr><tr>" + syms.map(function (s) { return "<td>" + fmt(EN[s], 1) + "</td>"; }).join("") + "</tr></table></div><p class=\"note\">Bei deinen Aufgaben gelten die Werte aus deinem Arbeitsblatt.</p></div></details>";
+  var sa = el.querySelector("#b-a"), sb = el.querySelector("#b-b");
+  function scale(d) {
+    var pos = Math.min(100, d / 3.4 * 100);
+    return '<div class="scale" aria-hidden="true"><i style="width:11.76%;background:var(--red-bg)"></i><i style="width:38.24%;background:var(--hl)"></i><i style="width:50%;background:var(--ox-bg)"></i><span class="pin" style="left:' + pos + '%">▼</span></div>' +
+      '<div class="scale-lbl"><span>0 unpolar</span><span>0,4</span><span>polar</span><span>1,7</span><span>ionisch</span></div>';
+  }
+  function analyse(a, b) {
+    var d = Math.round(Math.abs(EN[a] - EN[b]) * 10) / 10, t = bondType(d);
+    var hi = EN[a] >= EN[b] ? a : b, lo = hi === a ? b : a;
+    var txt = t === "unpolar" ? "Beide Atome ziehen etwa gleich stark an den Bindungselektronen. Die Bindung ist <strong>unpolare Atombindung</strong>." :
+      t === "polar" ? "Das Atom mit dem höheren EN-Wert (" + hi + ") zieht die Bindungselektronen stärker an und ist partiell negativ (δ−). " + lo + " ist partiell positiv (δ+). Die Bindung ist eine <strong>polare Atombindung</strong>." :
+      "Das Atom mit dem höheren EN-Wert (" + hi + ") bekommt die Elektronen komplett zugesprochen. Es entstehen Ionen. Die Bindung ist eine <strong>Ionenbindung</strong>.";
+    return { d: d, t: t, txt: txt, calc: fmt(Math.max(EN[a], EN[b]), 1) + " − " + fmt(Math.min(EN[a], EN[b]), 1) + " = " + fmt(d, 1) };
+  }
+  function show() {
+    var a = syms[+sa.value], b = syms[+sb.value], r = analyse(a, b);
+    el.querySelector("#b-res").innerHTML = '<div class="mono">ΔEN = ' + r.calc + "</div>" + scale(r.d) + "<div>" + r.txt + "</div>";
+  }
+  sa.onchange = show; sb.onchange = show; show();
+
+  var tr = { i: 0, ok: 0, n: 0, done: false };
+  function pick() { var j; do { j = rnd(BONDS.length); } while (j === tr.i && BONDS.length > 1); tr.i = j; tr.done = false; draw(); }
+  function draw(fb) {
+    var B = BONDS[tr.i], box = el.querySelector("#b-train");
+    box.innerHTML = '<p class="meta">' + tr.ok + " von " + tr.n + " richtig</p><div class=\"q-text\">Welcher Bindungstyp liegt in " + B[0] + " (" + chem(B[1]) + ") vor?</div>" +
+      '<div class="row"><button class="btn" type="button" data-t="unpolar"' + (tr.done ? " disabled" : "") + '>Unpolare Atombindung</button><button class="btn" type="button" data-t="polar"' + (tr.done ? " disabled" : "") + '>Polare Atombindung</button><button class="btn" type="button" data-t="ionisch"' + (tr.done ? " disabled" : "") + ">Ionenbindung</button></div>" + (fb || "") +
+      (tr.done ? '<div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="b-next">Nächste Aufgabe</button></div>' : "");
+    box.onclick = function (e) {
+      var b = e.target.closest("[data-t]");
+      if (b && !tr.done) {
+        var r = analyse(B[2], B[3]), good = b.dataset.t === r.t;
+        tr.n++; if (good) tr.ok++; tr.done = true;
+        draw('<div class="fb" style="margin-top:12px"><strong class="' + (good ? "ok" : "no") + '">' + (good ? "Richtig." : "Nicht ganz.") + "</strong> ΔEN = " + r.calc + ". " + r.txt + "</div>");
+        return;
+      }
+      if (e.target.id === "b-next") pick();
+    };
+  }
+  draw();
+}
+
+/* ---------- Spiele ---------- */
+var SALZ_POOL = [];
+CATS.forEach(function (c) { ANS.forEach(function (a) { SALZ_POOL.push([c, a]); }); });
+function distract(c, a) {
+  var r = saltCounts(c, a), seen = {}, out = [];
+  seen[r.nc + "/" + r.na] = 1;
+  var cand = [[r.na, r.nc], [1, 1], [r.nc + 1, r.na], [r.nc, r.na + 1], [r.nc * 2, r.na * 2], [1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2], [r.na, r.na], [r.nc, r.nc]];
+  shuffle(cand).forEach(function (p) {
+    var k = p[0] + "/" + p[1];
+    if (seen[k] || p[0] < 1 || p[1] < 1) return;
+    seen[k] = 1;
+    out.push(ionStr(c, p[0]) + ionStr(a, p[1]));
+  });
+  return out;
+}
+var DIAF = { Wasserstoff: "H_2", Stickstoff: "N_2", Sauerstoff: "O_2", Fluor: "F_2", Chlor: "Cl_2", Brom: "Br_2", Iod: "I_2" };
+var NODIA = ["Helium", "Neon", "Argon", "Natrium", "Kupfer", "Eisen", "Zink", "Magnesium", "Aluminium", "Silber", "Calcium", "Kalium", "Lithium", "Blei", "Wasser", "Kohlenstoffdioxid", "Methan", "Ammoniak"];
+
+function mkGame(host, title, intro) {
+  host.innerHTML = '<div class="card"><h3 class="sec">' + title + "</h3><p>" + intro + '</p><div class="pfield"><div class="pover"></div><div class="phud"></div><div class="pcenter"></div><canvas class="fx"></canvas></div><div class="pmsg" aria-live="polite"></div></div>';
+  var f = host.querySelector(".pfield");
+  return { field: f, over: f.querySelector(".pover"), hud: f.querySelector(".phud"), center: f.querySelector(".pcenter"), fx: f.querySelector(".fx"), msg: host.querySelector(".pmsg") };
+}
+function fireworks(cv, field) {
+  var dpr = window.devicePixelRatio || 1, W = field.clientWidth, H = field.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  var ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
+  var ps = [], t0 = performance.now(), last = t0, next = 0;
+  var cols = ["#ff4d8d", "#ffd23f", "#3ddc97", "#4cc9f0", "#ff9f1c", "#b388ff"];
+  function burst() {
+    var x = W * (0.15 + Math.random() * 0.7), y = H * (0.15 + Math.random() * 0.45), c = cols[rnd(cols.length)];
+    for (var i = 0; i < 36; i++) {
+      var a = Math.PI * 2 * i / 36 + Math.random() * 0.2, s = 80 + Math.random() * 120;
+      ps.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c: c });
+    }
+  }
+  function step(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    ctx.clearRect(0, 0, W, H);
+    if (now - t0 < 3500 && now >= next) { burst(); next = now + 350; }
+    ps.forEach(function (p) {
+      p.vy += 140 * dt; p.vx *= 0.99; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 0.7;
+      ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+    });
+    ps = ps.filter(function (p) { return p.life > 0; });
+    ctx.globalAlpha = 1;
+    if (now - t0 < 3500 || ps.length) requestAnimationFrame(step); else ctx.clearRect(0, 0, W, H);
+  }
+  requestAnimationFrame(step);
+}
+function overlay(u, html, btn, cb) {
+  u.over.hidden = false;
+  u.over.innerHTML = html + '<button class="btn primary" type="button">' + btn + "</button>";
+  u.over.querySelector("button").onclick = cb;
+}
+function winScreen(u, cb) {
+  overlay(u, '<div class="pwin">Herr Nolde ist stolz auf dich!</div><p>10 Punkte geschafft.</p>', "Nochmal spielen", cb);
+  fireworks(u.fx, u.field);
+}
+
+/* Spiel 1: Formel-Jagd */
+function gameFormel(host) {
+  var u = mkGame(host, "Formel-Jagd", "In der Mitte steht der Name eines Salzes. Klicke die passende Verhältnisformel an, während sie zwischen falschen Formeln herumfliegt. Richtig gibt einen Punkt, falsch kostet einen. Bei 10 Punkten hast du gewonnen.");
+  var g = { score: 0, items: [], raf: 0, run: false, last: 0, prev: -1, salt: null };
+  function hud() { u.hud.textContent = "Punkte: " + g.score + " / 10"; }
+  function clear() { g.items.forEach(function (i) { i.el.remove(); }); g.items = []; }
+  function round() {
+    clear();
+    var k; do { k = rnd(SALZ_POOL.length); } while (k === g.prev);
+    g.prev = k;
+    var c = SALZ_POOL[k][0], a = SALZ_POOL[k][1], r = saltCounts(c, a);
+    g.salt = [c, a];
+    u.center.innerHTML = '<div class="pname">' + saltName(c, a) + "</div>";
+    var list = [{ f: ionStr(c, r.nc) + ionStr(a, r.na), ok: 1 }];
+    distract(c, a).slice(0, 5).forEach(function (f) { list.push({ f: f, ok: 0 }); });
+    list.forEach(function (it) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "fbtn"; b.innerHTML = chem(it.f); b.dataset.ok = it.ok;
+      u.field.appendChild(b);
+      var W = u.field.clientWidth, H = u.field.clientHeight, w = b.offsetWidth, h = b.offsetHeight;
+      var ang = Math.random() * 6.283, sp = (35 + Math.random() * 120) * (1 + g.score * 0.05);
+      var vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp;
+      if (Math.abs(vx) < 25) vx = vx < 0 ? -25 : 25;
+      if (Math.abs(vy) < 25) vy = vy < 0 ? -25 : 25;
+      g.items.push({ el: b, x: Math.random() * (W - w), y: Math.random() * (H - h), vx: vx, vy: vy, w: w, h: h, ok: it.ok });
+    });
+  }
+  function step(now) {
+    if (!g.run) return;
+    if (!u.field.offsetParent) { reset(); return; }
+    var dt = Math.min(0.05, (now - g.last) / 1000); g.last = now;
+    var W = u.field.clientWidth, H = u.field.clientHeight;
+    g.items.forEach(function (o) {
+      o.x += o.vx * dt; o.y += o.vy * dt;
+      if (o.x < 0) { o.x = 0; o.vx = Math.abs(o.vx); } else if (o.x > W - o.w) { o.x = W - o.w; o.vx = -Math.abs(o.vx); }
+      if (o.y < 0) { o.y = 0; o.vy = Math.abs(o.vy); } else if (o.y > H - o.h) { o.y = H - o.h; o.vy = -Math.abs(o.vy); }
+      o.el.style.transform = "translate(" + o.x + "px," + o.y + "px)";
+    });
+    g.raf = requestAnimationFrame(step);
+  }
+  function reset() {
+    g.run = false; cancelAnimationFrame(g.raf); clear();
+    u.center.innerHTML = ""; u.hud.textContent = ""; u.msg.textContent = "";
+    overlay(u, "<p>Bereit?</p>", "Spiel starten", start);
+  }
+  function start() {
+    g.score = 0; g.run = true; u.over.hidden = true; u.msg.textContent = "";
+    hud(); round(); g.last = performance.now(); g.raf = requestAnimationFrame(step);
+  }
+  u.field.addEventListener("click", function (e) {
+    var b = e.target.closest(".fbtn");
+    if (!b || !g.run) return;
+    var it = g.items.filter(function (i) { return i.el === b; })[0];
+    if (!it) return;
+    var c = g.salt[0], a = g.salt[1];
+    if (it.ok) {
+      g.score++; hud();
+      u.msg.innerHTML = "<strong class=\"ok\">Richtig.</strong> " + saltName(c, a) + " hat die Formel " + chem(saltMarkup(c, a)) + ".";
+      if (g.score >= 10) { g.run = false; cancelAnimationFrame(g.raf); clear(); u.center.innerHTML = ""; winScreen(u, start); return; }
+      round();
+    } else {
+      g.score = Math.max(0, g.score - 1); hud();
+      b.remove(); g.items = g.items.filter(function (i) { return i !== it; });
+      u.msg.innerHTML = "<strong class=\"no\">Nicht ganz.</strong> Die Ionen sind " + chem(catIon(c)) + " und " + chem(anIon(a)) + ". Die Ladungen müssen sich ausgleichen.";
+    }
+  });
+  reset();
+  return { reset: reset };
+}
+
+/* Spiel 2: Molekül-Fänger */
+function gameMolekuel(host) {
+  var u = mkGame(host, "Molekül-Fänger", "Von oben fallen Namen von Elementen und Verbindungen auf den Bunsenbrenner. Klicke nur die zweiatomigen Moleküle an (Wasserstoff, Stickstoff, Sauerstoff, Fluor, Chlor, Brom, Iod), bevor sie in den Brenner fallen. Alle anderen darfst du ignorieren. Du hast 3 Leben. Bei 10 Punkten hast du gewonnen.");
+  u.field.insertAdjacentHTML("afterbegin", '<svg class="burner" viewBox="0 0 90 76" aria-hidden="true"><g class="flame"><path class="bfl" d="M45 2 C60 20 64 30 45 46 C26 30 30 20 45 2Z"/><path class="bfl2" d="M45 24 C53 33 53 38 45 46 C37 38 37 33 45 24Z"/></g><rect class="bt" x="35" y="44" width="20" height="22"/><path class="bt" d="M16 74 H74 L66 64 H24Z"/></svg>');
+  var g = { score: 0, lives: 3, items: [], raf: 0, run: false, last: 0, spawn: 0 };
+  var names = Object.keys(DIAF);
+  function hud() { u.hud.textContent = "Punkte: " + g.score + " / 10 · Leben: " + "♥".repeat(g.lives) + "♡".repeat(3 - g.lives); }
+  function clear() { g.items.forEach(function (i) { i.el.remove(); }); g.items = []; }
+  function flare() { u.field.classList.add("flare"); setTimeout(function () { u.field.classList.remove("flare"); }, 600); }
+  function spawn() {
+    var dia = Math.random() < 0.5, name = dia ? names[rnd(names.length)] : NODIA[rnd(NODIA.length)];
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "fbtn fall"; b.textContent = name; b.dataset.dia = dia ? 1 : 0;
+    u.field.appendChild(b);
+    var W = u.field.clientWidth, w = b.offsetWidth, h = b.offsetHeight, span = Math.min(W / 2 - w / 2 - 4, 150);
+    var x = W / 2 - w / 2 + (Math.random() * 2 - 1) * Math.max(0, span);
+    g.items.push({ el: b, x: x, y: -h, w: w, h: h, dia: dia, name: name });
+  }
+  function lose(msg) {
+    g.lives--; hud(); u.msg.innerHTML = '<strong class="no">Leben verloren.</strong> ' + msg;
+    if (g.lives <= 0) {
+      g.run = false; cancelAnimationFrame(g.raf); clear();
+      overlay(u, "<p><strong>Der Brenner ist verstopft.</strong><br>Du hast " + g.score + " Punkte.</p>", "Nochmal spielen", start);
+    }
+  }
+  function remove(it) { it.el.remove(); g.items = g.items.filter(function (i) { return i !== it; }); }
+  function step(now) {
+    if (!g.run) return;
+    if (!u.field.offsetParent) { reset(); return; }
+    var dt = Math.min(0.05, (now - g.last) / 1000); g.last = now;
+    var H = u.field.clientHeight, speed = 75 + g.score * 7, gap = Math.max(0.85, 1.4 - g.score * 0.05);
+    g.spawn -= dt;
+    if (g.spawn <= 0) { spawn(); g.spawn = gap; }
+    g.items.slice().forEach(function (o) {
+      o.y += speed * dt;
+      o.el.style.transform = "translate(" + o.x + "px," + o.y + "px)";
+      if (o.y + o.h / 2 >= H - 62) {
+        remove(o);
+        if (o.dia) { flare(); lose(o.name + " (" + chem(DIAF[o.name]) + ") ist in den Brenner gefallen."); }
+      }
+    });
+    if (g.run) g.raf = requestAnimationFrame(step);
+  }
+  function reset() {
+    g.run = false; cancelAnimationFrame(g.raf); clear();
+    u.hud.textContent = ""; u.msg.textContent = "";
+    overlay(u, "<p>Bereit?</p>", "Spiel starten", start);
+  }
+  function start() {
+    g.score = 0; g.lives = 3; g.run = true; g.spawn = 0.3; u.over.hidden = true; u.msg.textContent = "";
+    clear(); hud(); g.last = performance.now(); g.raf = requestAnimationFrame(step);
+  }
+  u.field.addEventListener("click", function (e) {
+    var b = e.target.closest(".fbtn");
+    if (!b || !g.run) return;
+    var it = g.items.filter(function (i) { return i.el === b; })[0];
+    if (!it) return;
+    remove(it);
+    if (it.dia) {
+      g.score++; hud();
+      u.msg.innerHTML = '<strong class="ok">Richtig.</strong> ' + it.name + " ist zweiatomig: " + chem(DIAF[it.name]) + ".";
+      if (g.score >= 10) { g.run = false; cancelAnimationFrame(g.raf); clear(); winScreen(u, start); }
+    } else {
+      lose(it.name + " ist nicht zweiatomig.");
+    }
+  });
+  reset();
+  return { reset: reset };
+}
+
+var GAMES = [
+  { id: "formel", name: "Formel-Jagd", build: gameFormel },
+  { id: "molekuel", name: "Molekül-Fänger", build: gameMolekuel }
+];
+function setGame(id) {
+  GAMES.forEach(function (g) {
+    var on = g.id === id;
+    $("game-" + g.id).hidden = !on;
+    if (!on && g.api) g.api.reset();
+  });
+  $("game-filters").innerHTML = GAMES.map(function (g) {
+    return '<button class="filter" type="button" data-id="' + g.id + '" aria-pressed="' + (g.id === id) + '">' + g.name + "</button>";
+  }).join("");
+}
+function initGames() {
+  var area = $("game-area");
+  GAMES.forEach(function (g) {
+    var d = document.createElement("div");
+    d.id = "game-" + g.id; d.hidden = true;
+    area.appendChild(d);
+    g.api = g.build(d);
+  });
+  $("game-filters").onclick = function (e) {
+    var b = e.target.closest(".filter");
+    if (b) setGame(b.dataset.id);
+  };
+  setGame("formel");
+}
+
+/* ---------- Werkzeug: Oxidationszahlen und Redox-Check ---------- */
+var OZ = [
+  { f: "Al", ox: { Al: 0 }, how: "Atome eines Elements haben die Oxidationszahl 0 (Regel 2)." },
+  { f: "Cu^2+", ox: { Cu: 2 }, how: "Bei einem Ion entspricht die Oxidationszahl der Ladung (Regel 1)." },
+  { f: "CaH_2", ox: { Ca: 2, H: -1 }, how: "Ca ist ein Metall mit +II. Summe 0, also 2 H = −II und H = −I. In Metallhydriden hat Wasserstoff −I." },
+  { f: "IF_7", ox: { I: 7, F: -1 }, how: "F hat immer −I (Regel 3). 7 · (−I) = −VII. Summe 0, also I = +VII." },
+  { f: "HNO_3", ox: { H: 1, N: 5, O: -2 }, how: "H +I, O −II. 3 · (−II) = −VI. Summe 0: +I + N − VI = 0, also N = +V." },
+  { f: "I_2", ox: { I: 0 }, how: "Atome eines Elements haben die Oxidationszahl 0 (Regel 2)." },
+  { f: "C_2H_4", ox: { C: -2, H: 1 }, how: "H +I. 4 · (+I) = +IV. Summe 0, also 2 C = −IV und C = −II." },
+  { f: "ZnO", ox: { Zn: 2, O: -2 }, how: "O −II. Summe 0, also Zn = +II." },
+  { f: "N_2O", ox: { N: 1, O: -2 }, how: "O −II. Summe 0, also 2 N = +II und N = +I." },
+  { f: "MnO_4^-", ox: { Mn: 7, O: -2 }, how: "4 · (−II) = −VIII. Gesamtladung −I, also Mn = +VII." },
+  { f: "Cr_2O_7^2-", ox: { Cr: 6, O: -2 }, how: "7 · (−II) = −XIV. Gesamtladung −II, also 2 Cr = +XII und Cr = +VI." },
+  { f: "ClF", ox: { Cl: 1, F: -1 }, how: "F hat immer −I. Summe 0, also Cl = +I." },
+  { f: "Li_2O_2", ox: { Li: 1, O: -1 }, how: "Li ist ein Metall mit +I. Summe 0: 2 · (+I) + 2 O = 0, also O = −I. Li_2O_2 ist ein Peroxid." },
+  { f: "Si^4+", ox: { Si: 4 }, how: "Bei einem Ion entspricht die Oxidationszahl der Ladung: +IV." },
+  { f: "CuO", ox: { Cu: 2, O: -2 }, how: "O −II, Summe 0, also Cu = +II." },
+  { f: "Cu_2O", ox: { Cu: 1, O: -2 }, how: "O −II. 2 Cu = +II, also Cu = +I." },
+  { f: "HClO_4", ox: { H: 1, Cl: 7, O: -2 }, how: "H +I, 4 · (−II) = −VIII. Summe 0, also Cl = +VII." },
+  { f: "PO_4^3-", ox: { P: 5, O: -2 }, how: "4 · (−II) = −VIII. Gesamtladung −III, also P = +V." },
+  { f: "H_2SO_4", ox: { H: 1, S: 6, O: -2 }, how: "2 · (+I) = +II und 4 · (−II) = −VIII. Summe 0, also S = +VI." },
+  { f: "CO_2", ox: { C: 4, O: -2 }, how: "2 · (−II) = −IV. Summe 0, also C = +IV." },
+  { f: "NH_4^+", ox: { N: -3, H: 1 }, how: "4 · (+I) = +IV. Gesamtladung +I, also N = −III." },
+  { f: "Fe_2O_3", ox: { Fe: 3, O: -2 }, how: "3 · (−II) = −VI. 2 Fe = +VI, also Fe = +III." },
+  { f: "NaH", ox: { Na: 1, H: -1 }, how: "Na ist ein Metall mit +I. Summe 0, also H = −I (Metallhydrid)." }
+];
+var RC = [
+  { r: "2 Mg + O_2 → 2 MgO", yes: true, why: "Mg: 0 → +II (Oxidation). O: 0 → −II (Reduktion)." },
+  { r: "HCl + NaOH → NaCl + H_2O", yes: false, why: "Alle Oxidationszahlen bleiben gleich (H +I, Cl −I, Na +I, O −II). Es ist eine Neutralisation." },
+  { r: "Zn + Cu^2+ → Zn^2+ + Cu", yes: true, why: "Zn: 0 → +II (Oxidation). Cu: +II → 0 (Reduktion)." },
+  { r: "CaCO_3 → CaO + CO_2", yes: false, why: "Ca +II, C +IV und O −II bleiben gleich." },
+  { r: "4 NH_3 + 5 O_2 → 4 NO + 6 H_2O", yes: true, why: "N: −III → +II (Oxidation). O: 0 → −II (Reduktion)." },
+  { r: "AgNO_3 + NaCl → AgCl + NaNO_3", yes: false, why: "Keine Oxidationszahl ändert sich. Es ist eine Fällungsreaktion." },
+  { r: "2 Na + Cl_2 → 2 NaCl", yes: true, why: "Na: 0 → +I (Oxidation). Cl: 0 → −I (Reduktion)." },
+  { r: "H_2 + Cl_2 → 2 HCl", yes: true, why: "H: 0 → +I (Oxidation). Cl: 0 → −I (Reduktion)." },
+  { r: "SO_3 + H_2O → H_2SO_4", yes: false, why: "S +VI, O −II und H +I bleiben gleich." },
+  { r: "2 CuO + C → 2 Cu + CO_2", yes: true, why: "Cu: +II → 0 (Reduktion). C: 0 → +IV (Oxidation)." },
+  { r: "Na_2O + H_2O → 2 NaOH", yes: false, why: "Na +I, O −II und H +I bleiben gleich." },
+  { r: "Fe_2O_3 + 2 Al → 2 Fe + Al_2O_3", yes: true, why: "Fe: +III → 0 (Reduktion). Al: 0 → +III (Oxidation)." }
+];
+function toolOz(el) {
+  el.innerHTML = '<div class="card"><h3 class="sec">Oxidationszahlen bestimmen</h3><div id="o-body"></div></div>' +
+    '<div class="card"><h3 class="sec">Redox-Check: Ist das eine Redoxreaktion?</h3><div id="r-body"></div></div>';
+  var cur = rnd(OZ.length), st = { ok: 0, n: 0, done: false };
+  var values = [];
+  for (var v = -4; v <= 7; v++) values.push(v);
+  function elems(f) {
+    var m = f.replace(/\^.*$/, "").match(/[A-Z][a-z]?/g), out = [];
+    m.forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); });
+    return out;
+  }
+  function draw(fb) {
+    var I = OZ[cur], els = elems(I.f);
+    var h = '<p class="meta">' + st.ok + " von " + st.n + ' richtig</p><p>Bestimme die Oxidationszahlen aller Elemente in:</p><div class="ozform">' + chem(I.f) + '</div><div class="ozrow">';
+    els.forEach(function (x) {
+      h += '<label class="field">' + x + '<select data-el="' + x + '"' + (st.done ? " disabled" : "") + '><option value="">?</option>' +
+        values.map(function (n) { return '<option value="' + n + '">' + roman(n) + "</option>"; }).join("") + "</select></label>";
+    });
+    h += '</div><div class="row"><button class="btn primary" type="button" id="o-chk"' + (st.done ? " disabled" : "") + '>Prüfen</button><button class="btn" type="button" id="o-next">' + (st.done ? "Nächste Aufgabe" : "Überspringen") + "</button></div>" + (fb || "");
+    el.querySelector("#o-body").innerHTML = h;
+    el.querySelector("#o-next").onclick = function () { var j; do { j = rnd(OZ.length); } while (j === cur); cur = j; st.done = false; draw(); };
+    el.querySelector("#o-chk").onclick = function () {
+      var sels = el.querySelectorAll("#o-body select"), all = true;
+      Array.prototype.forEach.call(sels, function (s) {
+        var good = s.value !== "" && parseInt(s.value, 10) === I.ox[s.dataset.el];
+        if (!good) all = false;
+        s.className = good ? "sel-ok" : "sel-no";
+      });
+      st.n++; if (all) st.ok++; st.done = true;
+      var sol = els.map(function (x) { return x + " " + roman(I.ox[x]); }).join(", ");
+      var fbh = '<div class="fb" style="margin-top:12px"><strong class="' + (all ? "ok" : "no") + '">' + (all ? "Richtig." : "Nicht ganz.") + "</strong> " + (all ? "" : "Richtig ist: " + sol + ". ") + chem(I.how) + "</div>";
+      el.querySelector("#o-chk").disabled = true;
+      el.querySelector("#o-next").textContent = "Nächste Aufgabe";
+      el.querySelector("#o-body").insertAdjacentHTML("beforeend", fbh);
+      Array.prototype.forEach.call(sels, function (s) { s.disabled = true; });
+    };
+  }
+  draw();
+
+  var rc = { i: rnd(RC.length), ok: 0, n: 0, done: false };
+  function drawRC(fb) {
+    var R = RC[rc.i];
+    el.querySelector("#r-body").innerHTML = '<p class="meta">' + rc.ok + " von " + rc.n + ' richtig</p><div class="ozform" style="font-size:22px">' + chem(R.r) + '</div>' +
+      '<p>Ändert sich bei dieser Reaktion eine Oxidationszahl?</p><div class="row"><button class="btn" type="button" data-a="1"' + (rc.done ? " disabled" : "") + '>Ja, Redoxreaktion</button><button class="btn" type="button" data-a="0"' + (rc.done ? " disabled" : "") + ">Nein, keine Redoxreaktion</button></div>" + (fb || "") +
+      (rc.done ? '<div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="r-next">Nächste Aufgabe</button></div>' : "");
+    el.querySelector("#r-body").onclick = function (e) {
+      var b = e.target.closest("[data-a]");
+      if (b && !rc.done) {
+        var good = (b.dataset.a === "1") === R.yes;
+        rc.n++; if (good) rc.ok++; rc.done = true;
+        drawRC('<div class="fb" style="margin-top:12px"><strong class="' + (good ? "ok" : "no") + '">' + (good ? "Richtig." : "Nicht ganz.") + "</strong> " + (R.yes ? "Das ist eine Redoxreaktion. " : "Das ist keine Redoxreaktion. ") + chem(R.why) + "</div>");
+        return;
+      }
+      if (e.target.id === "r-next") { var j; do { j = rnd(RC.length); } while (j === rc.i); rc.i = j; rc.done = false; drawRC(); }
+    };
+  }
+  drawRC();
+}
+
+/* ---------- Werkzeug: Redoxgleichung bauen ---------- */
+function toolRedoxbau(el) {
+  var ms = ["Li", "Na", "K", "Mg", "Ca", "Al"], xs = ["O", "Cl", "Br", "F"], shown = 1;
+  el.innerHTML = '<div class="card"><h3 class="sec">Redoxgleichung Schritt für Schritt</h3><p>Wähle ein Metall und ein Nichtmetall. Zeige dir die Schritte nacheinander an und versuche jeweils vorher, den Schritt selbst zu lösen.</p>' +
+    '<div class="grid2"><label class="field">Metall<select id="x-m">' + opt(ms, function (m) { return AT[m].n + " (" + m + ")"; }, 3) + "</select></label>" +
+    '<label class="field">Nichtmetall (zweiatomig)<select id="x-x">' + opt(xs, function (x) { return NM2[x].n + " (" + uni(NM2[x].m) + ")"; }, 0) + "</select></label></div>" +
+    '<div class="stepbox" id="x-steps"></div><div class="row" style="margin-top:14px"><button class="btn primary" type="button" id="x-next">Nächster Schritt</button><button class="btn" type="button" id="x-all">Alle Schritte zeigen</button><button class="btn" type="button" id="x-reset">Von vorn</button></div></div>';
+  var sm = el.querySelector("#x-m"), sx = el.querySelector("#x-x");
+  function base(s) { return s.split("  |")[0]; }
+  function draw() {
+    var m = ms[+sm.value], x = xs[+sx.value], r = redoxBuild(m, x), M = r.M, X = r.X;
+    var steps = [
+      ["Edukte, Produkt und Oxidationszahlen", '<div class="mono">' + chem(m + " + " + X.m + " → " + r.salt) + "</div><div>" + M.n + ": Oxidationszahl 0 → " + roman(r.zm) + ". " + X.n + ": Oxidationszahl 0 → " + roman(-X.c) + ".</div>"],
+      ["Oxidation (Elektronenabgabe)", '<div class="mono">' + chem(base(r.ox)) + "</div><div>" + m + " gibt " + r.zm + " Elektron" + (r.zm > 1 ? "en" : "") + " ab. Es ist der Elektronendonator und das <span class=\"rd\">Reduktionsmittel</span>.</div>"],
+      ["Reduktion (Elektronenaufnahme)", '<div class="mono">' + chem(base(r.red)) + "</div><div>" + X.m.replace(/_(\d)/, "<sub>$1</sub>") + " nimmt " + r.ex + " Elektron" + (r.ex > 1 ? "en" : "") + " auf. Es ist der Elektronenakzeptor und das <span class=\"ox\">Oxidationsmittel</span>.</div>"],
+      ["Elektronenzahl angleichen", (r.fox === 1 && r.fred === 1 ? "<div>Beide Teilgleichungen enthalten " + r.n + " Elektronen. Es muss nichts multipliziert werden.</div>" : "<div>Das kleinste gemeinsame Vielfache von " + r.zm + " und " + r.ex + " ist " + r.n + ". Die Oxidation wird mit " + r.fox + " multipliziert, die Reduktion mit " + r.fred + ".</div>") +
+        '<div class="mono">' + chem(r.ox) + "<br>" + chem(r.red) + "</div>"],
+      ["Teilgleichungen addieren", '<div class="mono">' + chem(r.total) + "</div><div>Die " + r.n + " Elektronen stehen auf beiden Seiten und fallen weg. Prüfe, ob von jedem Atom links und rechts gleich viele stehen.</div>"],
+      ["Mittel benennen", "<div><span class=\"rd\">Reduktionsmittel</span>: " + chem(m) + " (wird oxidiert). <span class=\"ox\">Oxidationsmittel</span>: " + chem(X.m) + " (wird reduziert).</div><div>Salz: " + M.n + X.an + ", Verhältnisformel " + chem(r.salt) + ".</div>"]
+    ];
+    var h = "";
+    steps.forEach(function (s, i) {
+      if (i >= shown) return;
+      h += '<div class="step' + (i === shown - 1 ? " open" : "") + '"><h4>Schritt ' + (i + 1) + ": " + s[0] + "</h4>" + s[1] + "</div>";
+    });
+    el.querySelector("#x-steps").innerHTML = h;
+    el.querySelector("#x-next").disabled = shown >= steps.length;
+    el.querySelector("#x-all").onclick = function () { shown = steps.length; draw(); };
+    el.querySelector("#x-next").onclick = function () { shown = Math.min(steps.length, shown + 1); draw(); };
+  }
+  function reset() { shown = 1; draw(); }
+  sm.onchange = reset; sx.onchange = reset;
+  el.querySelector("#x-reset").onclick = reset;
+  draw();
+}
+
+/* ---------- Werkzeug: Redoxreihe ---------- */
+function toolReihe(el) {
+  el.innerHTML = '<div class="card"><h3 class="sec">Läuft die Reaktion ab?</h3><p>Ein Metallblech taucht in die Lösung eines Metallsalzes. Wähle beides und sieh nach, was passiert.</p>' +
+    '<div class="grid2"><label class="field">Metall<select id="m-m">' + opt(MET, function (m) { return m.n + " (" + m.s + ")"; }, 2) + "</select></label>" +
+    '<label class="field">Lösung<select id="m-s">' + opt(MET, function (m) { return m.sol + "lösung"; }, 3) + "</select></label></div>" +
+    '<div class="result" id="m-res" aria-live="polite"></div></div>' +
+    '<div class="card"><h3 class="sec">Ergebnistabelle des Versuchs</h3><div class="tblw" id="m-tbl"></div><p class="note">Die markierte Zelle gehört zu deiner Auswahl.</p></div>';
+  var sm = el.querySelector("#m-m"), ss = el.querySelector("#m-s");
+  function show() {
+    var mi = +sm.value, si = +ss.value, M = MET[mi], S = MET[si], h;
+    if (mi === si) {
+      h = '<div class="verdict stop">Keine Reaktion</div><div>' + M.n + " und " + S.n + "-Ionen gehören zum selben Metall. Es gibt nichts zu übertragen.</div>";
+    } else if (mi < si) {
+      var eq = metalEq(M, S);
+      h = '<div class="verdict go">Die Reaktion läuft ab</div><div>' + M.n + " ist unedler als " + S.n + ". Es gibt Elektronen an die " + chem(ionOf(S)) + "-Ionen ab. Auf dem Blech scheidet sich " + S.n + " ab.</div>" +
+        '<div class="eq"><span>Oxidation:  ' + chem(eq.ox) + "</span><span>Reduktion:  " + chem(eq.red) + "</span><span>Gesamt:  " + chem(eq.total) + "</span></div>" +
+        '<div><span class="rd">Reduktionsmittel</span>: ' + M.s + ' · <span class="ox">Oxidationsmittel</span>: ' + chem(ionOf(S)) + "</div>";
+    } else {
+      h = '<div class="verdict stop">Keine Reaktion</div><div>' + M.n + " ist edler als " + S.n + ". Es kann den " + chem(ionOf(S)) + "-Ionen keine Elektronen geben.</div>";
+    }
+    el.querySelector("#m-res").innerHTML = h;
+    var t = '<table><tr><th>Lösung \\ Metall</th>' + MET.map(function (m) { return "<th>" + m.n + "</th>"; }).join("") + "</tr>";
+    MET.forEach(function (S2, r) {
+      t += "<tr><td>" + S2.sol + "</td>";
+      MET.forEach(function (M2, c) {
+        var txt = r === c ? "–" : c < r ? "Bildung von " + S2.n : "keine Reaktion";
+        var hl = (r === si && c === mi) ? ' style="background:var(--hl);font-weight:600"' : "";
+        t += "<td" + hl + ">" + txt + "</td>";
+      });
+      t += "</tr>";
+    });
+    el.querySelector("#m-tbl").innerHTML = t + "</table>";
+  }
+  sm.onchange = show; ss.onchange = show; show();
+}
+
+/* ---------- Werkzeug: Galvanisches Element ---------- */
+var ELCOL = { Zn: "#9aa7b4", Fe: "#78838f", Pb: "#5f6b78", Cu: "#c9804d", Ag: "#d7dde4" };
+function cellSVG(ox, red, reveal) {
+  var L = function (t) { return reveal ? t : "?"; };
+  var sol = function (m) { return uni(m.s + (m.an === "SO_4" ? "SO_4" : "NO_3") + "").replace(m.s, m.s); };
+  var cat = uc(ox.s, ox.z), an = uni(red.an + "^" + (red.an === "SO_4" ? 2 : 1) + "-");
+  var s = '<svg viewBox="0 0 760 440" role="img" aria-label="Galvanisches Element aus ' + ox.n + ' und ' + red.n + '">';
+  s += '<rect class="liqa" x="122" y="200" width="258" height="198"/><rect class="liqb" x="380" y="200" width="258" height="198"/>';
+  s += '<path class="glass" d="M120 170 V400 H640 V170"/><line class="dash" x1="380" y1="190" x2="380" y2="400"/>';
+  /* Ionen als Deko */
+  var dots = [[165, 238, "+"], [300, 228, "−"], [170, 312, "−"], [300, 350, "+"], [470, 238, "+"], [470, 322, "−"], [600, 232, "−"], [600, 340, "+"]];
+  dots.forEach(function (d) { s += '<circle class="ionp" cx="' + d[0] + '" cy="' + d[1] + '" r="10"/><text class="t tb" x="' + d[0] + '" y="' + (d[1] + 5) + '" text-anchor="middle" style="font-size:14px">' + d[2] + "</text>"; });
+  /* Elektroden */
+  s += '<rect class="ln" x="205" y="150" width="40" height="190" rx="3" style="fill:' + ELCOL[ox.s] + '"/><rect class="ln" x="515" y="150" width="40" height="190" rx="3" style="fill:' + ELCOL[red.s] + '"/>';
+  s += '<text class="t tb" x="225" y="362" text-anchor="middle">' + ox.s + '</text><text class="t tb" x="535" y="362" text-anchor="middle">' + red.s + "</text>";
+  s += '<text class="tm" x="250" y="388" text-anchor="middle" style="font-size:12px">' + uni(ox.s + (ox.an === "SO_4" ? "SO_4" : "(NO_3)_2")) + "-Lösung</text>";
+  s += '<text class="tm" x="510" y="388" text-anchor="middle" style="font-size:12px">' + (red.an === "SO_4" ? uni(red.s + "SO_4") : uni("AgNO_3")) + "-Lösung</text>";
+  /* Draht und Messgerät */
+  s += '<path class="ln" d="M225 150 V70 H356 M404 70 H535 V150"/><circle class="ln" cx="380" cy="70" r="24" style="fill:var(--paper)"/><text class="t tb" x="380" y="76" text-anchor="middle">V</text>';
+  s += '<polygon class="arr" points="296,62 312,70 296,78"/><text class="t tb" x="304" y="52" text-anchor="middle">' + L("e⁻") + "</text>";
+  s += '<polygon class="arr" points="217,122 225,104 233,122"/><polygon class="arr" points="527,104 535,122 543,104"/>';
+  /* Pole */
+  s += '<text class="t tb" x="205" y="110" text-anchor="end">' + L("Minuspol (−)") + '</text><text class="tox" x="205" y="130" text-anchor="end">' + L("Oxidation · Anode") + "</text>";
+  s += '<text class="t tb" x="555" y="110">' + L("Pluspol (+)") + '</text><text class="trd" x="555" y="130">' + L("Reduktion · Kathode") + "</text>";
+  /* Ionenwanderung */
+  s += '<line class="ln" x1="326" y1="266" x2="418" y2="266"/><polygon class="arr" points="414,257 432,266 414,275"/>';
+  s += '<text class="t halo tb" x="380" y="256" text-anchor="middle">' + L(cat) + "</text>";
+  s += '<line class="ln" x1="434" y1="322" x2="342" y2="322"/><polygon class="arr" points="346,313 328,322 346,331"/>';
+  s += '<text class="t halo tb" x="380" y="346" text-anchor="middle">' + L(an) + "</text>";
+  s += '<text class="tm halo" x="380" y="298" text-anchor="middle" style="font-size:12px">' + L("Diaphragma") + "</text>";
+  return s + "</svg>";
+}
+function toolGalv(el) {
+  var par = function (E) { return E < 0 ? "(" + fmt(E, 3) + " V)" : fmt(E, 3) + " V"; };
+  el.innerHTML = '<div class="card"><h3 class="sec">Galvanisches Element</h3><p>Wähle zwei Metalle. Du bekommst Zeichnung, Gleichungen, Zelldiagramm und Zellspannung.</p>' +
+    '<div class="grid2"><label class="field">Halbzelle 1<select id="e-a">' + opt(MET, function (m) { return m.n + " (" + m.s + ")"; }, 0) + "</select></label>" +
+    '<label class="field">Halbzelle 2<select id="e-b">' + opt(MET, function (m) { return m.n + " (" + m.s + ")"; }, 3) + "</select></label></div>" +
+    '<label class="row" style="margin-bottom:12px"><input type="checkbox" id="e-sol" checked style="width:20px;height:20px;accent-color:var(--accent)"> Lösung anzeigen (ausschalten für den Selbsttest)</label>' +
+    '<div class="svgwrap" id="e-svg"></div><div id="e-txt"></div>' +
+    '<p class="note">Die Standardpotenziale stammen aus den Arbeitsblättern (Zn −0,763 V, Cu +0,337 V) und üblichen Tabellenwerten. In der Klausur gilt die Tabelle, die du dort bekommst.</p></div>' +
+    '<div class="card"><h3 class="sec">Aufgabe: Zellspannung berechnen</h3><div id="e-task"></div></div>' +
+    '<details class="learn"><summary><span class="st">Spannungsreihe in diesem Trainer</span></summary><div class="lbody"><div class="tblw"><table><tr><th>Halbzelle</th><th>E° in V</th></tr>' +
+    MET.map(function (m) { return "<tr><td>" + chem(ionOf(m)) + " / " + m.s + "</td><td>" + fmt(m.E, 3) + "</td></tr>"; }).join("") + "</table></div></div></details>";
+  var sa = el.querySelector("#e-a"), sb = el.querySelector("#e-b"), cb = el.querySelector("#e-sol");
+  function show() {
+    var A = MET[+sa.value], B = MET[+sb.value];
+    if (A === B) {
+      el.querySelector("#e-svg").innerHTML = "";
+      el.querySelector("#e-txt").innerHTML = '<div class="result"><div>Wähle zwei verschiedene Metalle für die beiden Halbzellen.</div></div>';
+      return;
+    }
+    var ox = A.E < B.E ? A : B, red = ox === A ? B : A, reveal = cb.checked;
+    el.querySelector("#e-svg").innerHTML = cellSVG(ox, red, reveal);
+    if (!reveal) { el.querySelector("#e-txt").innerHTML = '<div class="result"><div>Zeichne das Element selbst, beschrifte es und stelle Gleichungen, Zelldiagramm und Zellspannung auf. Dann schalte „Lösung anzeigen“ ein und vergleiche.</div></div>'; return; }
+    var eq = metalEq(ox, red), dE = red.E - ox.E;
+    el.querySelector("#e-txt").innerHTML = '<div class="result">' +
+      "<div><strong>" + ox.n + " ist die Donatorhalbzelle (Minuspol, Anode)</strong>, weil " + ox.s + " unedler ist als " + red.s + " und leichter Elektronen abgibt. " + red.n + " ist die Akzeptorhalbzelle (Pluspol, Kathode).</div>" +
+      '<div class="eq"><span><span class="ox">Oxidation (−)</span>:  ' + chem(eq.ox) + '</span><span><span class="rd">Reduktion (+)</span>:  ' + chem(eq.red) + "</span><span>Gesamt:  " + chem(eq.total) + "</span></div>" +
+      "<div>Die " + ox.n + "-Elektrode wird kleiner, die " + red.n + "-Elektrode wächst. Die Elektronen fließen im Draht von " + ox.s + " nach " + red.s + ". " + chem(an(red)) + " wandert in die " + ox.n + "-Halbzelle, " + chem(ionOf(ox)) + " in die " + red.n + "-Halbzelle.</div>" +
+      '<div><strong>Zelldiagramm</strong></div><div class="mono" style="overflow-x:auto;white-space:nowrap">' + chem(ox.s + " | " + ionOf(ox) + " (c = 1 mol/L) || " + ionOf(red) + " (c = 1 mol/L) | " + red.s) + "</div>" +
+      '<div><strong>Zellspannung</strong></div><div class="mono" style="overflow-x:auto;white-space:nowrap">ΔE° = E°(Pluspol) − E°(Minuspol) = ' + fmt(red.E, 3) + " V − " + par(ox.E) + " = " + fmt(dE, 2) + " V</div></div>";
+  }
+  function an(m) { return m.an === "SO_4" ? "SO_4^2-" : "NO_3^-"; }
+  sa.onchange = show; sb.onchange = show; cb.onchange = show; show();
+
+  var tk = { a: null, b: null, ok: 0, n: 0, done: false };
+  function newTask() {
+    var i = rnd(MET.length), j;
+    do { j = rnd(MET.length); } while (j === i);
+    tk.a = MET[i]; tk.b = MET[j]; tk.done = false; drawTask();
+  }
+  function drawTask(fb) {
+    var A = tk.a, B = tk.b, box = el.querySelector("#e-task");
+    box.innerHTML = '<p class="meta">' + tk.ok + " von " + tk.n + " richtig</p><p>Galvanisches Element aus <strong>" + A.n + "</strong> und <strong>" + B.n + "</strong> unter Standardbedingungen.</p>" +
+      '<div class="grid2"><label class="field">Welches Metall ist der Minuspol?<select id="t-p"' + (tk.done ? " disabled" : "") + '><option value="">?</option><option value="0">' + A.n + '</option><option value="1">' + B.n + "</option></select></label>" +
+      '<label class="field">Zellspannung in V (zum Beispiel 1,10)<input type="text" id="t-v" inputmode="decimal" autocomplete="off"' + (tk.done ? " disabled" : "") + "></label></div>" +
+      '<div class="row"><button class="btn primary" type="button" id="t-chk"' + (tk.done ? " disabled" : "") + '>Prüfen</button><button class="btn" type="button" id="t-next">' + (tk.done ? "Nächste Aufgabe" : "Andere Aufgabe") + "</button></div>" + (fb || "");
+    box.querySelector("#t-next").onclick = newTask;
+    box.querySelector("#t-chk").onclick = function () {
+      var ox = A.E < B.E ? A : B, red = ox === A ? B : A, dE = red.E - ox.E;
+      var pv = box.querySelector("#t-p").value, vv = parseFloat(box.querySelector("#t-v").value.replace(",", "."));
+      var okP = pv !== "" && (pv === "0" ? A : B) === ox;
+      var okV = !isNaN(vv) && Math.abs(vv - dE) <= 0.015;
+      tk.n++; if (okP && okV) tk.ok++; tk.done = true;
+      drawTask('<div class="fb" style="margin-top:12px"><strong class="' + (okP && okV ? "ok" : "no") + '">' + (okP && okV ? "Richtig." : "Nicht ganz.") + "</strong> " +
+        "Minuspol ist " + ox.n + " (kleineres Standardpotenzial). ΔE° = " + fmt(red.E, 3) + " V − " + par(ox.E) + " = " + fmt(dE, 2) + " V." + (okP ? "" : " Du hast den Minuspol anders gewählt.") + (!okV && okP ? " Deine Zahl weicht ab." : "") + "</div>");
+    };
+  }
+  newTask();
+}
+
+/* ---------- Werkstatt: Aufbau ---------- */
+var TOOLS = [
+  { id: "formel", name: "Verhältnisformeln", build: toolFormel },
+  { id: "schale", name: "Schalenmodell", build: toolSchale },
+  { id: "gleichung", name: "Gleichungen", build: toolGleichung },
+  { id: "bindung", name: "Bindungstyp", build: toolBindung },
+  { id: "oz", name: "Oxidationszahlen", build: toolOz },
+  { id: "redoxbau", name: "Redoxgleichung", build: toolRedoxbau },
+  { id: "reihe", name: "Redoxreihe", build: toolReihe },
+  { id: "galv", name: "Galvanisches Element", build: toolGalv }
+];
+var activeTool = "formel";
+function setTool(id) {
+  activeTool = id;
+  TOOLS.forEach(function (t) { $("tool-" + t.id).hidden = t.id !== id; });
+  $("tool-filters").innerHTML = TOOLS.map(function (t) {
+    return '<button class="filter" type="button" data-id="' + t.id + '" aria-pressed="' + (t.id === id) + '">' + t.name + "</button>";
+  }).join("");
+}
+function initTools() {
+  var area = $("tool-area");
+  TOOLS.forEach(function (t) {
+    var d = document.createElement("div");
+    d.id = "tool-" + t.id; d.className = "stack"; d.hidden = true;
+    area.appendChild(d);
+    t.build(d);
+  });
+  $("tool-filters").onclick = function (e) {
+    var b = e.target.closest(".filter");
+    if (b) setTool(b.dataset.id);
+  };
+  setTool("formel");
+}
+
+/* ---------- Start ---------- */
+renderComps();
+renderLearn();
+updateProgress();
+startCards("alle");
+startQuiz("mix");
+initTools();
+initGames();
+(function () {
+  var h = (location.hash || "").replace("#", "");
+  if (TABS.indexOf(h) > -1) showTab(h);
+})();
+
+})();</script>
+
+</body></html>
