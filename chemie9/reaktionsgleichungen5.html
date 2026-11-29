@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaktionsgleichungen ausgleichen</title>
+<style>
+:root{
+  --purple:#522e77; --purple-2:#6d4596; --purple-soft:#f1ebf7;
+  --blue:#5cafd6; --blue-ink:#1f6f96; --blue-soft:#e6f3fa;
+  --ink:#1f1a2b; --muted:#6b6478; --line:#e3dfe9; --bg:#f6f4f9; --card:#ffffff;
+  --ok:#23894d; --ok-soft:#e4f5ea; --warn:#a86a00; --warn-soft:#fff4dd; --bad:#c9443a; --bad-soft:#fdecea;
+  --u:1rem;
+}
+html{font-size:17px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+button{font:inherit;cursor:pointer}
+sub{font-size:.7em;line-height:0}
+.wrap{max-width:1320px;margin:0 auto;padding:1rem 1rem 3rem}
+
+/* Kopf */
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.4rem 0 .8rem;border-bottom:2px solid var(--purple);margin-bottom:1rem}
+.brand{display:flex;align-items:center;gap:.8rem}
+.brand svg{width:2.6rem;height:2.6rem;flex:none}
+h1{margin:0;font-size:1.6rem;color:var(--purple);letter-spacing:-.01em}
+.sub{margin:0;color:var(--muted);font-size:.95rem}
+.zoom{display:flex;gap:.3rem;align-items:center}
+.zoom span{color:var(--muted);font-size:.85rem;margin-right:.2rem}
+.iconbtn{border:1.5px solid var(--line);background:#fff;border-radius:.6rem;padding:.35rem .7rem;font-weight:700;color:var(--purple)}
+.iconbtn:hover{border-color:var(--purple)}
+
+/* Tabs & Auswahl */
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap}
+.tab{border:none;background:#fff;border:1.5px solid var(--line);color:var(--ink);padding:.55rem 1.1rem;border-radius:999px;font-weight:650}
+.tab[aria-selected="true"]{background:var(--purple);border-color:var(--purple);color:#fff}
+.catinfo{margin:.6rem 0 .5rem;color:var(--muted);font-size:.95rem}
+.picker{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.chip{border:1.5px solid var(--line);background:#fff;padding:.35rem .75rem;border-radius:.7rem;font-size:.92rem;display:inline-flex;align-items:center;gap:.45rem;color:var(--ink)}
+.chip:hover{border-color:var(--blue)}
+.chip[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);color:var(--blue-ink);font-weight:650}
+.chip.done::after{content:"✓";color:var(--ok);font-weight:800}
+.lv{display:inline-flex;gap:2px}
+.lv i{width:.42rem;height:.42rem;border-radius:50%;background:var(--line);display:block}
+.lv i.on{background:var(--purple-2)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+@media (min-width:1100px){.layout{grid-template-columns:minmax(0,1fr) 19rem}}
+
+/* Bühne */
+.stage{background:var(--card);border:1.5px solid var(--line);border-radius:1.1rem;padding:1rem 1.1rem 1.1rem;transition:border-color .3s, box-shadow .3s}
+.stage.balanced{border-color:var(--ok);box-shadow:0 0 0 4px var(--ok-soft)}
+.stage-head{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.stage-head h2{margin:0;font-size:1.3rem}
+.badge{font-size:.78rem;font-weight:700;padding:.15rem .55rem;border-radius:999px;background:var(--purple-soft);color:var(--purple)}
+.lbl{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:.15rem}
+.wordeq{margin:.7rem 0 .9rem;padding:.55rem .8rem;background:var(--bg);border-radius:.7rem;font-size:1.05rem}
+
+.species{display:flex;align-items:stretch;justify-content:center;gap:.6rem;flex-wrap:wrap}
+.op{align-self:center;font-size:2rem;font-weight:300;color:var(--muted);padding:0 .1rem}
+.arrow{align-self:center;display:flex;flex-direction:column;align-items:center;color:var(--purple);padding:0 .2rem}
+.arrow svg{width:3.4rem;height:1.6rem}
+.arrow small{font-size:.7rem;color:var(--muted);font-weight:600}
+.side{display:flex;align-items:stretch;gap:.6rem;flex-wrap:wrap;justify-content:center}
+
+.sp{background:#fff;border:1.5px solid var(--line);border-radius:1rem;padding:.6rem .6rem .7rem;min-width:9.5rem;max-width:22rem;display:flex;flex-direction:column;align-items:center;gap:.45rem;transition:border-color .25s}
+.stage.balanced .sp{border-color:#b9e3c8}
+.stepper{display:flex;align-items:center;gap:.35rem}
+.stepper button{width:2.4rem;height:2.4rem;border-radius:.7rem;border:none;font-size:1.4rem;font-weight:700;line-height:1;display:grid;place-items:center}
+.stepper .minus{background:var(--purple-soft);color:var(--purple)}
+.stepper .plus{background:var(--purple);color:#fff}
+.stepper button:disabled{opacity:.35;cursor:not-allowed}
+.coef{min-width:2.4rem;text-align:center;font-size:1.9rem;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.coef.big{color:var(--purple)}
+.coef.bump{animation:bump .25s ease}
+@keyframes bump{50%{transform:scale(1.3)}}
+.mols{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.5rem;min-height:calc(4.2 * var(--u));padding:.3rem;width:100%;background:var(--blue-soft);border-radius:.7rem}
+.mol{display:block;overflow:visible}
+.mol.pop{animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.mol text{font-weight:700;font-family:inherit;pointer-events:none}
+body:not(.show-sym) .mol text{display:none}
+.formula{font-size:1.6rem;font-weight:700;letter-spacing:.01em}
+.name{font-size:.88rem;color:var(--muted);margin-top:-.35rem}
+.tag{font-size:.72rem;font-weight:700;padding:.12rem .5rem;border-radius:999px}
+.tag.di{background:var(--purple-soft);color:var(--purple)}
+.tag.at{background:#eef0f3;color:#555e68}
+.tag.vb{background:var(--blue-soft);color:var(--blue-ink)}
+.reveal{border:2px dashed var(--purple-2);background:#fff;color:var(--purple);border-radius:.7rem;padding:.45rem .8rem;font-weight:700}
+.qmark{font-size:2.2rem;font-weight:800;color:#b7adc7}
+.why{font-size:.8rem;color:var(--blue-ink);text-align:center;max-width:16rem}
+
+.eqline{margin-top:1rem;padding-top:.8rem;border-top:1.5px dashed var(--line);text-align:center}
+.eq{font-size:1.9rem;font-weight:700;letter-spacing:.01em}
+.eq .k{color:var(--purple)}
+.eq .q{color:#b7adc7}
+
+/* Status & Buttons */
+.status{margin-top:.9rem;padding:.75rem 1rem;border-radius:.9rem;font-weight:650;display:flex;align-items:center;gap:.6rem;background:#fff;border:1.5px solid var(--line)}
+.status .dot{width:.8rem;height:.8rem;border-radius:50%;flex:none;background:var(--muted)}
+.status.ok{background:var(--ok-soft);border-color:#b9e3c8;color:var(--ok)}
+.status.ok .dot{background:var(--ok)}
+.status.warn{background:var(--warn-soft);border-color:#f1d9a6;color:var(--warn)}
+.status.warn .dot{background:var(--warn)}
+.status.no .dot{background:var(--bad)}
+.actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
+.btn{border:1.5px solid var(--line);background:#fff;padding:.55rem 1rem;border-radius:.75rem;font-weight:650;color:var(--ink)}
+.btn:hover{border-color:var(--purple)}
+.btn.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+.btn.blue{background:var(--blue-soft);border-color:var(--blue);color:var(--blue-ink)}
+.hint{margin-top:.8rem;padding:.75rem 1rem;border-radius:.9rem;background:var(--blue-soft);border-left:5px solid var(--blue);font-size:1rem}
+
+/* Atombilanz */
+.balance{margin-top:1rem;background:#fff;border:1.5px solid var(--line);border-radius:1.1rem;padding:.9rem 1.1rem}
+.balance h3{margin:0 0 .6rem;font-size:1.05rem;color:var(--purple)}
+.brow{display:grid;grid-template-columns:8.5rem minmax(0,1fr) 7.5rem minmax(0,1fr) 2rem;align-items:center;gap:.6rem;padding:.45rem 0;border-top:1px solid var(--line)}
+.brow:first-of-type{border-top:none}
+.bname{display:flex;align-items:center;gap:.45rem;font-weight:650}
+.dots{display:flex;flex-wrap:wrap;gap:3px}
+.dots.l{justify-content:flex-end}
+.d{width:.95rem;height:.95rem;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.cnt{text-align:center;font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cnt .rel{display:inline-block;width:1.6rem;color:var(--muted)}
+.state{font-weight:800;font-size:1.2rem;text-align:center}
+.state.ok{color:var(--ok)}
+.state.no{color:var(--bad)}
+.bhead{display:grid;grid-template-columns:8.5rem minmax(0,1fr) 7.5rem minmax(0,1fr) 2rem;gap:.6rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.bhead .r{text-align:left}.bhead .l{text-align:right}.bhead .c{text-align:center}
+.bempty{color:var(--muted)}
+@media (max-width:640px){
+  .brow,.bhead{grid-template-columns:5.5rem minmax(0,1fr) 5.8rem minmax(0,1fr) 1.4rem;gap:.35rem}
+  .bname span.n{display:none}
+  .eq{font-size:1.45rem}
+}
+
+/* Seitenleiste */
+aside{display:flex;flex-direction:column;gap:1rem}
+.box{background:#fff;border:1.5px solid var(--line);border-radius:1.1rem;padding:.9rem 1rem}
+.box h3{margin:0 0 .5rem;font-size:1rem;color:var(--purple)}
+.box.merke{background:var(--purple-soft);border-color:#dccdeb}
+.box.merke .big{font-size:1.35rem;font-weight:800;letter-spacing:.06em;color:var(--purple);margin:.3rem 0}
+.box ol{margin:.2rem 0 0;padding-left:1.2rem}
+.box li{margin:.25rem 0}
+.box p{margin:.3rem 0}
+.warnline{margin-top:.6rem;padding:.5rem .65rem;border-radius:.6rem;background:var(--bad-soft);color:#8f2a22;font-size:.9rem;font-weight:600}
+.opt{display:flex;gap:.55rem;align-items:flex-start;margin:.45rem 0;font-size:.95rem;cursor:pointer}
+.opt input{width:1.15rem;height:1.15rem;margin-top:.15rem;accent-color:var(--purple)}
+.legend{display:grid;grid-template-columns:1fr;gap:.35rem;font-size:.95rem}
+
+/* Von der Wortgleichung */
+.wsec{background:#fff;border:1.5px solid var(--line);border-radius:1.1rem;padding:1rem 1.1rem 1.1rem;margin-bottom:1rem}
+.wsec > h2{margin:0 0 .2rem;font-size:1.3rem;color:var(--purple)}
+.lead{color:var(--muted);margin:0 0 .8rem}
+.exgrid{display:grid;grid-template-columns:14rem minmax(0,1fr);gap:1rem;margin-top:.8rem}
+.timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem}
+.timeline button{width:100%;text-align:left;display:flex;gap:.55rem;align-items:center;border:none;background:none;padding:.45rem .55rem;border-radius:.7rem;color:var(--muted);font-size:.95rem}
+.timeline .num{width:1.75rem;height:1.75rem;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font-weight:800;font-size:.85rem;flex:none}
+.timeline button.past .num{background:var(--ok);color:#fff}
+.timeline button.cur{background:var(--purple-soft);color:var(--purple);font-weight:700}
+.timeline button.cur .num{background:var(--purple);color:#fff}
+.stepbox{border:1.5px solid var(--line);border-radius:1rem;padding:.9rem 1rem;min-width:0;--u:.8rem}
+.stepbox .species,.stepbox .side{flex-wrap:nowrap}
+.stepbox .sp{min-width:0;flex:1 1 0;max-width:12rem}
+@media (max-width:760px){.stepbox .species{flex-wrap:wrap}}
+.stepbox h3{margin:0 0 .45rem;font-size:1.15rem}
+.stepbox h3 small{color:var(--muted);font-weight:600;font-size:.8rem;display:block;text-transform:uppercase;letter-spacing:.07em}
+.steptext{font-size:1.05rem;margin-bottom:.9rem}
+.steptext ul{margin:.3rem 0 0;padding-left:1.2rem}
+.steptext li{margin:.2rem 0}
+.coefbadge{font-size:1.9rem;font-weight:800;color:#c9c2d4;min-height:2.4rem;line-height:2.4rem;padding:0 .6rem;border-radius:.6rem}
+.coefbadge.big{color:var(--purple)}
+.coefbadge.changed{animation:flash 1.4s ease}
+@keyframes flash{0%,40%{background:#ffe9a8}100%{background:transparent}}
+.stepnav{display:flex;gap:.5rem;justify-content:space-between;align-items:center;margin-top:.9rem;flex-wrap:wrap}
+.stepnav .pos{color:var(--muted);font-weight:600}
+.finaleq{margin-top:.8rem;padding:.8rem;border-radius:.9rem;background:var(--ok-soft);border:1.5px solid #b9e3c8;text-align:center}
+.mini{margin-top:.8rem}
+.prow{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:.8rem;align-items:center;padding:.7rem 0;border-top:1px solid var(--line)}
+.prow:first-child{border-top:none}
+.pname{font-weight:700;font-size:1.05rem}
+.pname small{display:block;color:var(--muted);font-weight:500;font-size:.8rem}
+.opts{display:flex;gap:.5rem;flex-wrap:wrap}
+.optbtn{display:flex;align-items:center;gap:.7rem;border:2px solid var(--line);background:#fff;border-radius:.9rem;padding:.4rem .9rem;font-size:1.35rem;font-weight:700;color:var(--ink)}
+.optbtn:hover{border-color:var(--blue)}
+.optbtn.right{border-color:var(--ok);background:var(--ok-soft)}
+.optbtn.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.optbtn:disabled{cursor:default}
+.fb{font-size:.92rem;margin-top:.35rem;font-weight:600}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--bad)}
+.given{display:flex;align-items:center;gap:.7rem;font-size:1.35rem;font-weight:700}
+.given .tag{font-size:.72rem}
+.presult{margin-top:.9rem;padding:.9rem 1rem;border-radius:.9rem;background:var(--blue-soft);border-left:5px solid var(--blue)}
+.presult .eq{text-align:left;margin:.3rem 0 .6rem}
+.rowlbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:.6rem 0 .3rem}
+@media (max-width:760px){
+  .exgrid{grid-template-columns:1fr}
+  .timeline{flex-direction:row;overflow-x:auto;gap:.2rem}
+  .timeline button{width:auto;white-space:nowrap}
+  .timeline button:not(.cur) .tl{display:none}
+  .prow{grid-template-columns:1fr}
+}
+.legend div{display:flex;align-items:center;gap:.4rem}
+</style>
+</head>
+<body class="show-sym">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="grads"></defs></svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="13" cy="25" r="8" fill="#eceff3" stroke="#0003"/>
+        <circle cx="27" cy="25" r="8" fill="#eceff3" stroke="#0003"/>
+        <circle cx="20" cy="15" r="11" fill="#e0453a" stroke="#0003"/>
+      </svg>
+      <div>
+        <h1>Reaktionsgleichungen aufstellen</h1>
+        <p class="sub">Formeln hinschreiben · Atome zählen · Faktoren anpassen</p>
+      </div>
+    </div>
+    <div class="zoom"><span>Größe</span><button class="iconbtn" id="zoomOut" aria-label="Kleiner">A−</button><button class="iconbtn" id="zoomIn" aria-label="Größer">A+</button></div>
+  </header>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <p class="catinfo" id="catInfo"></p>
+  <div class="picker" id="picker"></div>
+
+  <div class="layout">
+    <main>
+      <div id="wortMain" hidden></div>
+      <div id="balMain">
+      <section class="stage" id="stage">
+        <div class="stage-head"><h2 id="rxTitle"></h2><span class="badge" id="rxLevel"></span></div>
+        <div class="wordeq"><span class="lbl">Wortgleichung</span><span id="wordEq"></span></div>
+        <div class="species" id="species"></div>
+        <div class="eqline"><span class="lbl">Reaktionsgleichung</span><div class="eq" id="eq"></div></div>
+      </section>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+
+      <div class="actions">
+        <button class="btn blue" id="btnHint">Tipp</button>
+        <button class="btn" id="btnReset">Zurücksetzen</button>
+        <button class="btn" id="btnSolve">Lösung zeigen</button>
+        <button class="btn primary" id="btnNext">Nächste Reaktion ›</button>
+      </div>
+      <div class="hint" id="hint" hidden></div>
+
+      <section class="balance">
+        <h3>Atome zählen</h3>
+        <div id="balance"></div>
+      </section>
+      </div>
+    </main>
+
+    <aside>
+      <div class="box">
+        <h3>Einstellungen</h3>
+        <label class="opt"><input type="checkbox" id="optReveal"><span><b>Formeln erst aufdecken</b><br><small>Schritt 1 üben: Welche Formel gehört zu welchem Stoff?</small></span></label>
+        <label class="opt"><input type="checkbox" id="optSym" checked><span>Elementsymbole auf den Kugeln</span></label>
+      </div>
+      <div class="box merke">
+        <h3>Merke: zweiatomige Elemente</h3>
+        <p>Diese 7 Elemente kommen allein immer als Moleküle aus <b>zwei</b> Atomen vor:</p>
+        <div class="big">H O N Cl Br I F</div>
+        <p><small>sprich: „Honzelbrif“</small></p>
+        <p>→ H<sub>2</sub>, O<sub>2</sub>, N<sub>2</sub>, Cl<sub>2</sub>, Br<sub>2</sub>, I<sub>2</sub>, F<sub>2</sub></p>
+      </div>
+      <div class="box">
+        <h3>So gehst du vor</h3>
+        <ol>
+          <li><b>Formeln</b> hinschreiben: Ausgangsstoffe links, Produkte rechts.</li>
+          <li><b>Atome zählen</b> – für jede Atomsorte links und rechts.</li>
+          <li><b>Faktoren</b> vor die Formeln setzen, bis alles stimmt.</li>
+          <li><b>Kontrolle:</b> noch einmal alle Atome zählen.</li>
+        </ol>
+        <div class="warnline">Nie die kleinen Zahlen in der Formel ändern – sonst entsteht ein anderer Stoff!</div>
+      </div>
+      <div class="box">
+        <h3>Elemente in dieser Reaktion</h3>
+        <div class="legend" id="legend"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+/* ---------- Elemente ---------- */
+const EL = {
+  H:{n:'Wasserstoff',c:'#eceff3',r:.68}, O:{n:'Sauerstoff',c:'#e0453a'}, N:{n:'Stickstoff',c:'#3b6fd6'},
+  Cl:{n:'Chlor',c:'#43b04a'}, Br:{n:'Brom',c:'#9c3b22'}, I:{n:'Iod',c:'#7442a8'}, F:{n:'Fluor',c:'#a6d86b'},
+  C:{n:'Kohlenstoff',c:'#3a3a3f'}, S:{n:'Schwefel',c:'#f2c22e'}, P:{n:'Phosphor',c:'#f08a24'},
+  Na:{n:'Natrium',c:'#8d5bd8'}, K:{n:'Kalium',c:'#c27ae0'}, Li:{n:'Lithium',c:'#e57fbf'},
+  Mg:{n:'Magnesium',c:'#1aa3a0'}, Ca:{n:'Calcium',c:'#e8a13a'}, Ba:{n:'Barium',c:'#b08a4a'},
+  Al:{n:'Aluminium',c:'#8ea2b8'}, Fe:{n:'Eisen',c:'#8a5a3c'}, Cu:{n:'Kupfer',c:'#c8642a'},
+  Zn:{n:'Zink',c:'#6c8ca6'}, Ag:{n:'Silber',c:'#cfd6de'}, Hg:{n:'Quecksilber',c:'#7f8b97'}
+};
+const DIATOMIC = ['H','O','N','Cl','Br','I','F'];
+const rad = e => EL[e].r || 1;
+
+function mix(hex, t, to){ // t: 0..1 Richtung to (0=schwarz,255=weiß)
+  const n=parseInt(hex.slice(1),16); const c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v+(to-v)*t));
+  return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+function lum(hex){const n=parseInt(hex.slice(1),16);return (0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255}
+(function makeGradients(){
+  const defs=document.getElementById('grads'); let h='';
+  for(const [e,v] of Object.entries(EL)){
+    h+=`<radialGradient id="g-${e}" cx=".36" cy=".32" r=".72"><stop offset="0" stop-color="${mix(v.c,.6,255)}"/><stop offset=".55" stop-color="${v.c}"/><stop offset="1" stop-color="${mix(v.c,.38,0)}"/></radialGradient>`;
+  }
+  defs.innerHTML=h;
+})();
+const sphereCss = e => `background:radial-gradient(circle at 36% 32%, ${mix(EL[e].c,.6,255)}, ${EL[e].c} 55%, ${mix(EL[e].c,.38,0)})`;
+
+/* ---------- Stoffe & Reaktionen ---------- */
+function parse(f){const out=[];f.replace(/([A-Z][a-z]?)(\d*)/g,(m,e,n)=>{out.push([e,n?+n:1])});return out;}
+function S(f,name,opt={}){
+  const atoms=parse(f); const count={}; atoms.forEach(([e,n])=>count[e]=(count[e]||0)+n);
+  let kind='vb';
+  if(atoms.length===1){ kind = atoms[0][1]===2 && DIATOMIC.includes(atoms[0][0]) ? 'di' : 'at'; }
+  return {f,name,atoms,count,kind,...opt};
+}
+function R(title,level,left,right,sol){
+  return {title,level,left:left.map(a=>S(...a)),right:right.map(a=>S(...a)),sol};
+}
+const CO2 = ['CO2','Kohlenstoffdioxid',{linear:true}];
+function alkane(n){
+  const L=[], s=1.5, x=i=>(i-(n-1)/2)*s;
+  for(let i=0;i<n;i++) L.push({e:'H',x:x(i),y:-1.12},{e:'H',x:x(i),y:1.12});
+  L.push({e:'H',x:x(0)-1.15,y:0},{e:'H',x:x(n-1)+1.15,y:0});
+  for(let i=0;i<n;i++) L.push({e:'C',x:x(i),y:0});
+  return L;
+}
+const C3H8 = ['C3H8','Propan',{layout:alkane(3)}];
+const C2H6 = ['C2H6','Ethan',{layout:alkane(2)}];
+const C4H10 = ['C4H10','Butan',{layout:alkane(4)}];
+const HCLS = ['HCl','Salzsäure'];
+
+const P4O10 = ['P4O10','Phosphoroxid',{layout:[
+  ...[0,1,2,3,4].map(i=>({e:'O',x:(i-2)*1.7,y:-1.5})),
+  ...[0,1,2,3,4].map(i=>({e:'O',x:(i-2)*1.7,y:1.5})),
+  ...[0,1,2,3].map(i=>({e:'P',x:(i-1.5)*1.7,y:0}))]}];
+
+const DATA = {
+  bildung:{label:'Bildung', head:'Bildung von', info:'Bildung: Aus zwei Elementen entsteht eine Verbindung. Links stehen die Elemente, rechts das Produkt.', list:[
+    R('Wasser',1,[['H2','Wasserstoff'],['O2','Sauerstoff']],[['H2O','Wasser']],[2,1,2]),
+    R('Schwefeldioxid',1,[['S','Schwefel'],['O2','Sauerstoff']],[['SO2','Schwefeldioxid']],[1,1,1]),
+    R('Calciumoxid',1,[['Ca','Calcium'],['O2','Sauerstoff']],[['CaO','Calciumoxid']],[2,1,2]),
+    R('Magnesiumoxid',1,[['Mg','Magnesium'],['O2','Sauerstoff']],[['MgO','Magnesiumoxid']],[2,1,2]),
+    R('Kupferoxid',1,[['Cu','Kupfer'],['O2','Sauerstoff']],[['CuO','Kupferoxid']],[2,1,2]),
+    R('Bariumoxid',1,[['Ba','Barium'],['O2','Sauerstoff']],[['BaO','Bariumoxid']],[2,1,2]),
+    R('Zinkoxid',1,[['Zn','Zink'],['O2','Sauerstoff']],[['ZnO','Zinkoxid']],[2,1,2]),
+    R('Eisensulfid',1,[['Fe','Eisen'],['S','Schwefel']],[['FeS','Eisensulfid']],[1,1,1]),
+    R('Kohlenstoffdioxid',1,[['C','Kohlenstoff'],['O2','Sauerstoff']],[CO2],[1,1,1]),
+    R('Fluorwasserstoff',1,[['H2','Wasserstoff'],['F2','Fluor']],[['HF','Fluorwasserstoff']],[1,1,2]),
+    R('Iodwasserstoff',1,[['H2','Wasserstoff'],['I2','Iod']],[['HI','Iodwasserstoff']],[1,1,2]),
+    R('Kupfersulfid',2,[['Cu','Kupfer'],['S','Schwefel']],[['Cu2S','Kupfersulfid']],[2,1,1]),
+    R('Natriumchlorid',1,[['Na','Natrium'],['Cl2','Chlor']],[['NaCl','Natriumchlorid']],[2,1,2]),
+    R('Chlorwasserstoff',1,[['H2','Wasserstoff'],['Cl2','Chlor']],[['HCl','Chlorwasserstoff']],[1,1,2]),
+    R('Kaliumbromid',1,[['K','Kalium'],['Br2','Brom']],[['KBr','Kaliumbromid']],[2,1,2]),
+    R('Lithiumoxid',2,[['Li','Lithium'],['O2','Sauerstoff']],[['Li2O','Lithiumoxid']],[4,1,2]),
+    R('Ammoniak',2,[['N2','Stickstoff'],['H2','Wasserstoff']],[['NH3','Ammoniak']],[1,3,2]),
+    R('Aluminiumchlorid',2,[['Al','Aluminium'],['Cl2','Chlor']],[['AlCl3','Aluminiumchlorid']],[2,3,2]),
+    R('Aluminiumbromid',2,[['Al','Aluminium'],['Br2','Brom']],[['AlBr3','Aluminiumbromid']],[2,3,2]),
+    R('Aluminiumoxid',3,[['Al','Aluminium'],['O2','Sauerstoff']],[['Al2O3','Aluminiumoxid']],[4,3,2]),
+    R('Eisenoxid',3,[['Fe','Eisen'],['O2','Sauerstoff']],[['Fe2O3','Eisenoxid']],[4,3,2]),
+    R('Magnesiumnitrid',3,[['Mg','Magnesium'],['N2','Stickstoff']],[['Mg3N2','Magnesiumnitrid']],[3,1,1]),
+    R('Phosphoroxid',3,[['P','Phosphor'],['O2','Sauerstoff']],[P4O10],[4,5,1]),
+  ]},
+  zerlegung:{label:'Zerlegung', head:'Zerlegung von', info:'Zerlegung: Ein Stoff links wird in seine Elemente zerlegt. Rechts stehen die Elemente – denk an HONClBrIF!', list:[
+    R('Silbersulfid',1,[['Ag2S','Silbersulfid']],[['Ag','Silber'],['S','Schwefel']],[1,2,1]),
+    R('Kupfersulfid',1,[['CuS','Kupfersulfid']],[['Cu','Kupfer'],['S','Schwefel']],[1,1,1]),
+    R('Wasser',2,[['H2O','Wasser']],[['H2','Wasserstoff'],['O2','Sauerstoff']],[2,2,1]),
+    R('Quecksilberoxid',2,[['HgO','Quecksilberoxid']],[['Hg','Quecksilber'],['O2','Sauerstoff']],[2,2,1]),
+    R('Kupferoxid',2,[['CuO','Kupferoxid']],[['Cu','Kupfer'],['O2','Sauerstoff']],[2,2,1]),
+    R('Natriumchlorid',2,[['NaCl','Natriumchlorid']],[['Na','Natrium'],['Cl2','Chlor']],[2,2,1]),
+    R('Chlorwasserstoff',2,[['HCl','Chlorwasserstoff']],[['H2','Wasserstoff'],['Cl2','Chlor']],[2,1,1]),
+    R('Kaliumbromid',2,[['KBr','Kaliumbromid']],[['K','Kalium'],['Br2','Brom']],[2,2,1]),
+    R('Silberoxid',3,[['Ag2O','Silberoxid']],[['Ag','Silber'],['O2','Sauerstoff']],[2,4,1]),
+    R('Ammoniak',3,[['NH3','Ammoniak']],[['N2','Stickstoff'],['H2','Wasserstoff']],[2,1,3]),
+    R('Aluminiumoxid',3,[['Al2O3','Aluminiumoxid']],[['Al','Aluminium'],['O2','Sauerstoff']],[2,4,3]),
+    R('Eisenoxid',3,[['Fe2O3','Eisenoxid']],[['Fe','Eisen'],['O2','Sauerstoff']],[2,4,3]),
+  ]},
+  profi:{label:'Profi', head:'', info:'Profi – für die Schnellen: Mehrere Stoffe auf beiden Seiten. Tipp: Beginne mit der Atomsorte, die links und rechts nur in einem Stoff vorkommt. Sauerstoff (oder Wasserstoff) gleichst du am besten zuletzt aus.', list:[
+    R('Kupferoxid + Wasserstoff',1,[['CuO','Kupferoxid'],['H2','Wasserstoff']],[['Cu','Kupfer'],['H2O','Wasser']],[1,1,1,1]),
+    R('Magnesium + Salzsäure',2,[['Mg','Magnesium'],HCLS],[['MgCl2','Magnesiumchlorid',{linear:true}],['H2','Wasserstoff']],[1,2,1,1]),
+    R('Zink + Salzsäure',2,[['Zn','Zink'],HCLS],[['ZnCl2','Zinkchlorid',{linear:true}],['H2','Wasserstoff']],[1,2,1,1]),
+    R('Magnesium + Kohlenstoffdioxid',2,[['Mg','Magnesium'],CO2],[['MgO','Magnesiumoxid'],['C','Kohlenstoff']],[2,1,2,1]),
+    R('Kupferoxid + Kohlenstoff',2,[['CuO','Kupferoxid'],['C','Kohlenstoff']],[['Cu','Kupfer'],CO2],[2,1,2,1]),
+    R('Methan verbrennt',2,[['CH4','Methan'],['O2','Sauerstoff']],[CO2,['H2O','Wasser']],[1,2,1,2]),
+    R('Natrium + Wasser',2,[['Na','Natrium'],['H2O','Wasser']],[['NaOH','Natriumhydroxid'],['H2','Wasserstoff']],[2,2,2,1]),
+    R('Thermitreaktion',3,[['Fe2O3','Eisenoxid'],['Al','Aluminium']],[['Al2O3','Aluminiumoxid'],['Fe','Eisen']],[1,2,1,2]),
+    R('Aluminium + Salzsäure',3,[['Al','Aluminium'],HCLS],[['AlCl3','Aluminiumchlorid'],['H2','Wasserstoff']],[2,6,2,3]),
+    R('Hochofen: Eisenoxid + Kohlenstoffmonoxid',3,[['Fe2O3','Eisenoxid'],['CO','Kohlenstoffmonoxid']],[['Fe','Eisen'],CO2],[1,3,2,3]),
+    R('Hochofen: Eisenoxid + Kohlenstoff',3,[['Fe2O3','Eisenoxid'],['C','Kohlenstoff']],[['Fe','Eisen'],CO2],[2,3,4,3]),
+    R('Schwefelwasserstoff verbrennt',3,[['H2S','Schwefelwasserstoff'],['O2','Sauerstoff']],[['SO2','Schwefeldioxid'],['H2O','Wasser']],[2,3,2,2]),
+    R('Propan verbrennt',3,[C3H8,['O2','Sauerstoff']],[CO2,['H2O','Wasser']],[1,5,3,4]),
+    R('Ammoniak verbrennt',3,[['NH3','Ammoniak'],['O2','Sauerstoff']],[['N2','Stickstoff'],['H2O','Wasser']],[4,3,2,6]),
+    R('Ethan verbrennt',3,[C2H6,['O2','Sauerstoff']],[CO2,['H2O','Wasser']],[2,7,4,6]),
+    R('Butan verbrennt (Challenge)',3,[C4H10,['O2','Sauerstoff']],[CO2,['H2O','Wasser']],[2,13,8,10]),
+  ]}
+};
+
+/* ---------- Teilchenmodell ---------- */
+function layout(sp){
+  if(sp.layout) return sp.layout;
+  const a=sp.atoms, pts=[];
+  const total=a.reduce((s,x)=>s+x[1],0);
+  if(total===1) return [{e:a[0][0],x:0,y:0}];
+  if(a.length===1){const [e,n]=a[0], d=rad(e)*1.6; for(let i=0;i<n;i++) pts.push({e,x:(i-(n-1)/2)*d,y:0}); return pts;}
+  if(a.length>2){ // Kette, z. B. NaOH
+    const seq=a.flatMap(([e,n])=>Array(n).fill(e)); let x=0;
+    seq.forEach((e,i)=>{ if(i) x+=(rad(seq[i-1])+rad(e))*.8; pts.push({e,x,y:0}); });
+    const mid=x/2; pts.forEach(p=>p.x-=mid); return pts;
+  }
+  const [[e1,n1],[e2,n2]]=a;
+  if(n1===1&&n2===1){const d=(rad(e1)+rad(e2))*.8; return [{e:e1,x:-d/2,y:0},{e:e2,x:d/2,y:0}];}
+  let c=null,o,m;
+  if(n1===1){c=e1;o=e2;m=n2}else if(n2===1){c=e2;o=e1;m=n1}
+  if(c){
+    const d=(rad(c)+rad(o))*.8;
+    pts.push({e:c,x:0,y:0});
+    const angs = m===2 ? (sp.linear?[180,0]:[145,35]) : m===3 ? [210,330,90] : m===4 ? [225,315,135,45] : [...Array(m)].map((_,i)=>i*360/m);
+    angs.forEach(g=>{const r=g*Math.PI/180;pts.push({e:o,x:Math.cos(r)*d,y:Math.sin(r)*d})});
+    if(rad(o)>=rad(c)) pts.push(pts.shift()); // Zentralatom sichtbar obenauf, außer bei kleinen H-Atomen
+    return pts;
+  }
+  const [top,bot] = n1<=n2 ? [[e1,n1],[e2,n2]] : [[e2,n2],[e1,n1]];
+  const s=1.7, dy=.75;
+  for(let i=0;i<bot[1];i++) pts.push({e:bot[0],x:(i-(bot[1]-1)/2)*s,y:dy});
+  for(let i=0;i<top[1];i++) pts.push({e:top[0],x:(i-(top[1]-1)/2)*s,y:-dy});
+  return pts;
+}
+function molSVG(sp){
+  const pts=layout(sp);
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  pts.forEach(p=>{const r=rad(p.e);x0=Math.min(x0,p.x-r);y0=Math.min(y0,p.y-r);x1=Math.max(x1,p.x+r);y1=Math.max(y1,p.y+r)});
+  const pad=.08; x0-=pad;y0-=pad;x1+=pad;y1+=pad;
+  const w=x1-x0,h=y1-y0;
+  let inner='';
+  pts.forEach(p=>{
+    const r=rad(p.e), tc = lum(EL[p.e].c)>.6 ? '#2b2b33' : '#ffffff';
+    inner+=`<circle cx="${p.x.toFixed(3)}" cy="${p.y.toFixed(3)}" r="${r}" fill="url(#g-${p.e})" stroke="rgba(0,0,0,.3)" stroke-width=".05"/>`;
+    inner+=`<text x="${p.x.toFixed(3)}" y="${p.y.toFixed(3)}" dy=".34em" text-anchor="middle" font-size="${(r*(p.e.length>1?.78:.9)).toFixed(2)}" fill="${tc}">${p.e}</text>`;
+  });
+  return `<svg class="mol" viewBox="${x0.toFixed(3)} ${y0.toFixed(3)} ${w.toFixed(3)} ${h.toFixed(3)}" style="width:calc(${w.toFixed(3)} * var(--u));height:calc(${h.toFixed(3)} * var(--u))" role="img" aria-label="${sp.f}">${inner}</svg>`;
+}
+const fmt = f => f.replace(/(\d+)/g,'<sub>$1</sub>');
+
+/* ---------- Zustand ---------- */
+const st = {cat:'wort', idx:0, coefs:[], revealed:[], solved:{}, usedSolution:false};
+const rx = () => DATA[st.cat].list[st.idx];
+const allSp = () => [...rx().left, ...rx().right];
+const MAXC = 15;
+const gcd=(a,b)=>b?gcd(b,a%b):a; const lcm=(a,b)=>a*b/gcd(a,b);
+
+function counts(){
+  const r=rx(), L={}, Rr={}, els=[];
+  const add=(obj,sp,k)=>{for(const [e,n] of Object.entries(sp.count)){obj[e]=(obj[e]||0)+n*k; if(!els.includes(e)) els.push(e);}};
+  r.left.forEach((sp,i)=>add(L,sp,st.coefs[i]));
+  r.right.forEach((sp,i)=>add(Rr,sp,st.coefs[r.left.length+i]));
+  els.forEach(e=>{L[e]=L[e]||0;Rr[e]=Rr[e]||0});
+  return {els,L,Rr};
+}
+const allRevealed = () => st.revealed.every(Boolean);
+const revealMode = () => document.getElementById('optReveal').checked;
+
+/* ---------- Aufbau ---------- */
+function buildTabs(){
+  const t=document.getElementById('tabs');
+  t.innerHTML=`<button class="tab" role="tab" data-cat="wort" aria-selected="${st.cat==='wort'}">Von der Wortgleichung</button>`+
+    Object.entries(DATA).map(([k,v])=>`<button class="tab" role="tab" data-cat="${k}" aria-selected="${k===st.cat}">${v.label} ausgleichen</button>`).join('');
+  t.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{st.cat=b.dataset.cat;st.idx=0;load();});
+}
+function buildPicker(){
+  const p=document.getElementById('picker');
+  p.innerHTML=DATA[st.cat].list.map((r,i)=>{
+    const lv=[1,2,3].map(n=>`<i class="${n<=r.level?'on':''}"></i>`).join('');
+    const done=st.solved[st.cat+i]?' done':'';
+    return `<button class="chip${done}" data-i="${i}" aria-pressed="${i===st.idx}"><span class="lv" aria-label="Stufe ${r.level}">${lv}</span>${r.title}</button>`;
+  }).join('');
+  p.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{st.idx=+b.dataset.i;load();});
+  document.getElementById('catInfo').textContent=DATA[st.cat].info;
+}
+function reason(sp){
+  if(sp.kind==='di') return `${sp.name} gehört zu HONClBrIF → zweiatomig: ${fmt(sp.f)}`;
+  if(sp.kind==='at') return `${sp.name} ist nicht zweiatomig → einzelnes Atom: ${fmt(sp.f)}`;
+  return `Die Formel ist vorgegeben: ${fmt(sp.f)}`;
+}
+const tagHTML = sp => sp.kind==='di' ? '<span class="tag di">zweiatomig</span>' : sp.kind==='at' ? '<span class="tag at">einzelnes Atom</span>' : '<span class="tag vb">Verbindung</span>';
+
+function cardHTML(sp,i){
+  const hidden = !st.revealed[i];
+  return `<div class="sp" data-i="${i}">
+    <div class="stepper">
+      <button class="minus" aria-label="Faktor vor ${sp.f} verringern">−</button>
+      <output class="coef" aria-label="Faktor">1</output>
+      <button class="plus" aria-label="Faktor vor ${sp.f} erhöhen">+</button>
+    </div>
+    <div class="mols">${hidden?'<span class="qmark">?</span>':''}</div>
+    ${hidden ? `<button class="reveal">Formel aufdecken</button>` : `<div class="formula">${fmt(sp.f)}</div>`}
+    <div class="name">${sp.name}</div>
+    ${hidden ? '' : tagHTML(sp)}
+    ${(!hidden && revealMode()) ? `<div class="why">${reason(sp)}</div>` : ''}
+  </div>`;
+}
+function buildSpecies(){
+  const r=rx(), box=document.getElementById('species'); const nL=r.left.length;
+  const side=(arr,off)=>arr.map((sp,j)=>cardHTML(sp,off+j)).join('<div class="op">+</div>');
+  box.innerHTML=`<div class="side">${side(r.left,0)}</div>
+    <div class="arrow"><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12h50" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M44 4l10 8-10 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><small>reagiert zu</small></div>
+    <div class="side">${side(r.right,nL)}</div>`;
+  box.querySelectorAll('.sp').forEach(card=>{
+    const i=+card.dataset.i;
+    card.querySelector('.minus').onclick=()=>setCoef(i,st.coefs[i]-1);
+    card.querySelector('.plus').onclick=()=>setCoef(i,st.coefs[i]+1);
+    const rv=card.querySelector('.reveal'); if(rv) rv.onclick=()=>{st.revealed[i]=true;buildSpecies();update(true);};
+  });
+}
+function load(){
+  const w = st.cat==='wort';
+  document.getElementById('wortMain').hidden=!w;
+  document.getElementById('balMain').hidden=w;
+  document.getElementById('picker').hidden=w;
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.cat===st.cat));
+  if(w){document.getElementById('catInfo').textContent='Von der Wortgleichung zur Reaktionsgleichung: Die Beispiele Schritt für Schritt ansehen.';renderWort();return;}
+  const r=rx();
+  st.coefs=allSp().map(()=>1);
+  st.revealed=allSp().map(()=>!revealMode());
+  st.usedSolution=false;
+  document.getElementById('hint').hidden=true;
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.cat===st.cat));
+  buildPicker();
+  const head=DATA[st.cat].head;
+  document.getElementById('rxTitle').textContent = head ? `${head} ${r.title}` : r.title;
+  document.getElementById('rxLevel').textContent = ['','leicht','mittel','schwer'][r.level];
+  document.getElementById('wordEq').textContent = r.left.map(s=>s.name).join(' + ')+'  →  '+r.right.map(s=>s.name).join(' + ');
+  buildSpecies();
+  update(true);
+}
+function setCoef(i,v){
+  if(!st.revealed[i]) return;
+  v=Math.max(1,Math.min(MAXC,v));
+  if(v===st.coefs[i]) return;
+  st.coefs[i]=v;
+  document.getElementById('hint').hidden=true;
+  update(false,i);
+}
+
+/* ---------- Aktualisieren ---------- */
+function update(full, changed){
+  const sps=allSp();
+  document.querySelectorAll('#species .sp').forEach(card=>{
+    const i=+card.dataset.i, k=st.coefs[i], rev=st.revealed[i];
+    const out=card.querySelector('.coef'); out.textContent=k; out.classList.toggle('big',k>1);
+    if(changed===i){out.classList.remove('bump');void out.offsetWidth;out.classList.add('bump');}
+    card.querySelector('.minus').disabled=!rev||k<=1;
+    card.querySelector('.plus').disabled=!rev||k>=MAXC;
+    if(!rev) return;
+    const m=card.querySelector('.mols');
+    if(full){m.innerHTML=Array.from({length:k},()=>molSVG(sps[i])).join('');}
+    else{
+      const cur=m.querySelectorAll('.mol').length;
+      for(let n=cur;n<k;n++){m.insertAdjacentHTML('beforeend',molSVG(sps[i]));m.lastElementChild.classList.add('pop');}
+      for(let n=cur;n>k;n--) m.lastElementChild.remove();
+    }
+  });
+  // Gleichung
+  const r=rx(), nL=r.left.length;
+  const term=(sp,i)=> !st.revealed[i] ? '<span class="q">?</span>' : (st.coefs[i]>1?`<span class="k">${st.coefs[i]}</span>&thinsp;`:'')+fmt(sp.f);
+  document.getElementById('eq').innerHTML = r.left.map((s,j)=>term(s,j)).join(' + ')+' &nbsp;→&nbsp; '+r.right.map((s,j)=>term(s,nL+j)).join(' + ');
+  renderBalance(); renderStatus(); renderLegend();
+}
+function renderBalance(){
+  const b=document.getElementById('balance');
+  if(!allRevealed()){b.innerHTML='<p class="bempty">Decke zuerst alle Formeln auf – dann kannst du die Atome zählen.</p>';return;}
+  b.innerHTML=balanceHTML(rx(),st.coefs);
+}
+function countsFor(r,coefs){
+  const L={},Rr={},els=[];
+  const add=(obj,sp,k)=>{for(const [e,n] of Object.entries(sp.count)){obj[e]=(obj[e]||0)+n*k;if(!els.includes(e))els.push(e);}};
+  r.left.forEach((sp,i)=>add(L,sp,coefs[i])); r.right.forEach((sp,i)=>add(Rr,sp,coefs[r.left.length+i]));
+  els.forEach(e=>{L[e]=L[e]||0;Rr[e]=Rr[e]||0}); return {els,L,Rr};
+}
+function balanceHTML(r,coefs){
+  const {els,L,Rr}=countsFor(r,coefs);
+  const dots=(e,n)=>Array.from({length:n},()=>`<span class="d" style="${sphereCss(e)}"></span>`).join('');
+  return `<div class="bhead"><span>Atomsorte</span><span class="l">links</span><span class="c">Anzahl</span><span class="r">rechts</span><span></span></div>`+
+   els.map(e=>{const ok=L[e]===Rr[e];
+    return `<div class="brow"><div class="bname"><span class="d" style="${sphereCss(e)};width:1.2rem;height:1.2rem"></span><span>${e}</span> <span class="n" style="color:var(--muted);font-weight:500;font-size:.85rem">${EL[e].n}</span></div>
+      <div class="dots l">${dots(e,L[e])}</div>
+      <div class="cnt">${L[e]}<span class="rel">${ok?'=':'≠'}</span>${Rr[e]}</div>
+      <div class="dots">${dots(e,Rr[e])}</div>
+      <div class="state ${ok?'ok':'no'}">${ok?'✓':'✗'}</div></div>`;}).join('');
+}
+function renderStatus(){
+  const s=document.getElementById('status'), stage=document.getElementById('stage');
+  let cls='', txt='';
+  stage.classList.remove('balanced');
+  if(!allRevealed()){txt='Schritt 1: Decke die Formeln auf. Überlege vorher: Welche Stoffe sind zweiatomig?';}
+  else{
+    const {els,L,Rr}=counts(); const okN=els.filter(e=>L[e]===Rr[e]).length;
+    if(okN<els.length){cls='no';txt=`Noch nicht ausgeglichen: ${okN} von ${els.length} Atomsorten stimmen.`;}
+    else{
+      const g=st.coefs.reduce(gcd);
+      if(g>1){cls='warn';txt=`Alle Atome stimmen – aber es geht kleiner! Teile alle Faktoren durch ${g}.`;}
+      else{cls='ok';stage.classList.add('balanced');txt= st.usedSolution ? 'Das ist die Lösung. Probier die nächste Reaktion selbst!' : 'Super, ausgeglichen! Links und rechts stehen gleich viele Atome jeder Sorte.';
+        if(!st.usedSolution && !st.solved[st.cat+st.idx]){st.solved[st.cat+st.idx]=true;buildPicker();}}
+    }
+  }
+  s.className='status '+cls; s.innerHTML=`<span class="dot"></span><span>${txt}</span>`;
+}
+function renderLegend(list){
+  const els=[]; (list||allSp()).forEach(sp=>Object.keys(sp.count).forEach(e=>{if(!els.includes(e))els.push(e)}));
+  document.getElementById('legend').innerHTML=els.map(e=>`<div><span class="d" style="${sphereCss(e)};width:1.1rem;height:1.1rem"></span><b>${e}</b> = ${EL[e].n}</div>`).join('');
+}
+
+/* ---------- Tipp ---------- */
+function hintText(){
+  if(!allRevealed()) return 'Decke zuerst alle Formeln auf. Denk an <b>HONClBrIF</b>: Diese Elemente sind allein immer zweiatomig (H<sub>2</sub>, O<sub>2</sub> …). Metalle und z.&nbsp;B. Schwefel schreibst du als einzelnes Atom.';
+  const r=rx(), nL=r.left.length, {els,L,Rr}=counts();
+  const bad=els.find(e=>L[e]!==Rr[e]);
+  if(!bad){
+    const g=st.coefs.reduce(gcd);
+    return g>1 ? `Alle Atome stimmen schon – aber alle Faktoren lassen sich durch ${g} teilen. Nimm immer die <b>kleinsten</b> Zahlen.` : 'Alles ausgeglichen! Schreibe die Reaktionsgleichung jetzt in dein Heft.';
+  }
+  const less = L[bad]<Rr[bad] ? 'links' : 'rechts';
+  const list = less==='links' ? r.left.map((s,i)=>({s,i})) : r.right.map((s,i)=>({s,i:nL+i}));
+  const cand = list.filter(o=>o.s.count[bad]);
+  let t=`<b>${EL[bad].n} (${bad}):</b> links ${L[bad]}, rechts ${Rr[bad]} Atome. ${less[0].toUpperCase()+less.slice(1)} fehlen ${Math.abs(L[bad]-Rr[bad])}. `;
+  if(cand.length===1){const per=cand[0].s.count[bad]; t+=`Erhöhe den Faktor vor <b>${fmt(cand[0].s.f)}</b> – jedes ${fmt(cand[0].s.f)}-Teilchen bringt ${per} ${bad}-Atom${per>1?'e':''} mit.`;}
+  else t+=`Erhöhe den Faktor vor einem Stoff ${less}, der ${bad} enthält.`;
+  const lc=r.left.filter(s=>s.count[bad]), rc=r.right.filter(s=>s.count[bad]);
+  if(lc.length===1&&rc.length===1){const a=lc[0].count[bad], b=rc[0].count[bad], k=lcm(a,b);
+    if(k>Math.max(a,b)) t+=`<br><small>Trick: Links hat ein Teilchen ${a}, rechts ${b} ${bad}-Atome. Das kleinste gemeinsame Vielfache ist <b>${k}</b> – versuche, auf beiden Seiten ${k} ${bad}-Atome zu bekommen.</small>`;}
+  t+=`<br><small>Danach musst du oft eine andere Atomsorte nachbessern – zähle immer wieder neu!</small>`;
+  return t;
+}
+
+/* ---------- Von der Wortgleichung zur Reaktionsgleichung ---------- */
+const ARROW=`<div class="arrow"><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12h50" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M44 4l10 8-10 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><small>reagiert zu</small></div>`;
+const getRx=(cat,t)=>DATA[cat].list.find(r=>r.title===t);
+const GROUPS=['Beispiele'];
+const EX=[
+  {g:0,cat:'bildung',t:'Wasser',label:'1 · Bildung von Wasser',bal:[
+    {c:[1,1,2],x:'<b>Sauerstoff:</b> links 2 O, rechts nur 1 O. Wir setzen eine <b>2 vor H<sub>2</sub>O</b>. Jetzt rechts 2 O ✓ – aber dadurch auch 4 H.'},
+    {c:[2,1,2],x:'<b>Wasserstoff:</b> rechts 4 H, links nur 2 H. Wir setzen eine <b>2 vor H<sub>2</sub></b>. Jetzt links 4 H ✓'}]},
+  {g:0,cat:'bildung',t:'Calciumoxid',label:'2 · Bildung von Calciumoxid',bal:[
+    {c:[1,1,2],x:'<b>Sauerstoff:</b> links 2 O, rechts nur 1 O. Wir setzen eine <b>2 vor CaO</b>. Jetzt stehen rechts 2 O ✓ – aber auch 2 Ca.'},
+    {c:[2,1,2],x:'<b>Calcium:</b> rechts 2 Ca, links nur 1 Ca. Wir setzen eine <b>2 vor Ca</b>. Jetzt stimmt auch Calcium ✓'}]},
+  {g:0,cat:'zerlegung',t:'Silbersulfid',label:'3 · Zerlegung von Silbersulfid',bal:[
+    {c:[1,2,1],x:'<b>Silber:</b> links 2 Ag (in Ag<sub>2</sub>S), rechts nur 1 Ag. Wir setzen eine <b>2 vor Ag</b>. Jetzt 2 Ag ✓ – Schwefel stimmt schon.'}]},
+  {g:0,cat:'bildung',t:'Aluminiumoxid',label:'4 · Bildung von Aluminiumoxid',bal:[
+    {c:[1,3,2],x:'<b>Sauerstoff</b> ist knifflig: Links kommt O immer im Zweierpack (O<sub>2</sub>), rechts im Dreierpack (Al<sub>2</sub>O<sub>3</sub>). Das kleinste gemeinsame Vielfache von 2 und 3 ist <b>6</b>.<br>6 O links: <b>3 O<sub>2</sub></b> &nbsp;·&nbsp; 6 O rechts: <b>2 Al<sub>2</sub>O<sub>3</sub></b>.'},
+    {c:[4,3,2],x:'<b>Aluminium:</b> rechts 2 · 2 = 4 Al, links nur 1 Al. Wir setzen eine <b>4 vor Al</b>. Jetzt 4 Al ✓'}]},
+];
+
+/* Ausgleichsschritte automatisch – gleiche Methode wie in den Beispielen */
+function autoBal(r){
+  const all=[...r.left,...r.right], nL=r.left.length, c=all.map(()=>1), out=[];
+  for(let guard=0;guard<10;guard++){
+    const {els,L,Rr}=countsFor(r,c); const e=els.find(x=>L[x]!==Rr[x]); if(!e) break;
+    const li=all.map((_,i)=>i).filter(i=>i<nL&&all[i].count[e]), ri=all.map((_,i)=>i).filter(i=>i>=nL&&all[i].count[e]);
+    if(li.length!==1||ri.length!==1) break;
+    const a=li[0], b=ri[0], Lt=L[e], Rt=Rr[e], before=[...c];
+    const pure=i=>all[i].atoms.length===1;
+    const nm=`<b>${EL[e].n}:</b> links ${Lt} ${e}, rechts ${Rt} ${e}.`;
+    let txt='';
+    for(const [i,other] of [[a,Rt],[b,Lt]]){
+      const per=all[i].count[e];
+      if(pure(i) && other%per===0 && other/per>c[i]){ const was=c[i]; c[i]=other/per; txt=`${nm} ${was>1?`Wir erhöhen den Faktor vor <b>${fmt(all[i].f)}</b> auf <b>${c[i]}</b>`:`Wir setzen eine <b>${c[i]} vor ${fmt(all[i].f)}</b>`}. Jetzt ${other} ${e} auf beiden Seiten ✓`; break; }
+    }
+    if(!txt){
+      const T=lcm(Lt,Rt); c[a]*=T/Lt; c[b]*=T/Rt;
+      const ch=[a,b].filter(i=>c[i]!==before[i]);
+      txt = ch.length===1
+        ? `${nm} ${before[ch[0]]>1?`Wir erhöhen den Faktor vor <b>${fmt(all[ch[0]].f)}</b> auf <b>${c[ch[0]]}</b>`:`Wir setzen eine <b>${c[ch[0]]} vor ${fmt(all[ch[0]].f)}</b>`}. Jetzt ${T} ${e} auf beiden Seiten ✓`
+        : `<b>${EL[e].n}</b> ist knifflig: links ${Lt} ${e}, rechts ${Rt} ${e}. Das kleinste gemeinsame Vielfache von ${Lt} und ${Rt} ist <b>${T}</b>.<br>${T} ${e} links: <b>${c[a]} ${fmt(all[a].f)}</b> &nbsp;·&nbsp; ${T} ${e} rechts: <b>${c[b]} ${fmt(all[b].f)}</b>.`;
+    }
+    const aft=countsFor(r,c), still=aft.els.filter(x=>aft.L[x]!==aft.Rr[x]);
+    if(still.length) txt+=` <br>Aber: ${still.map(x=>EL[x].n).join(' und ')} stimmt noch nicht.`;
+    out.push({c:[...c],x:txt});
+  }
+  return out;
+}
+const PG=(()=>{
+  const idx=(c,t)=>DATA[c].list.findIndex(r=>r.title===t);
+  const b1=['Zinkoxid','Eisensulfid','Kohlenstoffdioxid','Natriumchlorid','Fluorwasserstoff','Kupfersulfid','Iodwasserstoff','Aluminiumbromid','Magnesiumnitrid'].map((t,k)=>['bildung',idx('bildung',t),'abcdefghi'[k]]);
+  const c1=['Kupfersulfid','Quecksilberoxid','Wasser','Natriumchlorid','Silberoxid','Ammoniak'].map((t,k)=>['zerlegung',idx('zerlegung',t),'abcdef'[k]]);
+  const used=[...b1,...c1];
+  const rest=c=>DATA[c].list.map((_,i)=>[c,i,null]).filter(([cc,i])=>!used.some(([x,y])=>x===cc&&y===i));
+  return [{l:'Übungsblatt · Aufgabe B1 (Bildung)',it:b1},{l:'Übungsblatt · Aufgabe C1 (Zerlegung)',it:c1},{l:'Weitere Bildungen',it:rest('bildung')},{l:'Weitere Zerlegungen',it:rest('zerlegung')}];
+})();
+const wst={ex:0,step:0,pcat:PG[0].it[0][0],pidx:PG[0].it[0][1],picks:{},done:{}};
+
+function wordEq(r,given){
+  const n=sp=>sp.name+(given&&sp.kind==='vb'?` (${fmt(sp.f)})`:'');
+  return r.left.map(n).join(' + ')+' &nbsp;→&nbsp; '+r.right.map(n).join(' + ');
+}
+function eqHTML(r,coefs){
+  const nL=r.left.length, t=(sp,i)=>(coefs[i]>1?`<span class="k">${coefs[i]}</span>&thinsp;`:'')+fmt(sp.f);
+  return r.left.map((s,j)=>t(s,j)).join(' + ')+' &nbsp;→&nbsp; '+r.right.map((s,j)=>t(s,nL+j)).join(' + ');
+}
+function staticCards(r,coefs,prev,show){
+  const nL=r.left.length;
+  const card=(sp,i)=>{const k=coefs[i], ch=prev&&prev[i]!==k;
+    return `<div class="sp"><div class="coefbadge ${k>1?'big':''} ${ch?'changed':''}">${show?k:'&nbsp;'}</div>
+      <div class="mols">${show?Array.from({length:k},()=>molSVG(sp)).join(''):'<span class="qmark">?</span>'}</div>
+      ${show?`<div class="formula">${fmt(sp.f)}</div>`:''}<div class="name">${sp.name}</div>${show?tagHTML(sp):''}</div>`;};
+  const side=(arr,off)=>arr.map((sp,j)=>card(sp,off+j)).join('<div class="op">+</div>');
+  return `<div class="species"><div class="side">${side(r.left,0)}</div>${ARROW}<div class="side">${side(r.right,nL)}</div></div>`;
+}
+function exSteps(ex){
+  const r=ex.r||getRx(ex.cat,ex.t), all=[...r.left,...r.right], ones=all.map(()=>1), steps=[];
+  steps.push({h:'Wortgleichung aufschreiben',c:ones,show:false,
+    x:`Schreibe auf, welche Stoffe reagieren (<b>links</b>) und was entsteht (<b>rechts</b>). Dazwischen steht ein Pfeil.<br>Bei Verbindungen ist die Formel in Klammern vorgegeben.`});
+  steps.push({h:'Formeln einsetzen',c:ones,show:true,
+    x:'Ersetze jeden Namen durch seine Formel:<ul>'+all.map(sp=>`<li>${reason(sp)}</li>`).join('')+'</ul>'});
+  const {els,L,Rr}=countsFor(r,ones);
+  steps.push({h:'Atome zählen',c:ones,show:true,bal:true,
+    x:'Zähle jede Atomsorte links und rechts:<ul>'+els.map(e=>`<li>${EL[e].n} (${e}): links ${L[e]}, rechts ${Rr[e]} ${L[e]===Rr[e]?'<b style="color:var(--ok)">✓</b>':'<b style="color:var(--bad)">✗</b>'}</li>`).join('')+
+      '</ul>'+(els.every(e=>L[e]===Rr[e]) ? '<b>Alles stimmt schon!</b> Hier sind keine Faktoren nötig – die Gleichung ist bereits ausgeglichen.'
+        : 'Es stimmt noch nicht. Jetzt kommen <b>Faktoren vor die Formeln</b> – die kleinen Zahlen in den Formeln bleiben, wie sie sind!')});
+  const bal=ex.bal||autoBal(r);
+  bal.forEach((b,i)=>steps.push({h:'Ausgleichen'+(bal.length>1?` (${i+1})`:''),c:b.c,show:true,bal:true,x:b.x}));
+  steps.push({h:'Kontrolle',c:r.sol,show:true,bal:true,fin:true,
+    x:'Zähle zum Schluss noch einmal: Jede Atomsorte stimmt links und rechts. Einen Faktor 1 schreibt man nicht hin.'});
+  return {r,steps};
+}
+function renderWort(){
+  document.getElementById('wortMain').innerHTML='<section class="wsec" id="exSec"></section>';
+  renderExample();
+}
+function renderExample(){
+  const sec=document.getElementById('exSec'), ex=EX[wst.ex], {r,steps}=exSteps(ex), s=steps[wst.step];
+  const prev=wst.step>0?steps[wst.step-1].c:null;
+  const chips=GROUPS.map((g,gi)=>`<div class="picker" style="margin:0">`+
+    EX.map((e,i)=>e.g===gi?`<button class="chip" data-i="${i}" aria-pressed="${i===wst.ex}">${e.label}</button>`:'').join('')+'</div>').join('');
+  const tl=steps.map((t,i)=>`<li><button class="${i<wst.step?'past':i===wst.step?'cur':''}" data-s="${i}"><span class="num">${i+1}</span><span class="tl">${t.h}</span></button></li>`).join('');
+  const last=wst.step===steps.length-1;
+  const eqBlock = s.show ? `<div class="eq">${eqHTML(r,s.c)}</div>` : `<div class="eq" style="font-size:1.35rem">${wordEq(r,true)}</div>`;
+  sec.innerHTML=`<h2>Beispiele Schritt für Schritt</h2><p class="lead">Wähle ein Beispiel und klicke dich mit „Weiter“ durch alle Schritte.</p>
+    ${chips}
+    <div class="exgrid"><ol class="timeline">${tl}</ol>
+      <div class="stepbox">
+        <h3><small>Schritt ${wst.step+1} von ${steps.length}</small>${s.h}</h3>
+        <div class="steptext">${s.x}</div>
+        ${staticCards(r,s.c,prev,s.show)}
+        <div class="${s.fin?'finaleq':'eqline'}"><span class="lbl">${s.fin?'Fertige Reaktionsgleichung':s.show?'Reaktionsgleichung':'Wortgleichung'}</span>${eqBlock}</div>
+        ${s.bal?`<div class="mini">${balanceHTML(r,s.c)}</div>`:''}
+        <div class="stepnav"><button class="btn" id="exPrev" ${wst.step===0?'disabled':''}>‹ Zurück</button><span class="pos">${wst.step+1} / ${steps.length}</span>
+          ${last?'<button class="btn primary" id="exMore">Nächstes Beispiel ›</button>':'<button class="btn primary" id="exNext">Weiter ›</button>'}</div>
+      </div></div>`;
+  sec.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{wst.ex=+b.dataset.i;wst.step=0;renderExample();});
+  sec.querySelectorAll('.timeline button').forEach(b=>b.onclick=()=>{wst.step=+b.dataset.s;renderExample();});
+  const pv=sec.querySelector('#exPrev'); if(pv) pv.onclick=()=>{wst.step--;renderExample();};
+  const nx=sec.querySelector('#exNext'); if(nx) nx.onclick=()=>{wst.step++;renderExample();sec.querySelector('.stepbox').scrollIntoView({block:'nearest'});};
+  const mo=sec.querySelector('#exMore'); if(mo) mo.onclick=()=>{wst.ex=(wst.ex+1)%EX.length;wst.step=0;renderExample();sec.scrollIntoView({behavior:'smooth',block:'start'});};
+  renderLegend([...r.left,...r.right]);
+}
+function wrongReason(sp){
+  return sp.kind==='di' ? `${sp.name} gehört zu HONClBrIF – allein kommt es immer zweiatomig vor.` : `${sp.name} gehört nicht zu HONClBrIF – es wird als einzelnes Atom geschrieben.`;
+}
+function renderPractice(){
+  const sec=document.getElementById('prSec'), r=DATA[wst.pcat].list[wst.pidx], all=[...r.left,...r.right], nL=r.left.length;
+  const groups=PG.map(g=>`<div class="rowlbl">${g.l}</div><div class="picker" style="margin:0">`+g.it.map(([cat,i,k])=>
+    `<button class="chip${wst.done[cat+i]?' done':''}" data-c="${cat}" data-i="${i}" aria-pressed="${cat===wst.pcat&&i===wst.pidx}">${k?`<b>${k})</b> `:''}${DATA[cat].list[i].title}</button>`).join('')+'</div>').join('');
+  const rows=all.map((sp,i)=>{
+    const where=`<small>${i<nL?'links · Ausgangsstoff':'rechts · Produkt'}</small>`;
+    if(sp.kind==='vb') return `<div class="prow"><div class="pname">${sp.name}${where}</div><div class="given"><span style="--u:.85rem">${molSVG(sp)}</span><span>${fmt(sp.f)}</span> <span class="tag vb">Formel vorgegeben</span></div></div>`;
+    const sym=sp.atoms[0][0], pick=wst.picks[i], solved=pick===sp.f;
+    const btns=[sym,sym+'2'].map(o=>{const cls=pick===o?(o===sp.f?'right':'wrong'):'';
+      return `<button class="optbtn ${cls}" data-i="${i}" data-o="${o}" ${solved?'disabled':''}><span style="--u:.85rem">${molSVG(S(o,sp.name))}</span><span>${fmt(o)}</span></button>`;}).join('');
+    const fb=!pick?'':solved?`<div class="fb ok">✓ ${reason(sp)}</div>`:`<div class="fb no">✗ ${wrongReason(sp)} Versuch es noch einmal.</div>`;
+    return `<div class="prow"><div class="pname">${sp.name}${where}</div><div><div class="opts">${btns}</div>${fb}</div></div>`;
+  }).join('');
+  const done=all.every((sp,i)=>sp.kind==='vb'||wst.picks[i]===sp.f);
+  if(done) wst.done[wst.pcat+wst.pidx]=true;
+  sec.innerHTML=`<h2>Selbst üben: Welche Formel ist richtig?</h2>
+    <p class="lead">Klicke für jedes Element die richtige Formel an. Die Formeln der Verbindungen sind vorgegeben.</p>
+    ${groups}
+    <div class="wordeq" style="margin-top:1rem"><span class="lbl">Wortgleichung</span><span style="font-size:1.15rem">${wordEq(r,true)}</span></div>
+    <div>${rows}</div>
+    ${done?`<div class="presult"><span class="lbl">Reaktionsgleichung – noch nicht ausgeglichen</span><div class="eq">${eqHTML(r,all.map(()=>1))}</div>
+      Alle Formeln stimmen! Jetzt musst du noch die Atome zählen und Faktoren davor setzen.
+      <div class="actions"><button class="btn primary" id="goBal">Jetzt ausgleichen ›</button><button class="btn" id="prNext">Nächste Aufgabe</button></div></div>`:''}`;
+  sec.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{wst.pcat=b.dataset.c;wst.pidx=+b.dataset.i;wst.picks={};renderPractice();});
+  sec.querySelectorAll('.optbtn').forEach(b=>b.onclick=()=>{wst.picks[+b.dataset.i]=b.dataset.o;renderPractice();});
+  const gb=sec.querySelector('#goBal'); if(gb) gb.onclick=()=>{st.cat=wst.pcat;st.idx=wst.pidx;document.getElementById('optReveal').checked=false;load();window.scrollTo({top:0,behavior:'smooth'});};
+  const pn=sec.querySelector('#prNext'); if(pn) pn.onclick=()=>{
+    const flat=PG.flatMap(g=>g.it);
+    const k=flat.findIndex(([c,i])=>c===wst.pcat&&i===wst.pidx); [wst.pcat,wst.pidx]=flat[(k+1)%flat.length]; wst.picks={}; renderPractice();};
+}
+
+/* ---------- Bedienung ---------- */
+document.getElementById('btnHint').onclick=()=>{const h=document.getElementById('hint');h.innerHTML=hintText();h.hidden=false;};
+document.getElementById('btnReset').onclick=()=>load();
+document.getElementById('btnSolve').onclick=()=>{
+  st.revealed=st.revealed.map(()=>true); st.coefs=[...rx().sol]; st.usedSolution=true;
+  document.getElementById('hint').hidden=true; buildSpecies(); update(true);
+};
+document.getElementById('btnNext').onclick=()=>{const n=DATA[st.cat].list.length; st.idx=(st.idx+1)%n; load();};
+document.getElementById('optReveal').onchange=()=>load();
+document.getElementById('optSym').onchange=e=>document.body.classList.toggle('show-sym',e.target.checked);
+const SIZES=[14,15,17,19,22,25,28]; let zi=2;
+const applyZoom=()=>{document.documentElement.style.fontSize=SIZES[zi]+'px';};
+document.getElementById('zoomIn').onclick=()=>{zi=Math.min(SIZES.length-1,zi+1);applyZoom();};
+document.getElementById('zoomOut').onclick=()=>{zi=Math.max(0,zi-1);applyZoom();};
+
+buildTabs(); load();
+window.APP={DATA,st,load,counts,rx};
+</script>
+</body>
+</html>
