@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rutherfordscher Streuversuch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: klar, ruhig, für den Beamer im Chemieraum – große Schrift, wenig Text.
+   IDEA: der abgedunkelte Raum, in dem Geiger & Marsden Lichtblitze auf dem Zinksulfid-Schirm zählten.
+   PICTURE: die Streukammer – Bleiblock, Goldfolie, ringförmiger Leuchtschirm mit grünen Blitzen.
+   COLOUR and TYPE: Nachtblau, Gold der Folie, Szintillations-Grün, Rot für α; Archivo 800 + Atkinson Hyperlegible.
+   LAYOUT: Reiter oben, Kammer groß links, Bedienfeld rechts; unter 900px gestapelt. */
+:root{color-scheme:light;--bg:#f4f7fb;--panel:#fff;--line:#dde5f0;--ink:#1d2b3a;--mute:#5b6b80;--brand:#1b3fa0;--green:#1f9d63;--gold:#e8b64a;--glow:#6dffa8;--alpha:#ff5d4f;--pred:#ffa53a;--blue:#7fb2ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,3.4vw,40px)}h2{font-size:22px}h3{font-size:17px;font-weight:800}
+header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;padding:22px max(3vw,14px) 6px;max-width:1500px;margin:0 auto}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav a{color:var(--brand);background:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;border:1px solid var(--line);font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--brand);color:#fff;border-color:var(--brand)}
+nav a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{padding:18px max(3vw,14px) 40px;max-width:1500px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;width:100%;aspect-ratio:1000/640;background:radial-gradient(circle at 50% 50%,#121c38 0,#070b16 75%);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.fig.predict{cursor:crosshair;border-color:var(--pred)}
+.panel{background:var(--panel);box-shadow:0 4px 18px rgba(20,40,80,.06);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:16px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#eef2f8;padding:4px;border-radius:12px}
+.seg button{background:none;border:0;color:var(--mute);font:700 15px/1.2 inherit;font-family:inherit;padding:10px 4px;border-radius:9px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button.b{font:700 15px/1.2 Nunito,system-ui,sans-serif;min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#eef3fb;color:var(--ink);cursor:pointer;flex:1 1 auto}
+button.b:hover{background:#e0e9f9}
+button.b.main{background:#2b6cf6;border-color:#2b6cf6;color:#fff}
+button.b.main:hover{background:#1f5ad8}
+button.b.main[aria-pressed=true]{background:var(--brand);border-color:var(--brand)}
+button.b.pr[aria-pressed=true]{background:var(--pred);border-color:var(--pred);color:#2a1600}
+label.t{display:flex;gap:10px;align-items:center;min-height:36px;cursor:pointer}
+label.t input{width:22px;height:22px;accent-color:var(--brand)}
+input[type=range]{width:100%;accent-color:var(--brand);height:30px}
+.lab{font-size:13px;color:var(--mute);margin-bottom:6px}
+.stat{display:grid;gap:7px}
+.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px}
+.st .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st .bar{grid-column:1/-1;height:8px;background:#eef2f8;border-radius:5px;overflow:hidden}
+.st .bar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
+.card{border-left:4px solid var(--gold);padding:4px 0 4px 12px}
+.card p{margin:6px 0 0;font-size:15.5px}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.steps{margin:10px 0 0;padding-left:20px;font-size:15px;color:var(--mute)}
+.steps li{margin:3px 0}
+/* Einstieg */
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.intro{grid-template-columns:minmax(0,1fr)}}
+.pith{background:radial-gradient(circle at 50% 30%,#16213f,#080c18 80%);border:1px solid var(--line);border-radius:16px;padding:10px}
+.pith svg{display:block;width:100%;height:auto}
+.arm{transform-box:view-box;transform-origin:300px 50px;transition:transform 1.1s cubic-bezier(.3,1.6,.5,1)}
+.q{opacity:0;transition:opacity .4s;fill:none;stroke-width:4;stroke-linecap:round}.showq .q{opacity:1}
+.qn,.qc{transition:opacity .5s}.qc{opacity:0}.charged .qc{opacity:1}.charged .qn{opacity:0}
+.rod{transition:transform .8s ease,opacity .5s}
+.reveal{opacity:.25;transition:opacity .5s}
+.reveal.show{opacity:1}
+.mcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.mc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.mc svg{width:84px;height:84px;float:right;margin-left:8px}
+.mc p{margin:4px 0 0;font-size:15px}
+.ok{color:var(--green);font-weight:800}.no{color:#d64535;font-weight:800}
+.txt p{margin:10px 0 0}
+@media(prefers-reduced-motion:reduce){.arm,.rod,.q,.qn,.qc,.reveal{transition:none}}
+
+html{overflow-x:clip}
+.ceg-bar{position:relative;z-index:50;box-sizing:border-box;width:100vw;margin-left:calc(50% - 50vw);margin-top:0;
+  background:linear-gradient(135deg,#1b3fa0 0%,#2b6cf6 55%,#1f9d63 100%);color:#fff;
+  font-family:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 4px 18px rgba(20,40,80,.15)}
+.ceg-bar *{box-sizing:border-box}
+.ceg-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.ceg-back{display:inline-flex;align-items:center;gap:6px;flex:none;text-decoration:none!important;color:#1b3fa0!important;background:#fff;
+  font:700 15px/1 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(10,30,80,.18);transition:transform .15s}
+.ceg-back:hover{transform:translateY(-2px)}
+.ceg-brand{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.ceg-bar .ceg-brand small{font:700 11px/1.2 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif!important;letter-spacing:.12em;text-transform:uppercase;opacity:.9;color:#fff!important}
+.ceg-brand span{font:700 22px/1.15 "Fredoka", "Nunito", system-ui, sans-serif;color:#fff;white-space:nowrap}
+.ceg-brand b{color:#ffd166;font-weight:700}
+.ceg-kl{margin-left:auto;flex:none;font:600 15px/1 "Fredoka", "Nunito", system-ui, sans-serif;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.4);
+  color:#fff;padding:8px 14px;border-radius:999px}
+@media(max-width:560px){.ceg-brand small{display:none}.ceg-brand span{font-size:18px}.ceg-kl{font-size:13px;padding:6px 10px}.ceg-back{padding:9px 12px;font-size:14px}}
+@media(max-width:380px){.ceg-brand{display:none}}
+
+</style>
+</head>
+<body>
+<div class="ceg-bar" role="banner"><div class="ceg-in"><a class="ceg-back" href="../index.html">‹ Übersicht</a><div class="ceg-brand"><small>Kopernikusschule Freigericht</small><span>Chemie <b>einfach</b> genial</span></div><span class="ceg-kl">Klasse 9</span></div></div>
+<header>
+  <h1>Rutherfordscher Streuversuch</h1>
+  <nav aria-label="Abschnitte">
+    <a href="#einstieg" data-v="einstieg">1 · Einstieg: Holundermark</a>
+    <a href="#streuversuch" data-v="streuversuch">2 · Streuversuch</a>
+  </nav>
+</header>
+<main>
+<section class="view" id="v-einstieg">
+  <div class="intro">
+    <div class="pith">
+      <svg class="showq" viewBox="0 0 600 400" role="img" aria-label="Zwei Holundermarkkugeln an Fäden">
+        <defs>
+          <radialGradient id="pm" cx="35%" cy="30%"><stop offset="0" stop-color="#fffbe9"/><stop offset=".7" stop-color="#e2d6b0"/><stop offset="1" stop-color="#a99a6e"/></radialGradient>
+          <linearGradient id="rd" x1="0" x2="1"><stop offset="0" stop-color="#4c6fb0"/><stop offset="1" stop-color="#9cc0ff"/></linearGradient>
+        </defs>
+        <rect x="80" y="30" width="440" height="14" rx="6" fill="#56617d"/>
+        <rect x="60" y="30" width="16" height="360" rx="5" fill="#3e4862"/>
+        <rect x="30" y="378" width="200" height="14" rx="5" fill="#3e4862"/>
+        <circle cx="300" cy="50" r="6" fill="#8b96b3"/>
+        <g class="arm" id="armL"><line x1="300" y1="50" x2="300" y2="300" stroke="#cfd6e6" stroke-width="2"/><circle cx="300" cy="322" r="30" fill="url(#pm)"/>
+          <g class="q"><g class="qn"><path stroke="#c0392b" d="M282.4 310.2h10M287.4 305.2v10M307.6 329.8h10M312.6 324.8v10"/><path stroke="#1d3f9a" d="M307.6 310.2h10M282.4 329.8h10"/></g><g class="qc"><path stroke="#c0392b" d="M295 320h10M300 315v10"/><path stroke="#1d3f9a" d="M281.0 306.0h10M309.0 306.0h10M281.0 334.0h10M309.0 334.0h10"/></g></g></g>
+        <g class="arm" id="armR"><line x1="300" y1="50" x2="300" y2="300" stroke="#cfd6e6" stroke-width="2"/><circle cx="300" cy="322" r="30" fill="url(#pm)"/>
+          <g class="q"><g class="qn"><path stroke="#c0392b" d="M282.4 310.2h10M287.4 305.2v10M307.6 329.8h10M312.6 324.8v10"/><path stroke="#1d3f9a" d="M307.6 310.2h10M282.4 329.8h10"/></g><g class="qc"><path stroke="#c0392b" d="M295 320h10M300 315v10"/><path stroke="#1d3f9a" d="M281.0 306.0h10M309.0 306.0h10M281.0 334.0h10M309.0 334.0h10"/></g></g></g>
+        <g class="rod" id="rod" opacity="0"><rect x="420" y="296" width="160" height="18" rx="9" fill="url(#rd)"/><text x="500" y="290" fill="#9cc0ff" font-size="15" text-anchor="middle" font-family="Nunito, sans-serif">geriebener Stab</text></g>
+        <text x="390" y="372" fill="#9aa6c2" font-size="16" text-anchor="middle" font-family="Nunito, sans-serif" id="pithLbl">ungeladen: gleich viele + und −, die Kugeln hängen zusammen</text>
+      </svg>
+      <div class="row" style="padding:8px">
+        <button class="b main" id="charge">Kugeln aufladen</button>
+        <button class="b" id="discharge">Entladen</button>
+        <button class="b" id="qtog" aria-pressed="true">Ladungen ausblenden</button>
+      </div>
+    </div>
+    <div class="txt">
+      <h2>Warum stoßen sich die Kugeln ab?</h2>
+      <p class="reveal" id="r1"><b>Beobachtung:</b> Wird Holundermark elektrisch aufgeladen, stoßen sich die beiden Stücke ab.</p>
+      <p class="reveal" id="r2"><b>Folgerung:</b> Beide tragen die gleiche Ladung. Materie muss also elektrisch geladene Teilchen enthalten.</p>
+      <div class="mcards reveal" id="r3">
+        <div class="mc">
+          <svg viewBox="0 0 84 84" aria-hidden="true"><defs><radialGradient id="dm" cx="35%" cy="30%"><stop offset="0" stop-color="#d8dce6"/><stop offset="1" stop-color="#5c6375"/></radialGradient></defs><circle cx="42" cy="42" r="36" fill="url(#dm)"/></svg>
+          <h3>Dalton</h3><p>Atome sind massive, ungeladene Kugeln.</p><p class="no">nicht erklärbar</p>
+        </div>
+        <div class="mc">
+          <svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36" fill="#f0c9c4" stroke="#ff5d4f" stroke-width="2"/><g fill="#2747a8"><circle cx="30" cy="30" r="6"/><circle cx="55" cy="33" r="6"/><circle cx="33" cy="55" r="6"/><circle cx="56" cy="56" r="6"/></g><path d="M42 30v24M30 42h24" stroke="#ff5d4f" stroke-width="5"/></svg>
+          <h3>Thomson (1897)</h3><p>Positive Grundmasse, darin bewegliche Elektronen wie Rosinen im Kuchen.</p><p class="ok">erklärbar</p>
+        </div>
+      </div>
+      <p class="reveal" id="r4">Doch stimmt das Rosinenkuchenmodell wirklich? Rutherford beschießt eine hauchdünne Goldfolie mit positiv geladenen α-Teilchen.</p>
+      <div class="row reveal" id="r5" style="margin-top:14px"><button class="b main" id="go">Weiter zum Streuversuch</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-streuversuch">
+  <div class="grid">
+    <div>
+      <div class="fig" id="fig"><canvas id="cv" aria-label="Streukammer mit Goldfolie und Leuchtschirm"></canvas></div>
+      <p class="hint" style="margin-top:8px">Ausschnitt stark vergrößert: im Bild nur drei Atomlagen, eine echte Goldfolie hat einige tausend.</p>
+    </div>
+    <div class="panel">
+      <div>
+        <div class="lab">Aufbau der Goldatome</div>
+        <div class="seg" id="seg">
+          <button data-m="dalton" aria-pressed="false">Dalton</button>
+          <button data-m="thomson" aria-pressed="false">Thomson</button>
+          <button data-m="ruth" aria-pressed="true">Rutherford</button>
+        </div>
+        <label class="t" style="margin-top:8px"><input type="checkbox" id="show"> Atombau der Folie zeigen</label>
+        <label class="t"><input type="checkbox" id="trails" checked> Flugbahnen zeigen</label>
+      </div>
+      <div class="row">
+        <button class="b pr" id="pred" aria-pressed="false">Vorhersage setzen</button>
+        <button class="b" id="predClr">Vorhersage löschen</button>
+      </div>
+      <div class="row">
+        <button class="b main" id="beam" aria-pressed="false">α-Strahl starten</button>
+        <button class="b" id="one">1 Teilchen</button>
+        <button class="b" id="near">Teilchen dicht an einen Kern</button>
+        <button class="b" id="clr">Schirm löschen</button>
+      </div>
+      <div><div class="lab">Geschwindigkeit der Animation</div><input type="range" id="spd" min="1" max="6" value="2" aria-label="Geschwindigkeit"></div>
+      <div class="stat" id="stat"></div>
+      <div class="card" id="card"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+/* ---------- Navigation ---------- */
+const views=['einstieg','streuversuch'];
+const route=()=>{const h=location.hash.slice(1);const v=views.includes(h)?h:'einstieg';
+  for(const n of views)document.getElementById('v-'+n).classList.toggle('on',n===v);
+  for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.dataset.v===v),a.dataset.v===v&&a.setAttribute('aria-current','page');
+  if(v==='streuversuch')resize();};
+addEventListener('hashchange',route);
+
+/* ---------- Einstieg: Holundermark ---------- */
+const armL=document.getElementById('armL'),armR=document.getElementById('armR'),rod=document.getElementById('rod'),svg=document.querySelector('.pith svg'),lbl=document.getElementById('pithLbl');
+const setArms=a=>{armL.style.transform=`rotate(${a}deg)`;armR.style.transform=`rotate(${-a}deg)`};
+setArms(4.5);
+let revealT=[];
+document.getElementById('charge').onclick=()=>{
+  rod.style.opacity=1;rod.style.transform='translateX(-110px)';
+  setTimeout(()=>{rod.style.transform='translateX(60px)';rod.style.opacity=0;svg.classList.add('charged');setArms(24);lbl.textContent='gleichartig geladen: die Kugeln stoßen sich ab'},700);
+  revealT.forEach(clearTimeout);revealT=['r1','r2','r3','r4','r5'].map((id,i)=>setTimeout(()=>document.getElementById(id).classList.add('show'),1400+i*900));
+};
+document.getElementById('discharge').onclick=()=>{svg.classList.remove('charged');setArms(4.5);lbl.textContent='ungeladen: gleich viele + und −, die Kugeln hängen zusammen'};
+document.getElementById('qtog').onclick=e=>{const on=svg.classList.toggle('showq');e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'Ladungen ausblenden':'Ladungen einblenden'};
+document.getElementById('go').onclick=()=>{location.hash='streuversuch'};
+
+/* ---------- Streuversuch: Simulation ---------- */
+const W=1000,H=640,CX=520,CY=320,RS=292,R=24,V0=3.2,B90=0.08,K=V0*V0*B90,KT=4*K,SRCX=CX-250,BEAM=110;
+const fig=document.getElementById('fig'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let sc=1,dpr=1;
+let model='ruth',show=false,trails=true,running=false,predMode=false,speed=2,frame=0;
+const atoms=[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+for(let i=0;i<3;i++)for(let j=-3;j<=3;j++){const x=CX+(i-1)*R*Math.sqrt(3),y=CY+j*2*R+(i%2?R:0);
+  const e=[];for(let k=0;k<5;k++){const a=rnd()*6.283,r=6+rnd()*13;e.push([Math.cos(a)*r,Math.sin(a)*r])}atoms.push({x,y,e})}
+let parts=[],done=[],hits=[],flashes=[],preds=[];
+const cnt={tot:0,c:[0,0,0,0]};
+const cats=['nahezu geradeaus (unter 5°)','leicht abgelenkt (5–30°)','stark abgelenkt (30–90°)','zurückgeworfen (über 90°)'];
+
+function emit(y){parts.push({x:SRCX+18,y:y??CY+(Math.random()*2-1)*BEAM,vx:V0,vy:0,tr:[]})}
+function accel(p){let ax=0,ay=0;
+  for(const a of atoms){const dx=p.x-a.x,dy=p.y-a.y,r2=dx*dx+dy*dy;if(r2>=R*R)continue;
+    if(model==='ruth'){const f=K/Math.pow(r2+4e-4,1.5);ax+=dx*f;ay+=dy*f}
+    else if(model==='thomson'){const f=KT/(R*R*R);ax+=dx*f;ay+=dy*f}}
+  return [ax,ay]}
+function nearest(p){let m=1e9;for(const a of atoms){const d=Math.hypot(p.x-a.x,p.y-a.y);if(d<m)m=d}return m}
+function step(p){
+  let n=1;
+  if(model==='ruth'){const d=nearest(p);n=d<1?1500:d<3?400:d<6?150:d<15?30:d<R?4:1}
+  else if(model==='dalton')n=4;
+  const dt=1/n;
+  for(let s=0;s<n;s++){
+    if(model==='dalton'){p.x+=p.vx*dt;p.y+=p.vy*dt;
+      for(const a of atoms){const dx=p.x-a.x,dy=p.y-a.y,d=Math.hypot(dx,dy);
+        if(d<R&&dx*p.vx+dy*p.vy<0){const nx=dx/d,ny=dy/d,dot=p.vx*nx+p.vy*ny;p.vx-=2*dot*nx;p.vy-=2*dot*ny;p.x=a.x+nx*R;p.y=a.y+ny*R}}}
+    else{const [ax,ay]=accel(p);p.vx+=ax*dt;p.vy+=ay*dt;
+      p.x+=p.vx*dt;p.y+=p.vy*dt}
+    const dx=p.x-CX,dy=p.y-CY;
+    if(dx*dx+dy*dy>=RS*RS){hit(p);return false}
+  }
+  return true}
+function hit(p){
+  const pos=Math.atan2(p.y-CY,p.x-CX),th=Math.abs(Math.atan2(p.vy,p.vx))*180/Math.PI;
+  hits.push({a:pos,j:(Math.random()*2-1)*5});if(hits.length>4000)hits.shift();
+  flashes.push({a:pos,l:1});
+  cnt.tot++;cnt.c[th<5?0:th<30?1:th<90?2:3]++;
+  done.push({tr:p.tr,l:1});if(done.length>80)done.shift();
+  stats()}
+
+/* ---------- Zeichnen ---------- */
+function resize(){dpr=Math.min(devicePixelRatio||1,2);const w=fig.clientWidth,h=fig.clientHeight;if(!w)return;cv.width=w*dpr;cv.height=h*dpr;sc=w/W}
+const ro=new ResizeObserver(resize);ro.observe(fig);
+const fs=n=>Math.max(n,12/sc);
+function text(t,x,y,size,col,al='center',bold){ctx.font=`${bold?'700 ':''}${fs(size)}px Nunito,sans-serif`;ctx.fillStyle=col;ctx.textAlign=al;ctx.fillText(t,x,y)}
+function draw(){
+  ctx.setTransform(sc*dpr,0,0,sc*dpr,0,0);ctx.clearRect(0,0,W,H);
+  /* Leuchtschirm */
+  ctx.lineWidth=10;ctx.strokeStyle='#1c2a3a';ctx.beginPath();ctx.arc(CX,CY,RS+6,0,7);ctx.stroke();
+  ctx.lineWidth=1.5;ctx.strokeStyle='#2f4a5a';ctx.beginPath();ctx.arc(CX,CY,RS,0,7);ctx.stroke();
+  ctx.fillStyle='rgba(109,255,168,.75)';
+  for(const h of hits){const r=RS+6+h.j;ctx.fillRect(CX+Math.cos(h.a)*r-1.2,CY+Math.sin(h.a)*r-1.2,2.4,2.4)}
+  for(const f of flashes){const x=CX+Math.cos(f.a)*(RS+6),y=CY+Math.sin(f.a)*(RS+6);const g=ctx.createRadialGradient(x,y,0,x,y,22*f.l+4);
+    g.addColorStop(0,`rgba(190,255,215,${f.l})`);g.addColorStop(1,'rgba(109,255,168,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,26,0,7);ctx.fill();f.l-=.03}
+  flashes=flashes.filter(f=>f.l>0);
+  text('Leuchtschirm (Zinksulfid)',CX,CY-RS+30,17,'#8fdcb0');
+  text('vor der Folie',CX-RS+40,CY+RS-30,14,'#6f7c99','left');text('hinter der Folie',CX+RS-40,CY+RS-30,14,'#6f7c99','right');
+  /* Quelle */
+  ctx.fillStyle='#4a5266';ctx.fillRect(SRCX-46,CY-BEAM-26,46,2*BEAM+52);
+  ctx.fillStyle='#2a3042';ctx.fillRect(SRCX-14,CY-BEAM,14,2*BEAM);
+  ctx.fillStyle='#ff5d4f';ctx.beginPath();ctx.arc(SRCX-28,CY,7,0,7);ctx.fill();
+  text('Radium',SRCX-23,CY-BEAM-36,15,'#c9cfdd');text('im Bleiblock',SRCX-23,CY+BEAM+48,14,'#8b96b3');
+  ctx.strokeStyle='rgba(255,93,79,.35)';ctx.lineWidth=1.5;ctx.setLineDash([6,8]);
+  for(const dy of [-80,0,80]){ctx.beginPath();ctx.moveTo(SRCX+4,CY+dy);ctx.lineTo(CX-80,CY+dy);ctx.stroke()}
+  ctx.setLineDash([]);text('α-Strahlen (positiv)',(SRCX+CX-80)/2,CY-BEAM-10,15,'#ff8b80');
+  /* Folie */
+  const fx0=CX-R*Math.sqrt(3)-R-4,fx1=CX+R*Math.sqrt(3)+R+4,fy0=CY-3*2*R-R-2,fy1=CY+3*2*R+2*R+2;
+  if(!show){const g=ctx.createLinearGradient(fx0,0,fx1,0);g.addColorStop(0,'#b8862a');g.addColorStop(.5,'#f2cd6b');g.addColorStop(1,'#a87a24');
+    ctx.fillStyle=g;ctx.fillRect(fx0,fy0,fx1-fx0,fy1-fy0);text('?',CX,CY+14,40,'rgba(40,25,0,.55)','center',true)}
+  else for(const a of atoms){
+    if(model==='dalton'){const g=ctx.createRadialGradient(a.x-8,a.y-8,2,a.x,a.y,R);g.addColorStop(0,'#ffe9a8');g.addColorStop(1,'#9a6c18');ctx.fillStyle=g;ctx.beginPath();ctx.arc(a.x,a.y,R-.5,0,7);ctx.fill()}
+    else if(model==='thomson'){ctx.fillStyle='rgba(255,120,100,.28)';ctx.strokeStyle='rgba(255,140,120,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(a.x,a.y,R-.5,0,7);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#7fb2ff';for(const e of a.e){ctx.beginPath();ctx.arc(a.x+e[0],a.y+e[1],2.6,0,7);ctx.fill()}}
+    else{ctx.strokeStyle='rgba(232,182,74,.45)';ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.arc(a.x,a.y,R-.5,0,7);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='rgba(127,178,255,.8)';for(const e of a.e){ctx.beginPath();ctx.arc(a.x+e[0],a.y+e[1],1.6,0,7);ctx.fill()}
+      ctx.fillStyle='#ff5d4f';ctx.beginPath();ctx.arc(a.x,a.y,2.6,0,7);ctx.fill()}}
+  text(show?{dalton:'Goldatome als massive Kugeln',thomson:'Goldatome als „Rosinenkuchen“',ruth:'Goldatome: Kern (rot) und fast leere Hülle'}[model]:'Goldfolie',CX,fy1+26,16,'#f2cd6b');
+  /* Bahnen */
+  if(trails){ctx.lineWidth=1.3;
+    for(const d of done){ctx.strokeStyle=`rgba(255,93,79,${.5*d.l})`;line(d.tr);d.l*=.985}
+    done=done.filter(d=>d.l>.05);
+    ctx.strokeStyle='rgba(255,120,105,.85)';for(const p of parts)line(p.tr)}
+  ctx.fillStyle='#ffd2cc';for(const p of parts){ctx.beginPath();ctx.arc(p.x,p.y,3.4,0,7);ctx.fill()}
+  /* Vorhersagen */
+  for(const a of preds){const x=CX+Math.cos(a)*(RS+30),y=CY+Math.sin(a)*(RS+30);ctx.save();ctx.translate(x,y);ctx.rotate(a);
+    ctx.fillStyle='#ffa53a';ctx.beginPath();ctx.moveTo(-16,0);ctx.lineTo(10,-13);ctx.lineTo(10,13);ctx.closePath();ctx.fill();ctx.restore()}
+  if(predMode)text('Tippe auf den Schirm: Wo leuchtet es?',CX,H-14,17,'#ffa53a','center',true)}
+function line(tr){if(tr.length<2)return;ctx.beginPath();ctx.moveTo(tr[0][0],tr[0][1]);for(const q of tr)ctx.lineTo(q[0],q[1]);ctx.stroke()}
+
+function loop(){
+  for(let s=0;s<speed;s++){frame++;
+    if(running&&frame%5===0)emit();
+    parts=parts.filter(p=>{const ok=step(p);if(ok&&frame%2===0)p.tr.push([p.x,p.y]);return ok&&p.tr.length<3000})}
+  for(const p of parts){const t=p.tr[p.tr.length-1];if(!t||t[0]!==p.x)p.tr.push([p.x,p.y])}
+  if(fig.clientWidth)draw();requestAnimationFrame(loop)}
+
+/* ---------- Bedienung ---------- */
+const $=id=>document.getElementById(id);
+const statEl=$('stat');
+function stats(){statEl.innerHTML=`<div class="lab">Lichtblitze auf dem Schirm: ${cnt.tot}</div>`+cats.map((c,i)=>{const pc=cnt.tot?cnt.c[i]/cnt.tot*100:0;
+  return `<div class="st"><span>${c}</span><span class="n">${cnt.c[i]} · ${pc.toFixed(pc&&pc<10?1:0)} %</span><span class="bar"><i style="width:${pc}%"></i></span></div>`}).join('')}
+const texts={
+  dalton:['Dalton: massive Kugeln','Die Goldatome sind kompakte, dicht gepackte Kugeln. Die α-Teilchen prallen ab wie Billardkugeln: alle werden zurückgeworfen, hinter der Folie entsteht kein Signal.'],
+  thomson:['Thomson: Rosinenkuchen','Die positive Ladung ist gleichmäßig über das ganze Atom verteilt, die Elektronen stecken darin wie Rosinen. Dadurch ist die abstoßende Kraft überall schwach: die α-Teilchen fliegen nahezu ungestört durch und werden höchstens um wenige Grad abgelenkt (hier schon übertrieben). Kein Teilchen kommt zurück.'],
+  ruth:['Rutherford: Kern-Hülle-Modell','Die positive Ladung und fast die ganze Masse sitzen in einem winzigen Atomkern, die Hülle mit den Elektronen ist nahezu leer. Die allermeisten α-Teilchen fliegen gerade durch. Nur die wenigen, die einem Kern sehr nahe kommen, werden stark abgelenkt oder zurückgeworfen. Der Kern ist hier stark vergrößert: real ist er etwa 100 000-mal kleiner als das Atom.']};
+function card(){$('card').innerHTML=show?`<h3>${texts[model][0]}</h3><p>${texts[model][1]}</p>`:
+  `<h3>Aufbau noch verdeckt</h3><ol class="steps"><li>Vorhersage setzen: Wo treffen die α-Teilchen auf den Schirm?</li><li>Strahl starten und beobachten.</li><li>Atombau zeigen und die Modelle vergleichen.</li></ol>`}
+function clearScreen(){parts=[];done=[];hits=[];flashes=[];cnt.tot=0;cnt.c=[0,0,0,0];stats()}
+for(const b of document.querySelectorAll('#seg button'))b.onclick=()=>{model=b.dataset.m;
+  for(const o of document.querySelectorAll('#seg button'))o.setAttribute('aria-pressed',o===b);clearScreen();card()};
+$('show').onchange=e=>{show=e.target.checked;card()};
+$('trails').onchange=e=>{trails=e.target.checked};
+$('beam').onclick=e=>{running=!running;e.target.setAttribute('aria-pressed',running);e.target.textContent=running?'α-Strahl stoppen':'α-Strahl starten'};
+$('one').onclick=()=>emit();
+$('near').onclick=()=>{const a=atoms.filter(t=>Math.abs(t.y-CY)<BEAM)[Math.floor(Math.random()*5)]||atoms[3];emit(a.y+(Math.random()*2-1)*.25)};
+$('clr').onclick=clearScreen;
+$('spd').oninput=e=>{speed=+e.target.value};
+$('pred').onclick=e=>{predMode=!predMode;e.target.setAttribute('aria-pressed',predMode);fig.classList.toggle('predict',predMode)};
+$('predClr').onclick=()=>{preds=[]};
+cv.addEventListener('click',e=>{if(!predMode)return;const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)/sc,y=(e.clientY-r.top)/sc;preds.push(Math.atan2(y-CY,x-CX))});
+stats();card();route();resize();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
