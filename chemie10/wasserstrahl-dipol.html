@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wasserstrahl und geladener Stab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f7fb;--ink:#1d2b3a;--mut:#5d6f82;--card:#ffffff;--line:#e1e8f0;--neg:#2b6cf6;--pos:#e5483d;--note:#ffe7a3;--noteInk:#3a2c00;--ok:#1f9d63;--bad:#d03a2f;--acc:#ff8a3d;--soft:#e6eeff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:700;line-height:1.1;text-wrap:balance;margin:0 0 .35em}
+h1{font-size:clamp(30px,4.6vw,46px)}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+p{margin:.3em 0 .8em;max-width:70ch}.mut{color:var(--mut);font-size:15px}
+.lead{font-size:18px}
+button{font:700 16px "Nunito",sans-serif;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 18px;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--neg);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.go{background:var(--neg);border-color:var(--neg);color:#fff;box-shadow:0 8px 20px -8px rgba(43,108,246,.6)}
+.go:hover:not(:disabled){background:#1b3fa0;border-color:#1b3fa0}
+.stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px}
+.fig svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.side{display:grid;gap:14px}
+.step{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px;transition:border-color .2s,opacity .2s}
+.step.on{border-color:var(--neg)}
+.step.off{opacity:.55}
+.step h3{font-size:19px;display:flex;gap:10px;align-items:center}
+.step h3 i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--soft);color:var(--neg);font-size:17px;flex:none}
+.step p{margin:.2em 0 .5em;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip[aria-pressed=true]{border-color:var(--neg);color:var(--neg);background:var(--soft)}
+.chip.neg[aria-pressed=true]{border-color:var(--neg);color:var(--neg)}
+.chip.pos[aria-pressed=true]{border-color:var(--pos);color:var(--pos);background:#fdecea}
+.small{font-size:14px;color:var(--mut);margin-top:8px}
+.verdict{border-radius:20px;border:2px solid #f3d36b;padding:14px 16px;background:var(--note);color:var(--noteInk)}
+.verdict b{font-family:Fredoka,sans-serif;font-size:20px;font-weight:600;display:block;margin-bottom:2px}
+.verdict p{margin:.2em 0 0;font-size:16px}
+.verdict .res{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.verdict .res span{background:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:14px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:8px 4px 0;font-size:14px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid var(--ink)}
+input[type=range]{width:min(100%,240px);height:44px;accent-color:var(--neg)}
+.mol{cursor:default}.mol.pick{cursor:pointer}
+#rod{cursor:grab}#rod.drag{cursor:grabbing}
+.merk{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px;margin-top:22px}
+.merk b{font-family:Fredoka,sans-serif;font-weight:600;font-size:19px}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+/* ===== Chemie einfach genial – einheitlicher Rahmen ===== */
+html{overflow-x:clip}
+.ceg-bar{position:relative;z-index:50;box-sizing:border-box;width:100vw;margin-left:calc(50% - 50vw);margin-top:0;
+  background:linear-gradient(135deg,#1b3fa0 0%,#2b6cf6 55%,#1f9d63 100%);color:#fff;
+  font-family:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 4px 18px rgba(20,40,80,.15)}
+.ceg-bar *{box-sizing:border-box}
+.ceg-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.ceg-back{display:inline-flex;align-items:center;gap:6px;flex:none;text-decoration:none!important;color:#1b3fa0!important;background:#fff;
+  font:700 15px/1 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(10,30,80,.18);transition:transform .15s}
+.ceg-back:hover{transform:translateY(-2px)}
+.ceg-brand{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.ceg-bar .ceg-brand small{font:700 11px/1.2 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif!important;letter-spacing:.12em;text-transform:uppercase;opacity:.9;color:#fff!important}
+.ceg-brand span{font:700 22px/1.15 "Fredoka", "Nunito", system-ui, sans-serif;color:#fff;white-space:nowrap}
+.ceg-brand b{color:#ffd166;font-weight:700}
+.ceg-kl{margin-left:auto;flex:none;font:600 15px/1 "Fredoka", "Nunito", system-ui, sans-serif;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.4);
+  color:#fff;padding:8px 14px;border-radius:999px}
+@media(max-width:560px){.ceg-brand small{display:none}.ceg-brand span{font-size:18px}.ceg-kl{font-size:13px;padding:6px 10px}.ceg-back{padding:9px 12px;font-size:14px}}
+@media(max-width:380px){.ceg-brand{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="ceg-bar" role="banner"><div class="ceg-in"><a class="ceg-back" href="../index.html">‹ Übersicht</a><div class="ceg-brand"><small>Kopernikusschule Freigericht</small><span>Chemie <b>einfach</b> genial</span></div><span class="ceg-kl">Klasse 10</span></div></div>
+
+<section class="band"><div class="wrap">
+  <h1>Stellenweise geladen: Wasserstrahl und geladener Stab</h1>
+  <p class="lead">Ein geladener Stab wird an einen dünnen Wasserstrahl gehalten. Wie richten sich die Wassermoleküle aus – und wohin wird der Strahl abgelenkt? Erst vermuten, dann prüfen, dann in Bewegung ansehen.</p>
+
+  <div class="stage">
+    <div class="panel">
+      <div class="fig"><svg id="sv" viewBox="0 0 700 640" font-family="Nunito, system-ui, sans-serif" role="img" aria-label="Wasserstrahl mit geladenem Stab und vergrößerten Molekülen"></svg></div>
+      <div class="legend" id="leg">
+        <span class="lw"><i class="dot" style="background:#e5483d"></i>O-Atom</span>
+        <span class="lw"><i class="dot" style="background:#f1f3f7"></i>H-Atom</span>
+        <span class="lw"><b style="color:var(--neg)">δ−</b>/<b style="color:var(--pos)">δ+</b> Teilladungen</span>
+        <span class="lc" hidden><i class="dot" style="background:#55606e"></i>C-Atom</span>
+        <span class="lc" hidden><i class="dot" style="background:#5fbf6a"></i>Cl-Atom</span>
+        <span>Moleküle stark vergrößert</span>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="step on" id="s1">
+        <h3><i>1</i>Welchen Stab hältst du dran?</h3>
+        <div class="row">
+          <button class="chip neg" data-q="-1" aria-pressed="false">Negativ geladener Stab (−)</button>
+          <button class="chip pos" data-q="1" aria-pressed="false">Positiv geladener Stab (+)</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <span class="mut" style="font-weight:700">Flüssigkeit:</span>
+          <button class="chip liq" data-l="w" aria-pressed="true">Wasser</button>
+          <button class="chip liq" data-l="c" aria-pressed="false">Tetrachlormethan</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label for="num" class="mut" style="font-weight:700">Anzahl Moleküle: <b id="numT" style="color:var(--ink)">16</b></label>
+          <input id="num" type="range" min="4" max="30" step="2" value="16">
+        </div>
+      </div>
+
+      <div class="step off" id="s2">
+        <h3><i>2</i>Deine Vermutung</h3>
+        <p id="s2t">Tippe die drei <b style="color:var(--acc)">markierten</b> Moleküle an, um sie zu drehen. Wie richten sie sich zum Stab aus?</p>
+        <p style="margin-bottom:6px"><b>Wohin wird der Strahl abgelenkt?</b></p>
+        <div class="row">
+          <button class="chip dir" data-d="hin" aria-pressed="false">zum Stab hin</button>
+          <button class="chip dir" data-d="weg" aria-pressed="false">vom Stab weg</button>
+          <button class="chip dir" data-d="nicht" aria-pressed="false">gar nicht</button>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="go" id="check" disabled>Vermutung prüfen</button></div>
+      </div>
+
+      <div class="step off" id="s3">
+        <h3><i>3</i>Jetzt in Bewegung</h3>
+        <div class="row">
+          <button class="go" id="run" disabled>▶ Bewegung starten</button>
+          <button id="pause" disabled>⏸ Pause</button>
+          <button id="flip" disabled>⇄ Stab umladen</button>
+          <button id="away" disabled>Stab wegnehmen</button>
+        </div>
+        <p class="small">Ziehe den Stab mit Maus oder Finger näher heran oder weiter weg – die Moleküle richten sich immer neu aus.</p>
+      </div>
+
+      <div class="verdict" id="verdict" aria-live="polite"><b>Los geht’s</b><p>Wähle oben aus, welchen Stab du an den Wasserstrahl hältst.</p></div>
+    </div>
+  </div>
+
+  <div class="merk"><b>Merke</b><p style="margin-bottom:0">Wassermoleküle sind Dipole. In der Nähe eines geladenen Stabs drehen sie sich so, dass ihr entgegengesetzt geladenes Ende zum Stab zeigt. Weil dieses Ende näher am Stab ist, überwiegt die Anziehung – ein negativ <i>und</i> ein positiv geladener Stab ziehen den Wasserstrahl an. Unpolare Teilchen wie Tetrachlormethan (kein Dipol) werden nicht abgelenkt.</p></div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sv=$("sv");
+const SC=1.4,X0=250,TOP=56,BOT=660,ROD_R=40,AWAY_X=820;
+const deg=r=>r*180/Math.PI, rad=d=>d*Math.PI/180;
+const wrap=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI};
+const adiff=(a,b)=>Math.abs(wrap(a-b));
+
+let state="choose";        // choose | guess | checked | run
+let Q=0;                   // Ladung des Stabs: -1, +1
+let liq="w";               // w = Wasser, c = Tetrachlormethan
+let flowing=true, rodOn=false;
+let rod={x:AWAY_X,y:330,tx:AWAY_X,ty:330};
+let D=0;                   // aktuelle Ablenkung
+let dirGuess=null;
+
+/* ---------- Grundgerüst SVG ---------- */
+sv.innerHTML=`
+<defs>
+  <linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#9fd0f5" stop-opacity=".55"/><stop offset=".5" stop-color="#cfe9fb" stop-opacity=".35"/><stop offset="1" stop-color="#8cc6f2" stop-opacity=".55"/></linearGradient>
+  <linearGradient id="rodN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a5568"/><stop offset="1" stop-color="#2a3242"/></linearGradient>
+  <linearGradient id="rodP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f3fa"/><stop offset="1" stop-color="#b9d6e8"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="700" height="640" fill="#fbfcfe"/>
+<!-- Hahn -->
+<rect x="150" y="0" width="200" height="30" rx="6" fill="#9aa7b8"/>
+<rect x="${X0-26}" y="22" width="52" height="34" rx="6" fill="#7d8a9c"/>
+<text x="${X0+40}" y="50" font-size="14" fill="#5d6f82">Wasserhahn</text>
+<path id="stream" fill="url(#wg)" stroke="#5aa9e6" stroke-width="2.5"/>
+<g id="mols"></g>
+<g id="rod"><path id="rodBody" stroke-linecap="round"/><circle id="rodCap" r="${ROD_R}" stroke-width="3"/><g id="rodQ"></g></g>
+<text id="rodLab" font-size="17" font-weight="800" text-anchor="middle"></text>
+<g id="marks"></g>`;
+const stream=$("stream"),molsG=$("mols"),marksG=$("marks");
+
+/* ---------- Strahlverlauf ---------- */
+function half(y){return 54-Math.max(0,y-TOP)*0.01}
+function f(y){
+  const y1=Math.max(TOP+20,rod.y-170),L=rod.y-y1;
+  if(y<=y1)return 0;
+  if(y<=rod.y)return ((y-y1)/L)**2;
+  return 1+2*90*(1-Math.exp(-(y-rod.y)/90))/L; // läuft danach wieder senkrecht
+}
+const sx=y=>X0+D*f(y);
+function targetD(){
+  if(!rodOn||liq!=="w"||state!=="run")return 0;
+  const gap=rod.x-ROD_R-(X0+54);
+  const prox=Math.max(0,Math.min(1,1-(gap-40)/260));
+  const lim=rod.x-ROD_R-26-half(rod.y)-X0;
+  return Math.max(0,Math.min(120*prox,lim));
+}
+function drawStream(){
+  let l=[],r=[];
+  for(let y=TOP;y<=BOT;y+=8){l.push([sx(y)-half(y),y]);r.push([sx(y)+half(y),y])}
+  stream.setAttribute("d","M"+l.map(p=>p.join(" ")).join("L")+"L"+r.reverse().map(p=>p.join(" ")).join("L")+"Z");
+}
+
+/* ---------- Moleküle ---------- */
+let N=16;
+let mols=[];
+function mkMol(i){
+  const g=document.createElementNS(NS,"g");g.setAttribute("class","mol");
+  g.innerHTML=`<g class="rot"></g><text class="dO" font-size="16" font-weight="700" fill="var(--neg)" text-anchor="middle">δ−</text><text class="dH1" font-size="15" font-weight="700" fill="var(--pos)" text-anchor="middle">δ+</text><text class="dH2" font-size="15" font-weight="700" fill="var(--pos)" text-anchor="middle">δ+</text>`;
+  molsG.appendChild(g);
+  return {g,rot:g.querySelector(".rot"),t:[g.querySelector(".dO"),g.querySelector(".dH1"),g.querySelector(".dH2")],
+    y:0,l:0,a:Math.random()*6.28,spin:Math.random()*6.28,w:(Math.random()<.5?-1:1)*(0.6+Math.random()*1.2),pick:false,i};
+}
+const HB=rad(52.25),BL=17;
+function shape(){
+  for(const m of mols){
+    if(liq==="w"){
+      m.rot.innerHTML=`<line x1="5" y1="0" x2="${5-BL*Math.cos(HB)}" y2="${BL*Math.sin(HB)}" stroke="#1d2b3a" stroke-width="3"/>
+      <line x1="5" y1="0" x2="${5-BL*Math.cos(HB)}" y2="${-BL*Math.sin(HB)}" stroke="#1d2b3a" stroke-width="3"/>
+      <circle cx="${5-BL*Math.cos(HB)}" cy="${BL*Math.sin(HB)}" r="7.5" fill="#f1f3f7" stroke="#1d2b3a" stroke-width="2"/>
+      <circle cx="${5-BL*Math.cos(HB)}" cy="${-BL*Math.sin(HB)}" r="7.5" fill="#f1f3f7" stroke="#1d2b3a" stroke-width="2"/>
+      <circle cx="5" cy="0" r="11.5" fill="#e5483d" stroke="#1d2b3a" stroke-width="2"/>
+      <text x="5" y="4.5" font-size="12" font-weight="800" fill="#fff" text-anchor="middle" >O</text>`;
+    }else{
+      const p=[45,135,225,315].map(a=>[14*Math.cos(rad(a)),14*Math.sin(rad(a))]);
+      m.rot.innerHTML=p.map(([x,y])=>`<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#1d2b3a" stroke-width="3"/>`).join("")+
+        p.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#5fbf6a" stroke="#1d2b3a" stroke-width="2"/>`).join("")+
+        `<circle r="8.5" fill="#55606e" stroke="#1d2b3a" stroke-width="2"/><text y="4" font-size="11" font-weight="800" fill="#fff" text-anchor="middle" >C</text>`;
+    }
+    m.t.forEach(t=>t.style.display=liq==="w"?"":"none");
+  }
+  document.querySelectorAll("#leg .lw").forEach(e=>e.hidden=liq!=="w");document.querySelectorAll("#leg .lc").forEach(e=>e.hidden=liq==="w");
+}
+function layout(){
+  // geordnete Anordnung für das Raten
+  const rows=Math.ceil(mols.length/2),step=(BOT-TOP+30)/rows;
+  mols.forEach((m,k)=>{const row=Math.floor(k/2);m.y=TOP+12+row*step+(k%2?step/2:0);m.l=k%2?24:-24;m.pick=false;m.g.classList.remove("pick");m.g.removeAttribute("tabindex");m.g.removeAttribute("role");m.g.removeAttribute("aria-label")});
+}
+function rebuild(n){
+  N=n;molsG.innerHTML="";mols=[];
+  for(let i=0;i<N;i++)mols.push(mkMol(i));
+  mols.forEach((m,k)=>{m.y=TOP+k*(BOT-TOP)/N;m.l=(Math.random()*2-1)*26});
+  shape();
+}
+rebuild(N);
+
+/* Dipolrichtung (zeigt vom H-Paar zum O-Atom), die sich einstellen würde */
+const pos=m=>[sx(m.y)+m.l,m.y];
+function targetAng(m){const[x,y]=pos(m);const a=Math.atan2(rod.y-y,rod.x-x);return Q>0?a:a+Math.PI}
+function strength(m){
+  if(!rodOn||liq!=="w")return 0;
+  const[x,y]=pos(m);const d=Math.hypot(rod.x-x,rod.y-y);
+  return Math.max(0,Math.min(1,1.45-d/300));
+}
+
+function drawMols(){
+  for(const m of mols){
+    const[x,y]=pos(m);
+    m.g.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    m.rot.setAttribute("transform",`rotate(${deg(m.a).toFixed(1)}) scale(${SC})`);
+    if(liq==="w"){
+      const c=Math.cos(m.a),s=Math.sin(m.a);
+      const P=(lx,ly)=>[(lx*c-ly*s)*SC,(lx*s+ly*c)*SC];
+      const o=P(23,0),h1=P(5-BL*Math.cos(HB)-11,BL*Math.sin(HB)+9),h2=P(5-BL*Math.cos(HB)-11,-BL*Math.sin(HB)-9);
+      [[m.t[0],o],[m.t[1],h1],[m.t[2],h2]].forEach(([t,p])=>{t.setAttribute("x",p[0].toFixed(1));t.setAttribute("y",(p[1]+5).toFixed(1))});
+    }
+    m.g.style.opacity=y>BOT-10?0:1;
+  }
+  // Markierungen beim Raten
+  marksG.innerHTML=mols.filter(m=>m.pick).map(m=>{const[x,y]=pos(m);
+    const col=m.res===true?"var(--ok)":m.res===false?"var(--bad)":"var(--acc)";
+    const sym=m.res===true?"✓":m.res===false?"✗":"";
+    return `<circle cx="${x}" cy="${y}" r="40" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="${m.res==null?"6 5":"0"}" pointer-events="none"/>`+
+      (sym?`<text x="${x-46}" y="${y-28}" font-size="20" font-weight="800" fill="${col}" text-anchor="middle">${sym}</text>`:"")}).join("");
+}
+
+/* ---------- Stab ---------- */
+function drawRod(){
+  const b=$("rodBody"),c=$("rodCap"),q=$("rodQ");
+  const neg=Q<0;
+  b.setAttribute("d",`M${rod.x} ${rod.y} L${rod.x+330} ${rod.y-250}`);
+  b.setAttribute("stroke",neg?"url(#rodN)":"url(#rodP)");b.setAttribute("stroke-width",ROD_R*2);
+  c.setAttribute("cx",rod.x);c.setAttribute("cy",rod.y);
+  c.setAttribute("fill",neg?"#3a4456":"#dcecf6");c.setAttribute("stroke",neg?"#1d2433":"#8fb3cb");
+  const sym=neg?"−":"+",col=neg?"#8db7ff":"var(--pos)";
+  const pts=[[-16,-12],[14,-16],[-12,16],[16,12],[0,0]];
+  q.innerHTML=Q?pts.map(([dx,dy])=>`<text x="${rod.x+dx}" y="${rod.y+dy+8}" font-size="${dx>40?26:22}" font-weight="800" fill="${col}" text-anchor="middle">${sym}</text>`).join(""):"";
+  const lab=$("rodLab");lab.textContent=Q?(neg?"negativ geladener Stab":"positiv geladener Stab"):"";
+  const lx=rod.x+150,ly=rod.y-112;
+  lab.setAttribute("x",lx);lab.setAttribute("y",ly+6);lab.setAttribute("transform",`rotate(-37.1 ${lx} ${ly})`);
+  lab.setAttribute("fill",neg?"#fff":"#9b1c14");lab.style.display=rod.x>760?"none":"";
+  $("rod").style.display=rod.x>760?"none":"";
+}
+
+/* ---------- Schleife ---------- */
+let last=performance.now();
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;
+  const k=reduce?1:1-Math.exp(-dt*6);
+  rod.x+=(rod.tx-rod.x)*k;rod.y+=(rod.ty-rod.y)*k;
+  const Dt=targetD();D+=(Dt-D)*(reduce?1:1-Math.exp(-dt*2.2));
+  const moving=state==="run"||state==="choose";
+  if(moving&&flowing&&!reduce){
+    for(const m of mols){m.y+=75*dt;if(m.y>BOT+20){m.y-=BOT+20-TOP+10;m.l=(Math.random()*2-1)*26;m.a=Math.random()*6.28}}
+  }
+  if(moving&&flowing){
+    for(const m of mols){
+      m.spin+=m.w*dt*(reduce?0:1);
+      const s=state==="run"?strength(m):0;
+      const tgt=s>0?targetAng(m):m.spin;
+      const want=m.spin+wrap(tgt-m.spin)*s;
+      m.a+=wrap(want-m.a)*(reduce?1:1-Math.exp(-dt*(3+5*s)));
+    }
+  }else if(state==="run"&&!flowing){
+    for(const m of mols){const s=strength(m);if(s>0){const want=m.spin+wrap(targetAng(m)-m.spin)*s;m.a+=wrap(want-m.a)*(reduce?1:1-Math.exp(-dt*6))}}
+  }
+  drawStream();drawMols();drawRod();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- Ablauf ---------- */
+const S=[$("s1"),$("s2"),$("s3")];
+function steps(n){S.forEach((s,i)=>{s.classList.toggle("on",i===n);s.classList.toggle("off",i>n)})}
+function verdict(h,t,extra=""){$("verdict").innerHTML=`<b>${h}</b>${extra}<p>${t}</p>`}
+function pressed(sel,fn){document.querySelectorAll(sel).forEach(b=>b.setAttribute("aria-pressed",fn(b)))}
+
+function startGuess(q){
+  Q=q;state="guess";rodOn=true;flowing=true;D=0;dirGuess=null;
+  rod.tx=440;rod.ty=330;if(rod.x>760){rod.x=AWAY_X;rod.y=330}
+  pressed(".chip[data-q]",b=>+b.dataset.q===Q);pressed(".dir",()=>false);
+  layout();
+  if(liq==="w"){
+    // die drei Moleküle, die dem Stab am nächsten sind (rechte Spalte)
+    const fake={x:440,y:330};
+    const near=[...mols].filter(m=>m.l>0).sort((a,b)=>Math.abs(a.y-fake.y)-Math.abs(b.y-fake.y)).slice(0,3);
+    const savedRod={...rod};rod.x=440;rod.y=330;
+    for(const m of mols){
+      m.res=null;
+      if(near.includes(m)){
+        m.pick=true;m.g.classList.add("pick");m.g.setAttribute("tabindex","0");m.g.setAttribute("role","button");
+        m.g.setAttribute("aria-label","Wassermolekül drehen");
+        const tg=targetAng(m);let a;
+        do{a=rad(45*Math.floor(Math.random()*8))}while(adiff(a,tg)<rad(70));
+        m.a=a;
+      }else m.a=Math.random()*6.28;
+    }
+    rod.x=savedRod.x;rod.y=savedRod.y;
+    $("s2t").innerHTML='Tippe die drei <b style="color:var(--acc)">markierten</b> Moleküle an, um sie zu drehen (je 45°). Wie richten sie sich zum Stab aus?';
+  }else{
+    mols.forEach(m=>{m.res=null;m.a=Math.random()*6.28});
+    $("s2t").innerHTML="Tetrachlormethan-Moleküle (CCl₄): Die vier C–Cl-Bindungen sind polar. Was passiert mit dem Strahl?";
+  }
+  steps(1);$("check").disabled=true;
+  ["run","pause","flip","away"].forEach(id=>$(id).disabled=true);
+  verdict("Erst überlegen …",liq==="w"?`Der Stab ist <b>${Q<0?"negativ":"positiv"}</b> geladen. Welches Ende der Wassermoleküle zeigt zum Stab? Drehe die markierten Moleküle und wähle die Ablenkung.`:`Der Stab ist <b>${Q<0?"negativ":"positiv"}</b> geladen. Wird der CCl₄-Strahl abgelenkt?`);
+}
+function rotMol(m,dir=1){if(state!=="guess"||!m.pick)return;m.a+=dir*rad(45)}
+molsG.addEventListener("click",e=>{const g=e.target.closest(".mol");if(!g)return;rotMol(mols.find(m=>m.g===g),e.shiftKey?-1:1)});
+molsG.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const g=e.target.closest(".mol");if(!g)return;e.preventDefault();rotMol(mols.find(m=>m.g===g),e.shiftKey?-1:1)});
+
+document.querySelectorAll(".chip[data-q]").forEach(b=>b.onclick=()=>startGuess(+b.dataset.q));
+document.querySelectorAll(".liq").forEach(b=>b.onclick=()=>{
+  liq=b.dataset.l;pressed(".liq",x=>x.dataset.l===liq);shape();
+  if(Q)startGuess(Q);
+});
+document.querySelectorAll(".dir").forEach(b=>b.onclick=()=>{if(state!=="guess")return;dirGuess=b.dataset.d;pressed(".dir",x=>x===b);$("check").disabled=false});
+
+$("check").onclick=()=>{
+  state="checked";
+  const rightDir=liq==="w"?"hin":"nicht";
+  const dirOk=dirGuess===rightDir;
+  let ok=0,n=0;
+  for(const m of mols)if(m.pick){n++;m.res=adiff(m.a,targetAng(m))<=rad(50);if(m.res)ok++}
+  const res=`<div class="res">${n?`<span class="${ok===n?"ok":"bad"}">Moleküle: ${ok} von ${n} richtig</span>`:""}<span class="${dirOk?"ok":"bad"}">Ablenkung: ${dirOk?"richtig ✓":"leider nicht ✗"}</span></div>`;
+  let t;
+  if(liq==="c")t="Tetrachlormethan ist <b>kein Dipol</b>: Die vier polaren C–Cl-Bindungen sind symmetrisch (tetraedrisch) angeordnet, die Ladungsschwerpunkte fallen zusammen. Die Moleküle richten sich nicht aus – der Strahl läuft gerade weiter.";
+  else if(Q<0)t="Der Stab ist negativ. Die Wassermoleküle drehen sich so, dass die <b>H-Atome (δ+)</b> zum Stab zeigen und das O-Atom (δ−) vom Stab weg. Das δ+-Ende ist näher am Stab – die Anziehung überwiegt. Der Strahl wird <b>zum Stab hin</b> abgelenkt.";
+  else t="Der Stab ist positiv. Jetzt zeigt das <b>O-Atom (δ−)</b> zum Stab und die H-Atome (δ+) weg. Das δ−-Ende ist näher am Stab – die Anziehung überwiegt. Auch hier wird der Strahl <b>zum Stab hin</b> abgelenkt!";
+  verdict(ok===n&&dirOk?"Super, alles richtig!":"Auflösung",t+" Starte die Bewegung und sieh es dir an.",res);
+  steps(2);$("check").disabled=true;$("run").disabled=false;
+};
+$("run").onclick=()=>{
+  state="run";flowing=true;rodOn=true;rod.tx=Math.min(rod.tx,640);if(rod.tx>700){rod.tx=440;rod.ty=330}
+  mols.forEach(m=>{m.pick=false;m.res=null;m.g.classList.remove("pick");m.g.removeAttribute("tabindex");m.g.removeAttribute("role")});
+  $("run").disabled=true;["pause","flip","away"].forEach(id=>$(id).disabled=false);
+  $("pause").textContent="⏸ Pause";$("away").textContent="Stab wegnehmen";
+  if(liq==="c")$("flip").disabled=false;
+};
+$("pause").onclick=()=>{flowing=!flowing;$("pause").textContent=flowing?"⏸ Pause":"▶ Weiter"};
+$("flip").onclick=()=>{Q=-Q;pressed(".chip[data-q]",b=>+b.dataset.q===Q);
+  verdict(`Stab jetzt ${Q<0?"negativ":"positiv"}`,liq==="w"?(Q<0?"Die Moleküle drehen sich um: Jetzt zeigen die H-Atome (δ+) zum Stab. Der Strahl wird weiterhin angezogen.":"Die Moleküle drehen sich um: Jetzt zeigt das O-Atom (δ−) zum Stab. Der Strahl wird weiterhin angezogen."):"Egal wie der Stab geladen ist: CCl₄ ist kein Dipol und wird nicht abgelenkt.")};
+$("away").onclick=()=>{
+  rodOn=!rodOn;
+  if(rodOn){rod.tx=440;rod.ty=330;$("away").textContent="Stab wegnehmen";$("flip").disabled=false}
+  else{rod.tx=AWAY_X;$("away").textContent="Stab heranführen";$("flip").disabled=true;
+    verdict("Ohne Stab",liq==="w"?"Ohne geladenen Stab richten sich die Wassermoleküle nicht aus – sie bewegen sich ungeordnet, der Strahl fällt gerade nach unten.":"Ohne Stab fällt der Strahl gerade nach unten.")}
+};
+
+$("num").oninput=e=>{
+  $("numT").textContent=e.target.value;rebuild(+e.target.value);
+  if(state==="guess"||state==="checked")startGuess(Q);
+};
+/* ---------- Stab ziehen ---------- */
+const rodG=$("rod");let drag=null;
+function svgPt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
+rodG.addEventListener("pointerdown",e=>{if(state!=="run"||!rodOn)return;const p=svgPt(e);drag={dx:rod.x-p.x,dy:rod.y-p.y};rodG.setPointerCapture(e.pointerId);rodG.classList.add("drag")});
+rodG.addEventListener("pointermove",e=>{if(!drag)return;const p=svgPt(e);
+  rod.tx=rod.x=Math.max(420,Math.min(640,p.x+drag.dx));rod.ty=rod.y=Math.max(170,Math.min(500,p.y+drag.dy))});
+const end=()=>{drag=null;rodG.classList.remove("drag")};
+rodG.addEventListener("pointerup",end);rodG.addEventListener("pointercancel",end);
+}
+</script>
+</body>
+</html>
