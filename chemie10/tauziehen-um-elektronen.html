@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tauziehen um Elektronen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, für den Beamer im Chemieunterricht
+   IDEA: ein Tauziehen auf dem Schulhof – das Seil ist die Bindung, der Knoten das Elektronenpaar
+   PICTURE: zwei Atom-Figuren ziehen am Seil; darunter dieselbe Bindung als Elektronenwolke wie im Buch
+   COLOUR and TYPE: Weiß, Elektronenblau, Kernrot, Merkkasten-Gelb; Fredoka + Atkinson Hyperlegible
+   LAYOUT: Bühne oben groß, Steuerung darunter, dann EN-Skala, dann Dipol-Teil */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12151c);--ink:light-dark(#172033,#eef1f6);--mut:light-dark(#566074,#a5aec0);--card:light-dark(#f2f5fa,#1b2029);--line:light-dark(#d9dfe9,#2c3340);--neg:light-dark(#2563d9,#6fa3ff);--pos:light-dark(#df3d33,#ff7b6f);--note:light-dark(#f8db6a,#e2c24f);--noteInk:#2a2306;--grass:light-dark(#dfeccf,#1f2a1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fredoka,system-ui,sans-serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0 0 .35em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+p{margin:.3em 0 .8em;max-width:70ch}.mut{color:var(--mut);font-size:15px}
+button,select{font:600 16px "Atkinson Hyperlegible",sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--neg);outline-offset:2px}
+.go{background:var(--neg);border-color:var(--neg);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.fig{position:relative}.fig>svg{display:block;width:100%;height:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:8px}.lead{font-size:18px}
+.stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);border-radius:20px;padding:14px}
+.panel h3{font:600 18px Fredoka,sans-serif;margin:2px 4px 6px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 10px}
+.ctl label{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0}
+.chips button{min-height:40px;padding:0 12px;font-size:15px;border-radius:999px}
+.chips button[aria-pressed=true]{border-color:var(--neg);color:var(--neg)}
+.verdict{border-radius:16px;padding:14px 16px;margin-top:14px;background:var(--note);color:var(--noteInk)}
+.verdict b{font-family:Fredoka,sans-serif;font-size:21px;font-weight:600;display:block;margin-bottom:2px}
+.verdict p{margin:0}
+.side{display:grid;gap:16px}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band top"><div class="wrap">
+  <h1>Tauziehen um das Elektronenpaar</h1>
+  <p class="lead">Zwei Atome teilen sich ein Elektronenpaar – und beide ziehen daran. Wie stark ein Atom zieht, gibt seine <b>Elektronegativität (EN)</b> an. Wähle zwei Atome, überlege, wer gewinnt, und starte dann das Tauziehen. Danach kannst du deine Vermutung mit „Ergebnis einblenden“ überprüfen.</p>
+
+  <div class="stage">
+    <div>
+      <div class="panel">
+        <h3>Das Tauziehen</h3>
+        <div class="fig"><svg id="tug" viewBox="0 0 800 300" role="img" aria-label="Tauziehen zweier Atome um ein Elektronenpaar"></svg></div>
+      </div>
+      <div class="ctl">
+        <label for="selA">Atom 1</label><select id="selA"></select>
+        <button id="swap" aria-label="Atome tauschen">⇄</button>
+        <label for="selB">Atom 2</label><select id="selB"></select>
+        <button id="play" class="go">▶ Tauziehen starten</button>
+        <button id="reveal" disabled>Ergebnis einblenden</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <p class="mut" style="margin-top:8px">Die Größe der Figuren steht für die Stärke (EN-Wert). Die Paare N–H, C–H, Cl–Cl und H–I stammen aus Aufgabe 1.</p>
+    </div>
+    <div class="side">
+      <div class="panel">
+        <h3>Dieselbe Bindung als Elektronenwolke</h3>
+        <div class="fig"><svg id="cloud" viewBox="0 0 600 240" role="img" aria-label="Ladungsverteilung der Bindung"></svg></div>
+        <p class="mut" style="margin:4px 4px 0">● <span style="color:var(--pos)">+</span> Schwerpunkt der positiven Ladung, ● <span style="color:var(--neg)">−</span> Schwerpunkt der negativen Ladung (vereinfacht).</p>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite"><b>…</b><p></p></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.scaleband{background:var(--card)}
+.sc{position:relative;height:64px;margin:46px 0 8px}
+.sc .bar{position:absolute;left:0;right:0;top:22px;height:20px;border-radius:10px;background:linear-gradient(90deg,#c7d7f3,#2563d9)}
+.sc .t{position:absolute;top:48px;font-size:13px;color:var(--mut);transform:translateX(-50%)}
+.pin{position:absolute;top:0;transform:translateX(-50%);transition:left .6s ease;text-align:center}
+.pin span{display:block;font:600 16px Fredoka,sans-serif;background:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:0 8px;white-space:nowrap;margin-top:-30px}
+.pin i{display:block;width:3px;height:44px;background:var(--ink);margin:0 auto}
+.zones{display:flex;border-radius:12px;overflow:hidden;margin-top:34px;font-size:15px;font-weight:700}
+.zones div{padding:12px 10px;text-align:center}
+.z1{background:#d6e9d0;color:#1d3b17;width:12.1%}.z2{background:#f8db6a;color:#2a2306;width:39.4%}.z3{background:#f3b6ad;color:#4a120d;width:48.5%}
+.zwrap{position:relative}
+.dpin{position:absolute;top:-30px;transform:translateX(-50%);transition:left .6s ease;font:600 15px Fredoka,sans-serif;white-space:nowrap}
+.dpin::after{content:"";display:block;width:0;height:0;margin:2px auto 0;border:8px solid transparent;border-top-color:var(--ink)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:26px}
+.rules div{background:var(--bg);border-radius:16px;padding:14px 16px}
+.rules b{font-family:Fredoka,sans-serif;font-weight:600;font-size:18px}
+@media(max-width:600px){.zones{font-size:12px}.zones div{padding:10px 4px}}
+</style>
+<section class="band scaleband"><div class="wrap">
+  <h2>Wer zieht wie stark? Die EN-Skala</h2>
+  <p>Linus Pauling hat jedem Atom einen EN-Wert gegeben: von 0,8 (Caesium) bis 4,0 (Fluor). Entscheidend für die Bindung ist der <b>Unterschied ΔEN</b> zwischen den beiden Partnern.</p>
+  <div class="sc" id="sc"><div class="bar"></div></div>
+  <div class="zwrap"><div class="dpin" id="dpin">ΔEN</div>
+    <div class="zones"><div class="z1">unpolar</div><div class="z2">polare Elektronen&shy;paar&shy;bindung</div><div class="z3">Ionenbindung</div></div>
+  </div>
+  <div class="ticks"><span>0</span><span style="margin-left:-28%">0,4</span><span style="margin-left:-10%">1,7</span><span>3,2</span></div>
+  <div class="rules">
+    <div><b>ΔEN 0 – 0,4</b><br>Beide ziehen etwa gleich stark. Das Elektronenpaar bleibt in der Mitte: unpolare Bindung.</div>
+    <div><b>ΔEN 0,4 – 1,7</b><br>Ein Partner zieht stärker. Das Paar rutscht zu ihm: Er wird δ−, der andere δ+.</div>
+    <div><b>ΔEN über 1,7</b><br>Der Schwächere lässt los. Elektronen wechseln ganz: Es entstehen Ionen.</div>
+    <div><b>Tendenz im PSE</b><br>Die EN steigt innerhalb einer Periode nach rechts (mehr Kernladung) und sinkt in einer Gruppe nach unten (größere Atome).</div>
+  </div>
+  <p class="mut" style="margin-top:14px">Die Grenzen 0,4 und 1,7 sind eine Faustregel – die Übergänge sind fließend.</p>
+</div></section>
+
+<style>
+.dip{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+.dip .panel{background:var(--card)}
+.dctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+input[type=range]{width:min(100%,280px);height:44px;accent-color:var(--neg)}
+@media(max-width:760px){.dip{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Ausblick: Tauziehen zu dritt im Wasser-Molekül</h2>
+  <div class="dip">
+    <div class="panel">
+      <div class="fig"><svg id="dsv" viewBox="0 0 600 300" role="img" aria-label="Wasser-Molekül mit Bindungsdipolen"></svg></div>
+      <div class="dctl">
+        <button id="bend" class="go">Molekül knicken</button>
+        <label for="ang">Winkel: <b id="angT">180°</b></label>
+        <input id="ang" type="range" min="104.5" max="180" step="0.5" value="180">
+      </div>
+    </div>
+    <div>
+      <p>Im Wasser-Molekül ziehen <b>zwei</b> H-Atome gegen ein O-Atom. Beide O–H-Bindungen sind polar (ΔEN = 1,2).</p>
+      <p id="dtext"></p>
+      <p class="mut">Pfeile: Zugrichtung der Elektronen in jeder O–H-Bindung. ● + = Mitte der positiven Teilladungen, ● − = negative Teilladung am O-Atom.</p>
+    </div>
+  </div>
+</div></section>
+
+<script>
+{
+const EN={H:2.2,Li:1.0,Be:1.5,B:2.0,C:2.5,N:3.0,O:3.4,F:4.0,Na:0.9,Mg:1.3,Al:1.6,Si:1.9,P:2.2,S:2.6,Cl:3.2,K:0.8,Ca:1.0,Br:3.0,I:2.7,Rb:0.8,Cs:0.8,Ba:0.9};
+const PRE=[["H","H"],["Cl","Cl"],["N","H"],["C","H"],["H","I"],["H","Cl"],["O","H"],["H","F"],["Na","Cl"],["K","Br"]];
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toFixed(1).replace(".",",");
+const NS="http://www.w3.org/2000/svg";
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let A="H",B="Cl",shown=false,done=false,res="";
+
+for(const s of [$("selA"),$("selB")]) s.innerHTML=Object.keys(EN).map(k=>`<option value="${k}">${k} (EN ${fmt(EN[k])})</option>`).join("");
+$("chips").innerHTML=PRE.map(([a,b],i)=>`<button data-i="${i}" aria-pressed="false">${a}–${b}</button>`).join("");
+
+/* ---------- Tauziehen ---------- */
+const tug=$("tug");
+tug.innerHTML=`
+<rect x="0" y="252" width="800" height="48" fill="var(--grass)"/>
+<line x1="400" y1="70" x2="400" y2="262" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="400" y="290" text-anchor="middle" font-size="16" fill="var(--mut)">Mitte</text>
+<g id="fA"></g><g id="fB"></g>
+<path id="rope" fill="none" stroke="#b08a52" stroke-width="9" stroke-linecap="round"/>
+<path id="rope2" fill="none" stroke="#8a6a3c" stroke-width="9" stroke-linecap="round" stroke-dasharray="3 12"/>
+<g id="mk"><rect x="-16" y="-34" width="32" height="68" rx="6" fill="var(--note)" opacity=".9"/>
+<circle cx="0" cy="-12" r="11" fill="var(--neg)"/><circle cx="0" cy="12" r="11" fill="var(--neg)"/>
+<text x="0" y="-7" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">−</text><text x="0" y="17" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">−</text>
+<text id="mkT" x="0" y="-46" text-anchor="middle" font-size="17" font-weight="700" fill="var(--neg)">Elektronenpaar</text></g>
+<text id="qA" text-anchor="middle" font-size="30" font-weight="700" font-family="Fredoka"></text>
+<text id="qB" text-anchor="middle" font-size="30" font-weight="700" font-family="Fredoka"></text>`;
+
+const ROPE_Y=165,XA=120,XB=680;
+function figure(sym,r,side){
+  const dir=side<0?1:-1; // Blickrichtung zur Mitte
+  return `<g class="body">
+   <line x1="${-r*.35}" y1="0" x2="${-r*.6}" y2="${r+30}" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+   <line x1="${r*.35}" y1="0" x2="${r*.6}" y2="${r+30}" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+   <circle r="${r}" fill="var(--pos)" stroke="var(--ink)" stroke-width="3"/>
+   <circle cx="${dir*r*.28}" cy="${-r*.38}" r="${Math.max(3,r*.09)}" fill="var(--ink)"/>
+   <circle cx="${dir*r*.6}" cy="${-r*.38}" r="${Math.max(3,r*.09)}" fill="var(--ink)"/>
+   <path d="M${dir*r*.25} ${-r*.12} h${dir*r*.38}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+   <text y="${r*.42}" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="${Math.round(r*.62)}" fill="#fff">${sym}</text>
+  </g>
+  <line class="arm" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+  <text class="lab" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">EN ${fmt(EN[sym])}</text>`;
+}
+const rad=sym=>24+EN[sym]*9.5;
+let geo={};
+function build(){
+  const rA=rad(A),rB=rad(B);
+  $("fA").innerHTML=figure(A,rA,-1);$("fB").innerHTML=figure(B,rB,1);
+  const cyA=252-rA-30,cyB=252-rB-30;
+  geo={rA,rB,cyA,cyB,hA:XA+rA+30,hB:XB-rB-30};
+  const d=EN[B]-EN[A],ad=Math.abs(d),s=Math.sign(d);
+  const type=ad>1.7?"ion":ad>0.4?"pol":"un";
+  const win=s>0?geo.hB:geo.hA;
+  const shift=type==="ion"?(win-400)-s*22:s*Math.min(ad/1.7,1)*150;
+  geo.d=d;geo.ad=ad;geo.s=s;geo.type=type;geo.shift=type==="ion"?shift:shift;
+}
+function ease(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2}
+function draw(p,t){
+  const g=geo,e=ease(p),jit=(1-p)*Math.sin(t/55)*10*(p<1?1:0);
+  const mx=400+g.shift*e+jit;
+  const strain=(1-p)*0.6+0.4;
+  const leanA=-(6+EN[A]*3)*strain-(g.s<0?4*e:0),leanB=(6+EN[B]*3)*strain+(g.s>0?4*e:0);
+  let letgo=g.type==="ion"&&p>.72?Math.min(1,(p-.72)/.2):0;
+  const fA=$("fA"),fB=$("fB");
+  const loseA=g.type==="ion"&&g.s>0,loseB=g.type==="ion"&&g.s<0;
+  const offA=loseA?-60*letgo:0,offB=loseB?60*letgo:0;
+  const rotA=loseA?leanA-40*letgo:leanA,rotB=loseB?leanB+40*letgo:leanB;
+  fA.querySelector(".body").setAttribute("transform",`translate(${XA+offA} ${g.cyA}) rotate(${rotA} 0 ${g.rA+30})`);
+  fB.querySelector(".body").setAttribute("transform",`translate(${XB+offB} ${g.cyB}) rotate(${rotB} 0 ${g.rB+30})`);
+  const hA=g.hA+offA,hB=g.hB+offB;
+  const armA=fA.querySelector(".arm"),armB=fB.querySelector(".arm");
+  const ax=XA+offA+g.rA*.7,bx=XB+offB-g.rB*.7;
+  armA.setAttribute("x1",ax);armA.setAttribute("y1",g.cyA);armA.setAttribute("x2",loseA&&letgo?ax+14:hA);armA.setAttribute("y2",loseA&&letgo?g.cyA-40*letgo:ROPE_Y);
+  armB.setAttribute("x1",bx);armB.setAttribute("y1",g.cyB);armB.setAttribute("x2",loseB&&letgo?bx-14:hB);armB.setAttribute("y2",loseB&&letgo?g.cyB-40*letgo:ROPE_Y);
+  fA.querySelector(".lab").setAttribute("x",XA+offA);fA.querySelector(".lab").setAttribute("y",g.cyA-g.rA-14);
+  fB.querySelector(".lab").setAttribute("x",XB+offB);fB.querySelector(".lab").setAttribute("y",g.cyB-g.rB-14);
+  let x1=hA,x2=hB;
+  if(loseA&&letgo)x1=hA+(mx-30-hA)*letgo;
+  if(loseB&&letgo)x2=hB+(mx+30-hB)*letgo;
+  const sag=letgo?18*letgo:0;
+  const path=`M${x1} ${ROPE_Y+(loseA?sag:0)} L${mx} ${ROPE_Y} L${x2} ${ROPE_Y+(loseB?sag:0)}`;
+  $("rope").setAttribute("d",path);$("rope2").setAttribute("d",path);
+  $("mk").setAttribute("transform",`translate(${mx} ${ROPE_Y})`);
+  // Ladungen am Ende
+  const qa=$("qA"),qb=$("qB"),fin=Math.max(0,(p-.85)/.15);
+  let la="",lb="";
+  if(g.type==="pol"){la=g.s>0?"δ+":"δ−";lb=g.s>0?"δ−":"δ+"}
+  if(g.type==="ion"){la=g.s>0?"+":"−";lb=g.s>0?"−":"+"}
+  qa.textContent=la;qb.textContent=lb;
+  qa.setAttribute("x",XA+offA-g.rA-14);qa.setAttribute("y",g.cyA+10);
+  qb.setAttribute("x",XB+offB+g.rB+14);qb.setAttribute("y",g.cyB+10);
+  qa.setAttribute("fill",la.includes("−")?"var(--neg)":"var(--pos)");qb.setAttribute("fill",lb.includes("−")?"var(--neg)":"var(--pos)");
+  const vis=shown?fin:0;qa.setAttribute("opacity",vis);qb.setAttribute("opacity",vis);
+  $("mkT").textContent=g.type==="ion"&&p>.9&&shown?"gehört jetzt "+(g.s>0?B:A):"Elektronenpaar";
+  drawCloud(e,vis);
+}
+
+/* ---------- Elektronenwolke ---------- */
+const cl=$("cloud");
+cl.innerHTML=`<defs><filter id="bl" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="16"/></filter></defs>
+<g filter="url(#bl)"><ellipse id="eA" cx="200" cy="110" fill="var(--neg)"/><ellipse id="eM" cx="300" cy="110" fill="var(--neg)"/><ellipse id="eB" cx="400" cy="110" fill="var(--neg)"/></g>
+<circle cx="200" cy="110" r="17" fill="var(--pos)" stroke="#fff" stroke-width="2"/><text x="200" y="117" text-anchor="middle" fill="#fff" font-weight="700" font-size="20">+</text>
+<circle cx="400" cy="110" r="17" fill="var(--pos)" stroke="#fff" stroke-width="2"/><text x="400" y="117" text-anchor="middle" fill="#fff" font-weight="700" font-size="20">+</text>
+<text id="sA" x="200" y="220" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="24" fill="var(--ink)"></text>
+<text id="sB" x="400" y="220" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="24" fill="var(--ink)"></text>
+<text id="dA" x="200" y="36" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="26"></text>
+<text id="dB" x="400" y="36" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="26"></text>
+<g id="cP"><circle r="8" fill="var(--pos)"/><text y="-14" text-anchor="middle" font-weight="700" font-size="18" fill="var(--pos)">+</text></g>
+<g id="cN"><circle r="8" fill="var(--neg)"/><text y="30" text-anchor="middle" font-weight="700" font-size="20" fill="var(--neg)">−</text></g>`;
+function drawCloud(e,fin){
+  const g=geo,f=(g.type==="ion"?1:Math.min(g.ad/1.7,1)*.6)*e;
+  const strongIsB=g.s>=0;
+  const wS=1,wW=1-f*.85;
+  const ion=g.type==="ion"?e:0;
+  const set=(id,rx,ry,o)=>{const el=$(id);el.setAttribute("rx",rx);el.setAttribute("ry",ry);el.setAttribute("opacity",o)};
+  const big=[85+f*25,62+f*14,.9],small=[85-f*45,62-f*30,.9*wW];
+  if(g.s===0){set("eA",85,62,.9);set("eB",85,62,.9)}
+  else if(strongIsB){set("eB",...big);set("eA",...small)}else{set("eA",...big);set("eB",...small)}
+  set("eM",120,50,.75*(1-ion));
+  const nx=300+(g.s===0?0:(strongIsB?1:-1))*f*95;
+  $("cN").setAttribute("transform",`translate(${nx} 110)`);
+  $("cP").setAttribute("transform","translate(300 110)");
+  $("sA").textContent=A;$("sB").textContent=B;
+  const la=$("qA").textContent,lb=$("qB").textContent;
+  $("dA").textContent=la;$("dB").textContent=lb;
+  $("dA").setAttribute("fill",la.includes("−")?"var(--neg)":"var(--pos)");$("dB").setAttribute("fill",lb.includes("−")?"var(--neg)":"var(--pos)");
+  $("dA").setAttribute("opacity",fin);$("dB").setAttribute("opacity",fin);
+}
+
+/* ---------- Text, Skala ---------- */
+function verdict(){
+  const g=geo,st=g.s>0?B:A,we=g.s>0?A:B,d=fmt(g.ad);
+  let h,t;
+  if(g.type==="un"){h="Unpolare Elektronenpaarbindung";t=g.ad===0?`Beide ziehen genau gleich stark (ΔEN = 0). Das Elektronenpaar bleibt in der Mitte – die Ladungsschwerpunkte fallen zusammen.`:`ΔEN = ${d}: ${st} zieht nur minimal stärker. Das Elektronenpaar bleibt praktisch in der Mitte.`}
+  else if(g.type==="pol"){h="Polare Elektronenpaarbindung";t=`ΔEN = ${d}: ${st} zieht stärker als ${we}. Das Elektronenpaar ist zu ${st} verschoben: ${st} trägt eine negative Teilladung (δ−), ${we} eine positive (δ+).`}
+  else{h="Ionenbindung";t=`ΔEN = ${d}: ${st} zieht so viel stärker, dass ${we} loslässt. Die Elektronen gehören ganz ${st} – es entstehen ein negativ geladenes ${st}-Ion und ein positiv geladenes ${we}-Ion.`}
+  res=`<b>${h}</b><p>${t}</p>`;
+  const pos=v=>((v-0.7)/3.3*100).toFixed(2)+"%";
+  const sc=$("sc");sc.querySelectorAll(".pin,.t").forEach(n=>n.remove());
+  [1,2,3,4].forEach(v=>{const s=document.createElement("span");s.className="t";s.style.left=pos(v);s.textContent=fmt(v);sc.appendChild(s)});
+  const pins=A===B?[[A,EN[A]]]:[[A,EN[A]],[B,EN[B]]];
+  pins.forEach(([k,v],i)=>{const d=document.createElement("div");d.className="pin";d.style.left=pos(v);
+    const lift=pins.length===2&&Math.abs(EN[A]-EN[B])<0.35&&i===1?"style=\"margin-top:-62px\"":"";
+    d.innerHTML=`<span ${lift}>${k} ${fmt(v)}</span><i></i>`;sc.appendChild(d)});
+  $("dpin").style.left=Math.min(g.ad/3.2*100,98)+"%";$("dpin").textContent="ΔEN = "+d;
+  applyShown();
+  document.querySelectorAll("#chips button").forEach(b=>{const[a,c]=PRE[b.dataset.i];b.setAttribute("aria-pressed",a===A&&c===B)});
+}
+
+function applyShown(){
+  $("verdict").innerHTML=shown?res:(done?"<b>Und – was meinst du?</b><p>Welche Bindungsart liegt vor? Welches Atom bekommt δ− bzw. δ+? Wie groß ist ΔEN? Dann: Ergebnis einblenden.</p>":"<b>Erst überlegen, dann starten</b><p>Vergleiche die EN-Werte: Wer zieht stärker? Wohin wandert das Elektronenpaar?</p>");
+  $("dpin").style.visibility=shown?"visible":"hidden";
+  $("reveal").disabled=!done;$("reveal").textContent=shown?"Ergebnis ausblenden":"Ergebnis einblenden";
+}
+let raf=0;
+function reset(){cancelAnimationFrame(raf);shown=false;done=false;build();verdict();draw(0,0);draw(0,0)}
+function play(){
+  reset();
+  const fin=()=>{done=true;applyShown()};
+  if(reduce){draw(1,0);fin();return}
+  const t0=performance.now(),D=2600;
+  const step=t=>{const p=Math.min(1,(t-t0)/D);draw(p,t);if(p<1)raf=requestAnimationFrame(step);else fin()};
+  raf=requestAnimationFrame(step);
+}
+function setPair(a,b){A=a;B=b;$("selA").value=a;$("selB").value=b;reset()}
+$("reveal").onclick=()=>{shown=!shown;applyShown();draw(1,0)};
+$("selA").onchange=e=>setPair(e.target.value,B);
+$("selB").onchange=e=>setPair(A,e.target.value);
+$("swap").onclick=()=>setPair(B,A);
+$("play").onclick=play;
+$("chips").onclick=e=>{const b=e.target.closest("button");if(b){const[a,c]=PRE[b.dataset.i];setPair(a,c)}};
+
+/* ---------- Dipol ---------- */
+const dsv=$("dsv");
+dsv.innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--neg)"/></marker></defs>
+<line id="b1" stroke="var(--mut)" stroke-width="10" stroke-linecap="round"/><line id="b2" stroke="var(--mut)" stroke-width="10" stroke-linecap="round"/>
+<line id="a1" stroke="var(--neg)" stroke-width="4" marker-end="url(#ar)"/><line id="a2" stroke="var(--neg)" stroke-width="4" marker-end="url(#ar)"/>
+<circle id="o" r="42" fill="var(--pos)" stroke="var(--ink)" stroke-width="3"/><text id="oT" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="32" fill="#fff">O</text>
+<g id="h1"><circle r="26" fill="#e6e9ef" stroke="var(--ink)" stroke-width="3"/><text y="9" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="24" fill="#172033">H</text><text y="-36" text-anchor="middle" font-size="20" font-weight="700" fill="var(--pos)">δ+</text></g>
+<g id="h2"><circle r="26" fill="#e6e9ef" stroke="var(--ink)" stroke-width="3"/><text y="9" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="24" fill="#172033">H</text><text y="-36" text-anchor="middle" font-size="20" font-weight="700" fill="var(--pos)">δ+</text></g>
+<text id="oD" text-anchor="middle" font-size="20" font-weight="700" fill="var(--neg)">δ−</text>
+<line id="dl" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 5"/>
+<g id="pP"><circle r="9" fill="var(--pos)"/><text x="16" y="6" font-weight="700" font-size="20" fill="var(--pos)">+</text></g>
+<g id="pN"><circle r="9" fill="var(--neg)"/><text x="16" y="6" font-weight="700" font-size="20" fill="var(--neg)">−</text></g>`;
+function drawDip(th){
+  const O=[300,95],L=165,h=th/2*Math.PI/180;
+  const H1=[O[0]-L*Math.sin(h),O[1]-L*Math.cos(h)],H2=[O[0]+L*Math.sin(h),O[1]-L*Math.cos(h)];
+  const at=(id,x,y)=>$(id).setAttribute("transform",`translate(${x} ${y})`);
+  const ln=(id,p,q)=>{const e=$(id);e.setAttribute("x1",p[0]);e.setAttribute("y1",p[1]);e.setAttribute("x2",q[0]);e.setAttribute("y2",q[1])};
+  ln("b1",O,H1);ln("b2",O,H2);
+  const lerp=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k];
+  ln("a1",lerp(H1,O,.22),lerp(H1,O,.66));ln("a2",lerp(H2,O,.22),lerp(H2,O,.66));
+  $("o").setAttribute("cx",O[0]);$("o").setAttribute("cy",O[1]);$("oT").setAttribute("x",O[0]);$("oT").setAttribute("y",O[1]+11);
+  $("oD").setAttribute("x",O[0]);$("oD").setAttribute("y",O[1]-52);
+  at("h1",...H1);at("h2",...H2);
+  const P=[(H1[0]+H2[0])/2,(H1[1]+H2[1])/2];
+  at("pP",...P);at("pN",O[0],O[1]+60);
+  ln("dl",[O[0],O[1]+60],P);
+  $("pN").setAttribute("opacity",th<179.5?1:0);$("dl").setAttribute("opacity",th<179.5?1:0);
+  $("pP").setAttribute("opacity",th<179.5?1:0);
+  $("angT").textContent=fmt(th).replace(",0","")+"°";$("ang").value=th;
+  $("dtext").innerHTML=th>=179.5?"<b>Linear (gedacht):</b> Beide H-Atome ziehen genau entgegengesetzt. Die Zugkräfte heben sich auf – die Schwerpunkte von + und − liegen beide beim O-Atom. <b>Kein Dipol.</b>":
+   th<=105?"<b>Gewinkelt (echt, 104,5°):</b> Die Zugkräfte heben sich nicht mehr auf. Der positive Schwerpunkt liegt zwischen den H-Atomen, der negative beim O-Atom: Das Wasser-Molekül ist ein <b>Dipol</b>.":
+   "Beim Knicken wandert der positive Ladungsschwerpunkt vom O-Atom weg – zwei Pole entstehen.";
+}
+let draf=0;
+$("ang").oninput=e=>{cancelAnimationFrame(draf);drawDip(+e.target.value)};
+$("bend").onclick=()=>{
+  cancelAnimationFrame(draf);const from=+$("ang").value>110?180:104.5,to=from===180?104.5:180;
+  $("bend").textContent=to===180?"Molekül strecken":"Molekül knicken";
+  if(reduce){drawDip(to);return}
+  const t0=performance.now();const st=t=>{const p=Math.min(1,(t-t0)/1800);drawDip(from+(to-from)*ease(p));if(p<1)draf=requestAnimationFrame(st)};draf=requestAnimationFrame(st);
+};
+drawDip(180);
+setPair("H","Cl");
+}
+</script>
+</body>
+</html>
