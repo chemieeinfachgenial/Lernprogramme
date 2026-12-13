@@ -1,4 +1,49 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"><style id="ceg-theme">
+/* ===== Chemie einfach genial – einheitlicher Rahmen ===== */
+html{overflow-x:clip}
+.ceg-bar{position:relative;z-index:50;box-sizing:border-box;width:100vw;margin-left:calc(50% - 50vw);margin-top:0;
+  background:linear-gradient(135deg,#1b3fa0 0%,#2b6cf6 55%,#1f9d63 100%);color:#fff;
+  font-family:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 4px 18px rgba(20,40,80,.15)}
+.ceg-bar *{box-sizing:border-box}
+.ceg-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.ceg-back{display:inline-flex;align-items:center;gap:6px;flex:none;text-decoration:none!important;color:#1b3fa0!important;background:#fff;
+  font:700 15px/1 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(10,30,80,.18);transition:transform .15s}
+.ceg-back:hover{transform:translateY(-2px)}
+.ceg-brand{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.ceg-bar .ceg-brand small{font:700 11px/1.2 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif!important;letter-spacing:.12em;text-transform:uppercase;opacity:.9;color:#fff!important}
+.ceg-brand span{font:700 22px/1.15 "Fredoka", "Nunito", system-ui, sans-serif;color:#fff;white-space:nowrap}
+.ceg-brand b{color:#ffd166;font-weight:700}
+.ceg-kl{margin-left:auto;flex:none;font:600 15px/1 "Fredoka", "Nunito", system-ui, sans-serif;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.4);
+  color:#fff;padding:8px 14px;border-radius:999px}
+@media(max-width:560px){.ceg-brand small{display:none}.ceg-brand span{font-size:18px}.ceg-kl{font-size:13px;padding:6px 10px}.ceg-back{padding:9px 12px;font-size:14px}}
+@media(max-width:380px){.ceg-brand{display:none}}
+
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{color-scheme:light!important;
+ --bg:#f4f7fb!important;--paper:#ffffff!important;--fg:#1d2b3a!important;--muted:#5d6f82!important;--line:#e1e8f0!important;
+ --rule:#d3dceb!important;--accent:#2b6cf6!important;--accent-fg:#ffffff!important;--tint:#e6eeff!important;--hl:#fff3cf!important;
+ --ox:#c2510f!important;--ox-bg:#fff0e4!important;--red:#167a6f!important;--red-bg:#e3f6ec!important;--ok:#1f9d63!important;--bad:#d03a2f!important;
+ --font-display:"Fredoka", "Nunito", system-ui, sans-serif!important;--font-body:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif!important}
+body{background-color:var(--bg)!important;background-image:none!important;font-family:var(--font-body)}
+h1,h2,h3,h4{font-family:var(--font-display)!important;font-weight:700!important;letter-spacing:0!important}
+.card,details.learn{border:2px solid var(--line)!important;border-radius:20px!important;box-shadow:0 6px 20px rgba(20,40,80,.06)!important}
+.btn,.filter,.chip{border:2px solid var(--line)!important;border-radius:999px!important;box-shadow:none!important}
+.btn:hover,.filter:hover{border-color:var(--accent)!important;background:var(--tint)!important}
+.btn.primary,.filter[aria-pressed="true"]{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+.opt,.tbtn,.flash,.result,.reihe,.gwrap,.svgwrap,.pfield,.kasten,.fbtn,.pname{border:2px solid var(--line)!important;border-radius:16px!important;box-shadow:none!important}
+.opt:hover:not(:disabled),.tbtn:hover{border-color:var(--accent)!important}
+.opt.right{border-color:var(--ok)!important}.opt.wrong{border-color:var(--bad)!important}
+.flash{box-shadow:0 10px 24px rgba(20,40,80,.08)!important;border-radius:20px!important}
+.reihe{overflow:hidden}
+select,input[type="text"],input[type="number"]{border:2px solid var(--line)!important;border-radius:12px!important}
+select:focus,input:focus{outline:3px solid #ffd166;border-color:var(--accent)!important}
+.bar{border:0!important;background:#e1e8f0!important;border-radius:999px!important;height:12px!important}
+.tabs{border-bottom:2px solid var(--line)!important}
+.tab{font-family:var(--font-display)!important;font-weight:600!important;font-size:17px}
+.tab[aria-selected="true"]{color:var(--accent)!important}
+.merk,.fb{border-radius:0 12px 12px 0}
+.dots i{border-color:var(--accent)!important}
+.score,.q-text,.flash .txt,.verdict,.gt,.pwin{font-family:var(--font-display)!important}
+</style></head><body><div class="ceg-bar" role="banner"><div class="ceg-in"><a class="ceg-back" href="../index.html">‹ Übersicht</a><div class="ceg-brand"><small>Kopernikusschule Freigericht</small><span>Chemie <b>einfach</b> genial</span></div><span class="ceg-kl">Klasse 9</span></div></div>
 <title>Redox-Trainer G9a</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
