@@ -5,42 +5,62 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tauziehen um Elektronen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: freundlich, klar, für den Beamer im Chemieunterricht
    IDEA: ein Tauziehen auf dem Schulhof – das Seil ist die Bindung, der Knoten das Elektronenpaar
    PICTURE: zwei Atom-Figuren ziehen am Seil; darunter dieselbe Bindung als Elektronenwolke wie im Buch
-   COLOUR and TYPE: Weiß, Elektronenblau, Kernrot, Merkkasten-Gelb; Fredoka + Atkinson Hyperlegible
+   COLOUR and TYPE: Weiß, Elektronenblau, Kernrot, Merkkasten-Gelb; Fredoka + Nunito (Layout „Chemie einfach genial“)
    LAYOUT: Bühne oben groß, Steuerung darunter, dann EN-Skala, dann Dipol-Teil */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12151c);--ink:light-dark(#172033,#eef1f6);--mut:light-dark(#566074,#a5aec0);--card:light-dark(#f2f5fa,#1b2029);--line:light-dark(#d9dfe9,#2c3340);--neg:light-dark(#2563d9,#6fa3ff);--pos:light-dark(#df3d33,#ff7b6f);--note:light-dark(#f8db6a,#e2c24f);--noteInk:#2a2306;--grass:light-dark(#dfeccf,#1f2a1d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f4f7fb;--ink:#1d2b3a;--mut:#5d6f82;--card:#ffffff;--line:#e1e8f0;--neg:#2b6cf6;--pos:#e5483d;--note:#ffe7a3;--noteInk:#3a2c00;--grass:#e3f6ec;--soft:#e6eeff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Fredoka,system-ui,sans-serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0 0 .35em}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fredoka,system-ui,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0 0 .35em}
 h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px)}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 p{margin:.3em 0 .8em;max-width:70ch}.mut{color:var(--mut);font-size:15px}
-button,select{font:600 16px "Atkinson Hyperlegible",sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer}
+button,select{font:700 16px "Nunito",sans-serif;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer}
 button:focus-visible,select:focus-visible{outline:3px solid var(--neg);outline-offset:2px}
-.go{background:var(--neg);border-color:var(--neg);color:#fff}
+.go{background:var(--neg);border-color:var(--neg);color:#fff;box-shadow:0 8px 20px -8px rgba(43,108,246,.6)}
+.go:hover{background:#1b3fa0;border-color:#1b3fa0}
 button:disabled{opacity:.45;cursor:not-allowed}
 .fig{position:relative}.fig>svg{display:block;width:100%;height:auto}
+
+/* ===== Chemie einfach genial – einheitlicher Rahmen ===== */
+html{overflow-x:clip}
+.ceg-bar{position:relative;z-index:50;box-sizing:border-box;width:100vw;margin-left:calc(50% - 50vw);margin-top:0;
+  background:linear-gradient(135deg,#1b3fa0 0%,#2b6cf6 55%,#1f9d63 100%);color:#fff;
+  font-family:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 4px 18px rgba(20,40,80,.15)}
+.ceg-bar *{box-sizing:border-box}
+.ceg-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.ceg-back{display:inline-flex;align-items:center;gap:6px;flex:none;text-decoration:none!important;color:#1b3fa0!important;background:#fff;
+  font:700 15px/1 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(10,30,80,.18);transition:transform .15s}
+.ceg-back:hover{transform:translateY(-2px)}
+.ceg-brand{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.ceg-bar .ceg-brand small{font:700 11px/1.2 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif!important;letter-spacing:.12em;text-transform:uppercase;opacity:.9;color:#fff!important}
+.ceg-brand span{font:700 22px/1.15 "Fredoka", "Nunito", system-ui, sans-serif;color:#fff;white-space:nowrap}
+.ceg-brand b{color:#ffd166;font-weight:700}
+.ceg-kl{margin-left:auto;flex:none;font:600 15px/1 "Fredoka", "Nunito", system-ui, sans-serif;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.4);
+  color:#fff;padding:8px 14px;border-radius:999px}
+@media(max-width:560px){.ceg-brand small{display:none}.ceg-brand span{font-size:18px}.ceg-kl{font-size:13px;padding:6px 10px}.ceg-back{padding:9px 12px;font-size:14px}}
+@media(max-width:380px){.ceg-brand{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="ceg-bar" role="banner"><div class="ceg-in"><a class="ceg-back" href="../index.html">‹ Übersicht</a><div class="ceg-brand"><small>Kopernikusschule Freigericht</small><span>Chemie <b>einfach</b> genial</span></div><span class="ceg-kl">Klasse 10</span></div></div>
 
 <style>
 .top{padding-bottom:8px}.lead{font-size:18px}
 .stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
-.panel{background:var(--card);border-radius:20px;padding:14px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px}
 .panel h3{font:600 18px Fredoka,sans-serif;margin:2px 4px 6px}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 10px}
 .ctl label{font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0}
 .chips button{min-height:40px;padding:0 12px;font-size:15px;border-radius:999px}
 .chips button[aria-pressed=true]{border-color:var(--neg);color:var(--neg)}
-.verdict{border-radius:16px;padding:14px 16px;margin-top:14px;background:var(--note);color:var(--noteInk)}
+.verdict{border-radius:20px;border:2px solid #f3d36b;padding:14px 16px;margin-top:14px;background:var(--note);color:var(--noteInk)}
 .verdict b{font-family:Fredoka,sans-serif;font-size:21px;font-weight:600;display:block;margin-bottom:2px}
 .verdict p{margin:0}
 .side{display:grid;gap:16px}
@@ -78,7 +98,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </div></section>
 
 <style>
-.scaleband{background:var(--card)}
+.scaleband{background:#fff;border-block:2px solid var(--line)}
 .sc{position:relative;height:64px;margin:46px 0 8px}
 .sc .bar{position:absolute;left:0;right:0;top:22px;height:20px;border-radius:10px;background:linear-gradient(90deg,#c7d7f3,#2563d9)}
 .sc .t{position:absolute;top:48px;font-size:13px;color:var(--mut);transform:translateX(-50%)}
@@ -93,7 +113,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .dpin::after{content:"";display:block;width:0;height:0;margin:2px auto 0;border:8px solid transparent;border-top-color:var(--ink)}
 .ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:26px}
-.rules div{background:var(--bg);border-radius:16px;padding:14px 16px}
+.rules div{background:var(--bg);border:2px solid var(--line);border-radius:20px;padding:14px 16px}
 .rules b{font-family:Fredoka,sans-serif;font-weight:600;font-size:18px}
 @media(max-width:600px){.zones{font-size:12px}.zones div{padding:10px 4px}}
 </style>
@@ -166,8 +186,8 @@ tug.innerHTML=`
 <circle cx="0" cy="-12" r="11" fill="var(--neg)"/><circle cx="0" cy="12" r="11" fill="var(--neg)"/>
 <text x="0" y="-7" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">−</text><text x="0" y="17" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">−</text>
 <text id="mkT" x="0" y="-46" text-anchor="middle" font-size="17" font-weight="700" fill="var(--neg)">Elektronenpaar</text></g>
-<text id="qA" text-anchor="middle" font-size="30" font-weight="700" font-family="Fredoka"></text>
-<text id="qB" text-anchor="middle" font-size="30" font-weight="700" font-family="Fredoka"></text>`;
+<text id="qA" text-anchor="middle" font-size="30" font-weight="700" font-family="Fredoka, Nunito, sans-serif"></text>
+<text id="qB" text-anchor="middle" font-size="30" font-weight="700" font-family="Fredoka, Nunito, sans-serif"></text>`;
 
 const ROPE_Y=165,XA=120,XB=680;
 function figure(sym,r,side){
@@ -179,7 +199,7 @@ function figure(sym,r,side){
    <circle cx="${dir*r*.28}" cy="${-r*.38}" r="${Math.max(3,r*.09)}" fill="var(--ink)"/>
    <circle cx="${dir*r*.6}" cy="${-r*.38}" r="${Math.max(3,r*.09)}" fill="var(--ink)"/>
    <path d="M${dir*r*.25} ${-r*.12} h${dir*r*.38}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
-   <text y="${r*.42}" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="${Math.round(r*.62)}" fill="#fff">${sym}</text>
+   <text y="${r*.42}" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="${Math.round(r*.62)}" fill="#fff">${sym}</text>
   </g>
   <line class="arm" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
   <text class="lab" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">EN ${fmt(EN[sym])}</text>`;
@@ -244,10 +264,10 @@ cl.innerHTML=`<defs><filter id="bl" x="-50%" y="-80%" width="200%" height="260%"
 <g filter="url(#bl)"><ellipse id="eA" cx="200" cy="110" fill="var(--neg)"/><ellipse id="eM" cx="300" cy="110" fill="var(--neg)"/><ellipse id="eB" cx="400" cy="110" fill="var(--neg)"/></g>
 <circle cx="200" cy="110" r="17" fill="var(--pos)" stroke="#fff" stroke-width="2"/><text x="200" y="117" text-anchor="middle" fill="#fff" font-weight="700" font-size="20">+</text>
 <circle cx="400" cy="110" r="17" fill="var(--pos)" stroke="#fff" stroke-width="2"/><text x="400" y="117" text-anchor="middle" fill="#fff" font-weight="700" font-size="20">+</text>
-<text id="sA" x="200" y="220" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="24" fill="var(--ink)"></text>
-<text id="sB" x="400" y="220" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="24" fill="var(--ink)"></text>
-<text id="dA" x="200" y="36" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="26"></text>
-<text id="dB" x="400" y="36" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="26"></text>
+<text id="sA" x="200" y="220" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="24" fill="var(--ink)"></text>
+<text id="sB" x="400" y="220" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="24" fill="var(--ink)"></text>
+<text id="dA" x="200" y="36" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="26"></text>
+<text id="dB" x="400" y="36" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="26"></text>
 <g id="cP"><circle r="8" fill="var(--pos)"/><text y="-14" text-anchor="middle" font-weight="700" font-size="18" fill="var(--pos)">+</text></g>
 <g id="cN"><circle r="8" fill="var(--neg)"/><text y="30" text-anchor="middle" font-weight="700" font-size="20" fill="var(--neg)">−</text></g>`;
 function drawCloud(e,fin){
@@ -318,9 +338,9 @@ const dsv=$("dsv");
 dsv.innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--neg)"/></marker></defs>
 <line id="b1" stroke="var(--mut)" stroke-width="10" stroke-linecap="round"/><line id="b2" stroke="var(--mut)" stroke-width="10" stroke-linecap="round"/>
 <line id="a1" stroke="var(--neg)" stroke-width="4" marker-end="url(#ar)"/><line id="a2" stroke="var(--neg)" stroke-width="4" marker-end="url(#ar)"/>
-<circle id="o" r="42" fill="var(--pos)" stroke="var(--ink)" stroke-width="3"/><text id="oT" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="32" fill="#fff">O</text>
-<g id="h1"><circle r="26" fill="#e6e9ef" stroke="var(--ink)" stroke-width="3"/><text y="9" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="24" fill="#172033">H</text><text y="-36" text-anchor="middle" font-size="20" font-weight="700" fill="var(--pos)">δ+</text></g>
-<g id="h2"><circle r="26" fill="#e6e9ef" stroke="var(--ink)" stroke-width="3"/><text y="9" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="24" fill="#172033">H</text><text y="-36" text-anchor="middle" font-size="20" font-weight="700" fill="var(--pos)">δ+</text></g>
+<circle id="o" r="42" fill="var(--pos)" stroke="var(--ink)" stroke-width="3"/><text id="oT" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="32" fill="#fff">O</text>
+<g id="h1"><circle r="26" fill="#e6e9ef" stroke="var(--ink)" stroke-width="3"/><text y="9" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="24" fill="#172033">H</text><text y="-36" text-anchor="middle" font-size="20" font-weight="700" fill="var(--pos)">δ+</text></g>
+<g id="h2"><circle r="26" fill="#e6e9ef" stroke="var(--ink)" stroke-width="3"/><text y="9" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="24" fill="#172033">H</text><text y="-36" text-anchor="middle" font-size="20" font-weight="700" fill="var(--pos)">δ+</text></g>
 <text id="oD" text-anchor="middle" font-size="20" font-weight="700" fill="var(--neg)">δ−</text>
 <line id="dl" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 5"/>
 <g id="pP"><circle r="9" fill="var(--pos)"/><text x="16" y="6" font-weight="700" font-size="20" fill="var(--pos)">+</text></g>
