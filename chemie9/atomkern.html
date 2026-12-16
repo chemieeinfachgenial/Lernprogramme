@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Atomkern</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f7fb;--panel:#fff;--line:#dde5f0;--ink:#1d2b3a;--mute:#5b6b80;--brand:#1b3fa0;--green:#1f9d63;--gold:#e8b64a;--p:#ff5d4f;--n:#9aa7b8;--e:#4fa8ff;--blue:#7fb2ff}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,3.4vw,40px)}h2{font-size:22px}h3{font-size:17px;font-weight:800}
+header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;padding:22px max(3vw,14px) 6px;max-width:1500px;margin:0 auto}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav a{color:var(--brand);background:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;border:1px solid var(--line);font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--brand);color:#fff;border-color:var(--brand)}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{padding:18px max(3vw,14px) 40px;max-width:1500px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;width:100%;aspect-ratio:1000/640;background:radial-gradient(circle at 50% 50%,#121c38 0,#070b16 75%);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.panel{background:var(--panel);box-shadow:0 4px 18px rgba(20,40,80,.06);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:14px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
+.ctl .nm{display:flex;align-items:center;gap:10px;font-weight:700}
+.dot{width:18px;height:18px;border-radius:50%;flex:none}
+.ctl .v{font:700 22px/1 Fredoka,Nunito,sans-serif;width:34px;text-align:center;font-variant-numeric:tabular-nums}
+button.pm{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#eef3fb;font:700 22px/1 Nunito,sans-serif;color:var(--ink);cursor:pointer}
+button.pm:hover{background:#e0e9f9}
+button.b{font:700 15px/1.2 Nunito,system-ui,sans-serif;min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#eef3fb;color:var(--ink);cursor:pointer;flex:1 1 auto}
+button.b:hover{background:#e0e9f9}
+button.b.main{background:#2b6cf6;border-color:#2b6cf6;color:#fff}
+button.b.main:hover{background:#1f5ad8}
+button.b:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:16px}
+.info dt{color:var(--mute)}.info dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+.nuk{display:flex;align-items:center;gap:16px}
+.nz{display:grid;grid-template-columns:auto auto;align-items:center}
+.nz .nums{display:grid;text-align:right;font:700 20px/1.1 Fredoka,Nunito,sans-serif}
+.nz .nums .a{color:#d64535}.nz .nums .z{color:var(--brand)}
+.nz .sym{font:600 64px/1 Fredoka,Nunito,sans-serif;margin-left:2px}
+.leg{font-size:14px;color:var(--mute)}
+.leg .a{color:#d64535;font-weight:800}.leg .z{color:var(--brand);font-weight:800}
+.card{border-left:4px solid var(--gold);padding:4px 0 4px 12px}
+.card p{margin:6px 0 0;font-size:15.5px}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.tip{background:#fff6e0;border:1px solid #f3dca0;border-radius:10px;padding:8px 12px;font-size:15px;margin:0}
+.ok{color:var(--green);font-weight:800}.no{color:#d64535;font-weight:800}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:52px;font-size:17px}
+.opts button:disabled{opacity:1;cursor:default}
+.opts button.right{background:#dff5ea;border-color:var(--green)}
+.opts button.wrong{background:#fde4e1;border-color:#d64535}
+.score{font:600 18px/1 Fredoka,Nunito,sans-serif}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.ceg-bar{position:relative;z-index:50;box-sizing:border-box;width:100vw;margin-left:calc(50% - 50vw);margin-top:0;
+  background:linear-gradient(135deg,#1b3fa0 0%,#2b6cf6 55%,#1f9d63 100%);color:#fff;
+  font-family:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 4px 18px rgba(20,40,80,.15)}
+.ceg-bar *{box-sizing:border-box}
+.ceg-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.ceg-back{display:inline-flex;align-items:center;gap:6px;flex:none;text-decoration:none!important;color:#1b3fa0!important;background:#fff;
+  font:700 15px/1 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(10,30,80,.18);transition:transform .15s}
+.ceg-back:hover{transform:translateY(-2px)}
+.ceg-brand{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.ceg-bar .ceg-brand small{font:700 11px/1.2 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif!important;letter-spacing:.12em;text-transform:uppercase;opacity:.9;color:#fff!important}
+.ceg-brand span{font:700 22px/1.15 "Fredoka", "Nunito", system-ui, sans-serif;color:#fff;white-space:nowrap}
+.ceg-brand b{color:#ffd166;font-weight:700}
+.ceg-kl{margin-left:auto;flex:none;font:600 15px/1 "Fredoka", "Nunito", system-ui, sans-serif;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.4);
+  color:#fff;padding:8px 14px;border-radius:999px}
+@media(max-width:560px){.ceg-brand small{display:none}.ceg-brand span{font-size:18px}.ceg-kl{font-size:13px;padding:6px 10px}.ceg-back{padding:9px 12px;font-size:14px}}
+@media(max-width:380px){.ceg-brand{display:none}}
+</style>
+</head>
+<body>
+<div class="ceg-bar" role="banner"><div class="ceg-in"><a class="ceg-back" href="../index.html">‹ Übersicht</a><div class="ceg-brand"><small>Kopernikusschule Freigericht</small><span>Chemie <b>einfach</b> genial</span></div><span class="ceg-kl">Klasse 9</span></div></div>
+<header>
+  <h1>Der Atomkern</h1>
+  <nav aria-label="Abschnitte">
+    <a href="#raetsel" data-v="raetsel" aria-current="page">1 · Das Helium-Rätsel</a>
+    <a href="#bauen" data-v="bauen">2 · Atome bauen</a>
+    <a href="#quiz" data-v="quiz">3 · Wer bin ich?</a>
+  </nav>
+</header>
+<main>
+
+<!-- 1 Helium-Rätsel -->
+<section class="view on" id="v-raetsel">
+  <div class="grid">
+    <div class="fig"><svg id="sc" viewBox="0 0 1000 640" aria-label="Balkenwaage: Helium-Atom links, Massestücke rechts"></svg></div>
+    <div class="panel">
+      <div class="card"><h3 id="r-title">Helium hat 2 Protonen …</h3><p id="r-text">Jedes Proton hat eine Masse von etwa 1 u. Rechts liegen 4 u – so schwer ist ein Helium-Atom wirklich. Lege die Teilchen des Helium-Atoms auf die linke Waagschale.</p></div>
+      <div class="row">
+        <button class="b main" id="r-p">+ Proton</button>
+        <button class="b" id="r-e">+ Elektron</button>
+        <button class="b" id="r-n" disabled>+ ???</button>
+      </div>
+      <div class="row"><button class="b" id="r-reset">Neu starten</button></div>
+      <p class="hint">Waage links: <b id="r-mass">0 u</b> · rechts: <b>4 u</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 Atome bauen -->
+<section class="view" id="v-bauen">
+  <div class="grid">
+    <div class="fig"><svg id="at" viewBox="0 0 1000 640" aria-label="Atommodell mit Kern und Hülle"></svg></div>
+    <div class="panel">
+      <div class="ctl"><span class="nm"><i class="dot" style="background:var(--p)"></i>Protonen</span><button class="pm" data-k="p" data-d="-1" aria-label="Proton entfernen">−</button><span class="v" id="vp">0</span><button class="pm" data-k="p" data-d="1" aria-label="Proton hinzufügen">+</button></div>
+      <div class="ctl"><span class="nm"><i class="dot" style="background:var(--n)"></i>Neutronen</span><button class="pm" data-k="n" data-d="-1" aria-label="Neutron entfernen">−</button><span class="v" id="vn">0</span><button class="pm" data-k="n" data-d="1" aria-label="Neutron hinzufügen">+</button></div>
+      <div class="ctl"><span class="nm"><i class="dot" style="background:var(--e)"></i>Elektronen</span><button class="pm" data-k="e" data-d="-1" aria-label="Elektron entfernen">−</button><span class="v" id="ve">0</span><button class="pm" data-k="e" data-d="1" aria-label="Elektron hinzufügen">+</button></div>
+      <div class="nuk">
+        <div class="nz"><div class="nums"><span class="a" id="nA">–</span><span class="z" id="nZ">–</span></div><span class="sym" id="nS">?</span></div>
+        <dl class="info">
+          <dt>Element</dt><dd id="iEl">–</dd>
+          <dt>Ordnungszahl</dt><dd id="iZ">–</dd>
+          <dt>Massenzahl</dt><dd id="iA">–</dd>
+          <dt>Ladung</dt><dd id="iQ">–</dd>
+        </dl>
+      </div>
+      <p class="leg"><span class="a">oben</span>: Massenzahl = Protonen + Neutronen · <span class="z">unten</span>: Ordnungszahl = Protonen</p>
+      <p class="tip" id="tip" hidden></p>
+      <div class="row"><button class="b" id="b-he">Beispiel: Helium</button><button class="b" id="b-c">Beispiel: Kohlenstoff</button><button class="b" id="b-clr">Leeren</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 Quiz -->
+<section class="view" id="v-quiz">
+  <div class="grid">
+    <div class="fig"><svg id="qz" viewBox="0 0 1000 640" aria-label="Atomkern im Quiz"></svg></div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;align-items:center"><span class="score">Runde <span id="qr">1</span>/10</span><span class="score">Punkte: <span id="qs">0</span></span></div>
+      <h3 id="qq">…</h3>
+      <div class="opts" id="qo"></div>
+      <p class="hint" id="qf">Tipp: Nimm dein Periodensystem zu Hilfe.</p>
+      <div class="row"><button class="b main" id="qnext" disabled>Weiter</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const EL=[null,["Wasserstoff","H",0],["Helium","He",2],["Lithium","Li",4],["Beryllium","Be",5],["Bor","B",6],["Kohlenstoff","C",6],["Stickstoff","N",7],["Sauerstoff","O",8],["Fluor","F",10],["Neon","Ne",10],["Natrium","Na",12],["Magnesium","Mg",12],["Aluminium","Al",14],["Silicium","Si",14],["Phosphor","P",16],["Schwefel","S",16],["Chlor","Cl",18],["Argon","Ar",22],["Kalium","K",20],["Calcium","Ca",20]];
+const NS="http://www.w3.org/2000/svg";
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Tabs */
+const tabs=[...document.querySelectorAll("nav a")];
+function show(v){tabs.forEach(a=>a.setAttribute("aria-current",a.dataset.v===v?"page":"false"));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));}
+tabs.forEach(a=>a.addEventListener("click",e=>{e.preventDefault();show(a.dataset.v);history.replaceState(null,"","#"+a.dataset.v)}));
+if(location.hash&&document.getElementById("v-"+location.hash.slice(1)))show(location.hash.slice(1));
+
+/* Nucleon packing: sunflower pattern, deterministic p/n mix */
+function pack(p,n,r){
+  const N=p+n,out=[];const kinds=[];let pi=0,ni=0;
+  for(let i=0;i<N;i++){const wantP=(pi/(p||1))<=(ni/(n||1));if((wantP&&pi<p)||ni>=n){kinds.push("p");pi++}else{kinds.push("n");ni++}}
+  for(let i=0;i<N;i++){const rad=r*0.92*Math.sqrt(i+0.5)*(N>1?1:0);const a=i*2.39996;out.push({x:rad*Math.cos(a),y:rad*Math.sin(a),k:kinds[i]})}
+  return out;
+}
+function drawNucleus(g,p,n,cx,cy,r){
+  g.replaceChildren();const P=g.ownerSVGElement.id;
+  pack(p,n,r).forEach((o,i)=>{
+    const c=mk("circle",{cx:cx+o.x,cy:cy+o.y,r:r,fill:o.k==="p"?`url(#${P}-gp)`:`url(#${P}-gn)`,stroke:"rgba(0,0,0,.35)","stroke-width":1.2},g);
+    if(o.k==="p"){const t=mk("text",{x:cx+o.x,y:cy+o.y+r*0.38,"text-anchor":"middle","font-size":r*1.1,"font-weight":800,fill:"#fff","font-family":"Nunito"},g);t.textContent="+"}
+  });
+}
+function defs(svg){const d=mk("defs",{},svg);const P=svg.id;
+  const gp=mk("radialGradient",{id:P+"-gp",cx:"35%",cy:"35%"},d);mk("stop",{offset:"0","stop-color":"#ffb3a8"},gp);mk("stop",{offset:"1","stop-color":"#e0392b"},gp);
+  const gn=mk("radialGradient",{id:P+"-gn",cx:"35%",cy:"35%"},d);mk("stop",{offset:"0","stop-color":"#eef2f7"},gn);mk("stop",{offset:"1","stop-color":"#7d8a9c"},gn);
+  const ge=mk("radialGradient",{id:P+"-ge",cx:"35%",cy:"35%"},d);mk("stop",{offset:"0","stop-color":"#cfe6ff"},ge);mk("stop",{offset:"1","stop-color":"#2f86e6"},ge);
+}
+
+/* ===== 1 Helium-Rätsel ===== */
+const sc=document.getElementById("sc");defs(sc);
+const rs={p:0,n:0,e:0,ang:0};
+const T=(x,y,s,o)=>{const t=mk("text",Object.assign({x,y,"text-anchor":"middle","font-family":"Nunito","font-weight":700,fill:"#e8eefc","font-size":s},o||{}),sc);return t};
+// static parts
+mk("rect",{x:470,y:300,width:60,height:260,rx:10,fill:"#3b4a6b"},sc);
+mk("rect",{x:380,y:550,width:240,height:26,rx:8,fill:"#3b4a6b"},sc);
+const beam=mk("g",{},sc);
+mk("rect",{x:170,y:288,width:660,height:16,rx:8,fill:"#e8b64a"},beam);
+mk("circle",{cx:500,cy:296,r:14,fill:"#fff2c9"},beam);
+const panL=mk("g",{},sc),panR=mk("g",{},sc);
+function pan(g){mk("line",{x1:-80,y1:150,x2:0,y2:0,stroke:"#c9d3e6","stroke-width":2},g);mk("line",{x1:80,y1:150,x2:0,y2:0,stroke:"#c9d3e6","stroke-width":2},g);mk("path",{d:"M-110 150 H110 Q100 182 0 182 Q-100 182 -110 150Z",fill:"#7a879e"},g)}
+pan(panL);pan(panR);
+const contL=mk("g",{},panL);
+// weights right
+for(let i=0;i<4;i++){const x=-66+i*44;mk("rect",{x:x-18,y:104,width:36,height:46,rx:6,fill:"#b9c3d4",stroke:"#5d6b84"},panR);const t=mk("text",{x,y:133,"text-anchor":"middle","font-size":15,"font-weight":800,fill:"#1d2b3a","font-family":"Nunito"},panR);t.textContent="1 u"}
+const lblL=T(200,90,26),lblR=T(800,90,26);lblR.textContent="Helium-Atom wiegt 4 u";
+const verdict=T(500,620,24,{fill:"#ffd166"});
+function rMass(){return rs.p+rs.n+rs.e*0.0005}
+function rDraw(){
+  contL.replaceChildren();
+  const g=mk("g",{},contL);
+  drawNucleus(g,rs.p,rs.n,0,118,17);
+  for(let i=0;i<rs.e;i++){mk("circle",{cx:-70+i*140,cy:80,r:7,fill:"url(#sc-ge)"},contL);const t=mk("text",{x:-70+i*140,y:84,"text-anchor":"middle","font-size":11,fill:"#fff","font-weight":800},contL);t.textContent="–"}
+  lblL.textContent=`links: ${rs.p} p⁺, ${rs.n} n, ${rs.e} e⁻`;
+  const m=rMass();document.getElementById("r-mass").textContent=(Math.round(m*1000)/1000).toLocaleString("de-DE")+" u";
+  const balanced=Math.abs(m-4)<0.01;
+  verdict.textContent=balanced?"Gleichgewicht! Helium: 2 Protonen + 2 Neutronen = 4 u":"";
+}
+let target=0;
+function rUpdate(){
+  const m=rMass();target=Math.max(-14,Math.min(14,(4-m)*4.5));
+  const title=document.getElementById("r-title"),txt=document.getElementById("r-text"),nb=document.getElementById("r-n");
+  if(rs.p<2){title.textContent="Helium hat 2 Protonen …";txt.textContent="Jedes Proton hat eine Masse von etwa 1 u. Rechts liegen 4 u – so schwer ist ein Helium-Atom wirklich. Lege die Teilchen des Helium-Atoms auf die linke Waagschale."}
+  else if(rs.e<2&&rs.n===0){title.textContent="Und die Elektronen?";txt.textContent="Helium hat auch 2 Elektronen. Lege sie dazu – ändert das etwas an der Waage?"}
+  else if(rs.n===0){title.textContent="Da fehlt doch etwas!";txt.textContent="2 Protonen und 2 Elektronen ergeben nur gut 2 u. Elektronen sind fast masselos (etwa 1/2000 u). Im Kern muss noch etwas stecken, das Masse hat – aber keine Ladung. Probier den neuen Knopf.";nb.disabled=false;nb.textContent="+ Neutron";nb.classList.add("main")}
+  else if(rs.n<2){title.textContent="Das Neutron";txt.textContent="Neutronen sind ungeladen und etwa so schwer wie ein Proton (1 u). Wie viele brauchst du?"}
+  else{title.textContent="Gelöst!";txt.textContent="Ein Helium-Atom besteht aus 2 Protonen und 2 Neutronen im Kern und 2 Elektronen in der Hülle. Massenzahl = 2 + 2 = 4."}
+  document.getElementById("r-p").disabled=rs.p>=2;
+  document.getElementById("r-e").disabled=rs.e>=2;
+  if(rs.n>=2)nb.disabled=true;
+  rDraw();
+}
+document.getElementById("r-p").onclick=()=>{rs.p++;rUpdate()};
+document.getElementById("r-e").onclick=()=>{rs.e++;rUpdate()};
+document.getElementById("r-n").onclick=()=>{rs.n++;rUpdate()};
+document.getElementById("r-reset").onclick=()=>{Object.assign(rs,{p:0,n:0,e:0});const nb=document.getElementById("r-n");nb.textContent="+ ???";nb.disabled=true;nb.classList.remove("main");rUpdate()};
+function place(){
+  const a=rs.ang*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  beam.setAttribute("transform",`rotate(${rs.ang} 500 296)`);
+  const lx=500-310*c,ly=296-310*s,rx=500+310*c,ry=296+310*s;
+  panL.setAttribute("transform",`translate(${lx} ${ly})`);panR.setAttribute("transform",`translate(${rx} ${ry})`);
+}
+function rLoop(){rs.ang+=(target-rs.ang)*(reduce?1:0.06);place();requestAnimationFrame(rLoop)}
+rUpdate();rs.ang=target;rLoop();
+
+/* ===== 2 Atome bauen ===== */
+const at=document.getElementById("at");defs(at);
+const st={p:0,n:0,e:0};
+const CX=500,CY=320,HR=250;
+mk("circle",{cx:CX,cy:CY,r:HR,fill:"rgba(79,168,255,.06)",stroke:"#4fa8ff","stroke-dasharray":"8 8","stroke-width":2,opacity:.7},at);
+const nucG=mk("g",{},at),eG=mk("g",{},at);
+const lab=mk("text",{x:CX,y:CY+HR+40,"text-anchor":"middle","font-size":18,fill:"#9fb0cf","font-family":"Nunito"},at);
+lab.textContent="Nicht maßstabsgetreu: In Wirklichkeit ist der Kern etwa 100 000-mal kleiner als das Atom.";
+const elab=mk("text",{x:CX+HR-10,y:CY-HR+20,"text-anchor":"start","font-size":20,fill:"#4fa8ff","font-family":"Nunito","font-weight":700},at);elab.textContent="Atomhülle";
+const klab=mk("text",{x:CX,y:CY-110,"text-anchor":"middle","font-size":20,fill:"#ffb3a8","font-family":"Nunito","font-weight":700},at);klab.textContent="Atomkern";
+let eDots=[];
+function bDraw(){
+  const N=st.p+st.n,r=N>40?11:N>20?13:16;
+  drawNucleus(nucG,st.p,st.n,CX,CY,r);
+  klab.setAttribute("y",CY-Math.max(40,r*Math.sqrt(N)*1.05+30));
+  eG.replaceChildren();eDots=[];
+  for(let i=0;i<st.e;i++){const g=mk("g",{},eG);mk("circle",{r:11,fill:"url(#at-ge)"},g);const t=mk("text",{y:5,"text-anchor":"middle","font-size":16,fill:"#fff","font-weight":800},g);t.textContent="–";
+    const ring=0.55+0.4*((i*0.618)%1);eDots.push({g,a:i*2.39996,rad:HR*ring,sp:(0.004+0.003*((i*0.37)%1))*(i%2?1:-1),tilt:(i*47)%180})}
+  document.getElementById("vp").textContent=st.p;document.getElementById("vn").textContent=st.n;document.getElementById("ve").textContent=st.e;
+  const el=EL[st.p];
+  document.getElementById("nS").textContent=el?el[1]:"?";
+  document.getElementById("nA").textContent=st.p?st.p+st.n:"–";
+  document.getElementById("nZ").textContent=st.p||"–";
+  document.getElementById("iEl").textContent=el?el[0]:(st.p>20?"(hier nur bis Calcium)":"–");
+  document.getElementById("iZ").textContent=st.p||"–";
+  document.getElementById("iA").textContent=st.p?st.p+st.n:"–";
+  const q=st.p-st.e;
+  document.getElementById("iQ").innerHTML=(st.p||st.e)?(q===0?'<span class="ok">neutral</span>':(q>0?"+"+q:"−"+(-q))+" (nicht neutral)"):"–";
+  const tip=document.getElementById("tip");let m="";
+  if(el&&st.e!==st.p)m=`Ein ${el[0]}-Atom ist neutral, wenn es genauso viele Elektronen wie Protonen hat: ${st.p}.`;
+  else if(el&&st.n!==el[2])m=`Das häufigste ${el[0]}-Atom hat ${el[2]} Neutron${el[2]===1?"":"en"} (Massenzahl ${st.p+el[2]}).`;
+  else if(el)m=`Prima! So ist das häufigste ${el[0]}-Atom aufgebaut.`;
+  tip.hidden=!m;tip.textContent=m;
+}
+document.querySelectorAll("button.pm").forEach(b=>b.onclick=()=>{const k=b.dataset.k,d=+b.dataset.d;st[k]=Math.max(0,Math.min(k==="n"?24:20,st[k]+d));bDraw()});
+const setA=(z)=>{st.p=z;st.n=EL[z][2];st.e=z;bDraw()};
+document.getElementById("b-he").onclick=()=>setA(2);
+document.getElementById("b-c").onclick=()=>setA(6);
+document.getElementById("b-clr").onclick=()=>{st.p=st.n=st.e=0;bDraw()};
+function bLoop(){eDots.forEach(d=>{if(!reduce)d.a+=d.sp;const x=Math.cos(d.a)*d.rad,y=Math.sin(d.a)*d.rad*0.9;d.g.setAttribute("transform",`translate(${CX+x} ${CY+y})`)});requestAnimationFrame(bLoop)}
+setA(2);bLoop();
+
+/* ===== 3 Quiz ===== */
+const qz=document.getElementById("qz");defs(qz);
+const qN=mk("g",{},qz);
+const qL=mk("text",{x:500,y:590,"text-anchor":"middle","font-size":26,fill:"#e8eefc","font-family":"Nunito","font-weight":700},qz);
+let qs={r:1,s:0,cur:null};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function qNew(){
+  const z=1+Math.floor(Math.random()*20),n=EL[z][2],A=z+n;
+  const type=["el","A","n","e"][Math.floor(Math.random()*4)];
+  const N=z+n,r=N>30?13:16;drawNucleus(qN,z,n,500,300,r);
+  let q,right,opts;
+  if(type==="el"){q=`Der Kern hat ${z} Protonen und ${n} Neutronen. Welches Element ist das?`;qL.textContent=`${z} p⁺ · ${n} n`;right=EL[z][0];
+    const s=new Set([right]);while(s.size<4){const k=Math.max(1,Math.min(20,z+Math.floor(Math.random()*7)-3));s.add(EL[k][0])}opts=[...s]}
+  else if(type==="A"){q=`Ein ${EL[z][0]}-Atom hat ${n} Neutronen. Wie groß ist seine Massenzahl?`;qL.textContent=`${EL[z][0]} (${EL[z][1]}) · ${n} n`;right=String(A);opts=[A,z,n,A+1]}
+  else if(type==="n"){q=`Ein ${EL[z][0]}-Atom hat die Massenzahl ${A}. Wie viele Neutronen hat es?`;qL.textContent=`${A} ${EL[z][1]}`;right=String(n);opts=[n,A,z,n+1]}
+  else{q=`Wie viele Elektronen hat ein neutrales ${EL[z][0]}-Atom (Massenzahl ${A})?`;qL.textContent=`${A} ${EL[z][1]}`;right=String(z);opts=[z,A,n===z?n+1:n,z+1]}
+  opts=shuffle([...new Set(opts.map(String))]);while(opts.length<4)opts.push(String(+right+opts.length+1));
+  qs.cur={right,z,n,A,type};
+  document.getElementById("qq").textContent=q;
+  const box=document.getElementById("qo");box.replaceChildren();
+  opts.forEach(o=>{const b=document.createElement("button");b.className="b";b.textContent=o;b.onclick=()=>qAns(b,o);box.appendChild(b)});
+  document.getElementById("qf").textContent="Tipp: Nimm dein Periodensystem zu Hilfe.";
+  document.getElementById("qnext").disabled=true;
+  document.getElementById("qr").textContent=qs.r;document.getElementById("qs").textContent=qs.s;
+}
+function qAns(btn,o){
+  const c=qs.cur,ok=o===c.right;
+  document.querySelectorAll("#qo button").forEach(b=>{b.disabled=true;if(b.textContent===c.right)b.classList.add("right")});
+  if(!ok)btn.classList.add("wrong");else qs.s++;
+  const why={el:`Die Protonenzahl ${c.z} ist die Ordnungszahl – das ist ${EL[c.z][0]}.`,A:`Massenzahl = Protonen + Neutronen = ${c.z} + ${c.n} = ${c.A}.`,n:`Neutronen = Massenzahl − Protonen = ${c.A} − ${c.z} = ${c.n}.`,e:`Ein neutrales Atom hat so viele Elektronen wie Protonen: ${c.z}.`}[c.type];
+  document.getElementById("qf").innerHTML=(ok?'<span class="ok">Richtig!</span> ':'<span class="no">Leider falsch.</span> ')+why;
+  document.getElementById("qs").textContent=qs.s;
+  const nx=document.getElementById("qnext");nx.disabled=false;nx.textContent=qs.r>=10?"Nochmal spielen":"Weiter";
+}
+document.getElementById("qnext").onclick=()=>{
+  if(qs.r>=10){qs={r:1,s:0,cur:null}}else qs.r++;qNew()};
+qNew();
+</script>
+</body>
+</html>
