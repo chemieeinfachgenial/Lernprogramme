@@ -1,0 +1,4 @@
+﻿Klasse;Name;Di 15.12.;Mi 16.12.;Do 17.12.;Fehlstunden Woche;Fehlstunden gesamt;Fehltermine
+8a;Beispiel, Lena;fehlt;da (90 min);da (93 min);2;4;10.12.2026, 15.12.2026
+8a;Muster, Max;da (90 min);da (91 min);fehlt;2;4;09.12.2026, 17.12.2026
+9b;Test, Jonas;da (88 min);da (90 min);da*;0;4;08.12.2026, 09.12.2026

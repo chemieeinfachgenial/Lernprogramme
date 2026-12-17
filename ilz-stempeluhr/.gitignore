@@ -1,0 +1,4 @@
+stempel.db
+__pycache__/
+*.log
+bericht_vorschau.html
