@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calvin-Zyklus animiert</title>
+<meta name="claude:search" content="Interaktive Unterrichtsanimationen zum Calvin-Zyklus für den Beamer. Fünf Szenen: Calvins Isotopenversuch mit Autoradiogramm, ein Live-Modell des Kreislaufs mit Licht-, CO2- und Hemmstoff-Schalter, die C-Atom- und ATP-Bilanz Schritt für Schritt, Versuche mit zerlegten Chloroplasten und der Weg des Kohlenstoffs vom Blatt in die Kartoffelknolle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a12);--ink:light-dark(#14231a,#e8f2e9);--mut:light-dark(#4d5e52,#a9bcad);--leaf:light-dark(#1f6b3a,#5fc47e);--leaf2:light-dark(#a6c94a,#7fa236);--pale:light-dark(#eef6e6,#18291c);--line:light-dark(#cfdcc9,#2d4433);--c14:#d6127e;--sun:#f2b705;--atp:#e0701b;--nad:#2f6fd6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.08;margin:0}
+button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--leaf);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on,button.pri{background:var(--leaf);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--c14);outline-offset:2px}
+svg text{font-family:Lexend,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--leaf);color:#fff;padding:18px max(4vw,16px) 0}
+header h1{font-size:clamp(28px,4vw,44px);font-weight:800}
+header p{margin:4px 0 14px;opacity:.9}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:0}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;border-radius:12px 12px 0 0;font-weight:600;opacity:.85}
+nav a.cur{background:var(--bg);color:var(--leaf);opacity:1}
+.scene{display:none;padding:22px max(4vw,16px) 40px;max-width:1400px;margin:auto}
+.scene.cur{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.scene.cur{grid-template-columns:minmax(0,1fr)}}
+.scene h2{font-size:clamp(26px,3vw,38px);color:var(--leaf);margin-bottom:10px}
+.pic{background:var(--pale);border-radius:18px;padding:10px}
+.pic svg{width:100%;height:auto;display:block}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.note{color:var(--mut);font-size:15px}
+.cap{font-size:19px;min-height:5.5em}
+.q{border-left:5px solid var(--c14);padding:6px 14px;margin:14px 0;background:var(--pale);border-radius:0 10px 10px 0}
+</style>
+<header>
+<h1>Calvin-Zyklus – animiert</h1>
+<p>Zum Besprechen am Beamer: erst vermuten lassen, dann abspielen.</p>
+<nav id="nav">
+<a href="#versuch">1 Calvins Versuch</a>
+<a href="#modell">2 Kreislauf live</a>
+<a href="#bilanz">3 Bilanz Schritt für Schritt</a>
+<a href="#chloroplast">4 Chloroplasten zerlegt</a>
+<a href="#kartoffel">5 Vom Blatt zur Knolle</a>
+</nav>
+</header>
+
+<!-- Szene 1 -->
+<section class="scene" id="s-versuch">
+<div class="pic"><svg id="app" viewBox="0 0 640 440" role="img" aria-label="Versuchsaufbau nach Calvin">
+<defs><radialGradient id="glow"><stop offset="0" stop-color="#ffe27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
+<path d="M90 40 L190 40 L170 110 L150 125 L130 125 L110 110 Z" fill="#cfe8a0" stroke="var(--ink)" stroke-width="2"/>
+<text x="20" y="30" font-size="15" fill="var(--ink)">Grünalgen-Suspension</text>
+<path d="M200 60 C230 60 230 90 196 92" fill="none" stroke="var(--atp)" stroke-width="5"/>
+<text x="236" y="70" font-size="15" fill="var(--ink)">¹²CO₂</text>
+<path id="tube" d="M140 125 L140 160 C140 190 330 175 330 205 C330 235 150 225 150 255 C150 285 330 270 330 300 C330 330 230 330 230 360 L230 380" fill="none" stroke="#9db1a1" stroke-width="12" stroke-linecap="round"/>
+<g id="syr"><rect x="360" y="190" width="80" height="16" rx="3" fill="#fff" stroke="var(--ink)" stroke-width="2"/><rect id="plunger" x="430" y="194" width="40" height="8" fill="var(--ink)"/><line x1="360" y1="198" x2="334" y2="204" stroke="var(--ink)" stroke-width="3"/></g>
+<text x="380" y="180" font-size="15" fill="var(--c14)" font-weight="600">NaH¹⁴CO₃</text>
+<circle id="glowc" cx="240" cy="262" r="95" fill="url(#glow)" opacity="0"/>
+<g transform="translate(420 240)"><rect x="0" y="0" width="60" height="44" rx="8" fill="#555"/><path d="M0 4 L-30 -12 L-30 56 L0 40Z" fill="var(--sun)" id="lampface" opacity=".35"/></g>
+<text x="490" y="270" font-size="15" fill="var(--ink)">Lampe</text>
+<g transform="translate(230 380)"><path d="M-14 0 L-14 10 L-50 52 L50 52 L14 10 L14 0Z" fill="#d8ecf7" stroke="var(--ink)" stroke-width="2"/><rect x="-70" y="52" width="140" height="18" rx="4" fill="#6b7c86"/></g>
+<text x="310" y="425" font-size="15" fill="var(--ink)">siedender Alkohol → Abtöten</text>
+<g id="dots"></g>
+</svg></div>
+<div>
+<h2>Calvins Versuch</h2>
+<p>Die Belichtungszeit bestimmt, wie weit das markierte C-Atom im Stoffwechsel kommt, bevor der siedende Alkohol alle Enzyme stoppt.</p>
+<div class="ctl" id="tsel"></div>
+<div class="ctl"><button class="pri" id="go1">Versuch starten</button></div>
+<svg id="chrom" viewBox="0 0 320 230" style="width:100%;max-width:420px;background:#f1efe8;border-radius:12px" role="img" aria-label="Autoradiogramm">
+<text x="10" y="22" font-size="14" fill="#333" id="chromT">Autoradiogramm</text>
+<g id="spots"></g></svg>
+<p class="cap" id="cap1">Zeit wählen, dann starten.</p>
+<div class="q">Vorher fragen: Welcher Stoff wird nach der kürzesten Zeit schwarz – und warum?</div>
+</div>
+</section>
+
+<!-- Szene 2 -->
+<section class="scene" id="s-modell">
+<div class="pic">
+<svg id="cyc" viewBox="0 0 560 330" role="img" aria-label="Calvin-Zyklus als Kreislauf mit Stoffflüssen"></svg>
+<svg id="plot" viewBox="0 0 560 230" role="img" aria-label="Verlauf der Stoffkonzentrationen"></svg>
+</div>
+<div>
+<h2>Kreislauf live</h2>
+<p>Schalte während des Laufs Licht oder CO₂ ab – genau wie in M4A und M4B. Kreisgröße = Konzentration, Punkte = Stofffluss.</p>
+<div class="ctl">
+<button id="bL" class="on">Licht an</button>
+<button id="bC" class="on">CO₂ an</button>
+<button id="bI">RuBisCO-Hemmstoff</button>
+</div>
+<div class="ctl"><button id="bR">Neustart</button><button id="bP">Pause</button></div>
+<p class="cap" id="cap2"></p>
+<div class="q">Erst vorhersagen lassen: Was passiert mit RubP und PGS, wenn …?</div>
+<p class="note">Qualitatives Modell zur Veranschaulichung, keine Messwerte.</p>
+</div>
+</section>
+
+<!-- Szene 3 -->
+<section class="scene" id="s-bilanz">
+<div class="pic"><svg id="bal" viewBox="0 0 620 420" role="img" aria-label="C-Atom-Bilanz"></svg></div>
+<div>
+<h2 id="h3t">Bilanz Schritt für Schritt</h2>
+<div style="display:flex;gap:18px;flex-wrap:wrap;font-size:20px;font-weight:600;margin:6px 0">
+<span>C-Atome: <span id="nC">36</span></span>
+<span style="color:var(--atp)">ATP: <span id="nA">0</span></span>
+<span style="color:var(--nad)">NADPH+H⁺: <span id="nN">0</span></span>
+</div>
+<p class="cap" id="cap3"></p>
+<div class="ctl"><button id="b3p">Zurück</button><button class="pri" id="b3n">Weiter</button></div>
+<p class="note">Jeder Kreis ist ein C-Atom; ⓟ = Phosphatgruppe. Bezug: sechs Durchläufe → 1 Glucose.</p>
+</div>
+</section>
+
+<!-- Szene 4 -->
+<section class="scene" id="s-chloroplast">
+<div class="pic"><svg id="chl" viewBox="0 0 600 400" role="img" aria-label="Versuch mit Chloroplasten-Bestandteilen"></svg></div>
+<div>
+<h2>Chloroplasten zerlegt</h2>
+<p>Welche Teilreaktion läuft unter welchen Bedingungen? Ansatz wählen, vermuten, dann auflösen.</p>
+<div class="ctl" id="csel" style="flex-direction:column;align-items:stretch"></div>
+<div class="ctl"><button class="pri" id="go4">Auflösen</button></div>
+<p class="cap" id="cap4"></p>
+</div>
+</section>
+
+<!-- Szene 5 -->
+<section class="scene" id="s-kartoffel">
+<div class="pic"><svg id="pot" viewBox="0 0 520 460" role="img" aria-label="Kartoffelpflanze mit Weg des markierten Kohlenstoffs">
+<rect x="0" y="250" width="520" height="210" fill="#8a6a45"/>
+<rect x="0" y="0" width="520" height="250" style="fill:light-dark(#e5f3fb,#16263a)"/>
+<path d="M260 250 C255 190 262 140 258 90" stroke="#3b7a2e" stroke-width="10" fill="none"/>
+<path d="M258 120 C200 90 150 100 120 70 C170 50 230 70 258 120Z" fill="#4f9c3a"/>
+<path d="M258 95 C310 60 360 70 400 45 C380 95 320 110 258 95Z" fill="#5aab42"/>
+<path d="M260 160 C320 150 360 170 390 150 C360 190 310 190 260 160Z" fill="#4f9c3a"/>
+<path d="M260 250 C250 300 210 320 180 350 M260 250 C280 300 330 320 350 355" stroke="#d9c79a" stroke-width="5" fill="none"/>
+<ellipse cx="170" cy="370" rx="58" ry="40" fill="#d9b36b" stroke="#7a5a2a" stroke-width="3"/>
+<ellipse cx="365" cy="378" rx="50" ry="34" fill="#d9b36b" stroke="#7a5a2a" stroke-width="3"/>
+<path id="kpath" d="M120 70 L170 85 L215 95 L250 110 L258 150 L260 200 L260 250 C250 300 210 320 180 350 L170 370" fill="none" stroke="var(--c14)" stroke-width="3" stroke-dasharray="6 6" opacity=".5"/>
+<circle id="kdot" r="11" fill="var(--c14)" stroke="#fff" stroke-width="3"/>
+<g id="klab"></g>
+<g id="ksun" transform="translate(470 50)"><circle r="24" fill="var(--sun)"/></g>
+</svg></div>
+<div>
+<h2>Vom Blatt zur Knolle</h2>
+<p>Ein Kartoffelblatt wird kurz mit ¹⁴CO₂ begast. Wo landet das markierte C-Atom?</p>
+<p class="cap" id="cap5"></p>
+<div class="ctl"><button id="b5p">Zurück</button><button class="pri" id="b5n">Weiter</button></div>
+</div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i), NS='http://www.w3.org/2000/svg';
+const el=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Routing */
+const names=['versuch','modell','bilanz','chloroplast','kartoffel'];
+function route(){const h=location.hash.slice(1);const n=names.includes(h)?h:'versuch';
+ names.forEach(x=>$('s-'+x).classList.toggle('cur',x===n));
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('cur',a.getAttribute('href')==='#'+n));}
+addEventListener('hashchange',route);route();
+
+/* ---------- Szene 1: Calvins Versuch ---------- */
+const times=[['0,4 s',0.4],['0,8 s',0.8],['1,6 s',1.6],['30 s',30]];
+let tSel=0;
+$('tsel').innerHTML=times.map((t,i)=>`<button data-i="${i}" class="${i?'':'on'}">${t[0]}</button>`).join('');
+$('tsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tSel=+b.dataset.i;
+ [...$('tsel').children].forEach((x,i)=>x.classList.toggle('on',i===tSel));showSpots(false)});
+const tube=$('tube'),TL=tube.getTotalLength(),N=16,dots=[];
+for(let i=0;i<N;i++){const c=el('circle',{r:6,fill:'#5c9e2e'});$('dots').append(c);dots.push({c,p:i/N,hot:false})}
+const spotDefs={PGS:[230,180,26,16],PGA:[150,175,18,11],Glucose:[120,130,20,12],RubP:[60,195,30,9],X1:[200,70,26,12],X2:[110,90,16,10],X3:[250,120,22,14],X4:[180,140,14,9],X5:[80,60,18,10]};
+const show={0:['PGS'],1:['PGS','PGA'],2:['PGS','PGA','Glucose','RubP'],3:['PGS','PGA','Glucose','RubP','X1','X2','X3','X4','X5']};
+const capT=['Nach 0,4 s ist nur ein Fleck geschwärzt: 3-Phosphoglycerat (PGS). Es ist das erste stabile Produkt der CO₂-Fixierung.',
+ 'Nach 0,8 s kommt PGA (Glycerinaldehyd-3-phosphat) hinzu – es entsteht aus PGS.',
+ 'Nach 1,6 s sind auch Glucose und RubP markiert. Dass RubP markiert ist, deutet auf einen Kreislauf hin.',
+ 'Nach 30 s ist ¹⁴C in vielen Verbindungen – der Weg lässt sich nur aus den kurzen Zeiten rekonstruieren.'];
+function showSpots(on){const g=$('spots');g.innerHTML='';$('chromT').textContent='Autoradiogramm nach '+times[tSel][0];
+ if(!on){$('cap1').textContent='„Versuch starten“ drücken.';return}
+ show[tSel].forEach((k,i)=>{const [x,y,rx,ry]=spotDefs[k];
+  const e=el('ellipse',{cx:x,cy:y,rx,ry,fill:'#111',opacity:0});e.style.transition=`opacity .8s ${i*0.35}s`;g.append(e);
+  if(!k.startsWith('X')){const t=el('text',{x:x+rx+4,y:y+5,'font-size':14,fill:'#111',opacity:0},k);t.style.transition=`opacity .8s ${i*0.35}s`;g.append(t);requestAnimationFrame(()=>requestAnimationFrame(()=>t.setAttribute('opacity',1)))}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>e.setAttribute('opacity',.85)))});
+ $('cap1').textContent=capT[tSel]}
+let run1=0,inj=-1;
+$('go1').onclick=()=>{run1=performance.now();inj=0;dots.forEach(d=>d.hot=false);showSpots(false);$('cap1').textContent='¹⁴C wird eingespritzt, die Algen werden belichtet …'};
+function f1(t){
+ const ph=run1?(t-run1)/1000:-1;
+ dots.forEach(d=>{d.p=(d.p+0.0015)%1;const P=tube.getPointAtLength(d.p*TL);d.c.setAttribute('cx',P.x);d.c.setAttribute('cy',P.y);
+  if(ph>0&&ph<2.5&&d.p>0.36&&d.p<0.4)d.hot=true; if(d.p<0.05)d.hot=false;
+  d.c.setAttribute('fill',d.hot?'var(--c14)':(d.p>0.92?'#a99b5a':'#5c9e2e'))});
+ $('plunger').setAttribute('x',ph>0&&ph<2.5?430-ph*12:430);
+ const lit=dots.some(d=>d.hot)||ph>0&&ph<6;$('glowc').setAttribute('opacity',lit?1:0);$('lampface').setAttribute('opacity',lit?.9:.35);
+ if(run1&&ph>6.5){run1=0;showSpots(true)}
+}
+
+/* ---------- Szene 2: Kreislauf live ---------- */
+let L=1,C=1,I=0,paused=false,st;
+function reset(){st={t:0,R:0,S:0,A:0,G:0,E:1,h:[],ev:[]}}
+reset();
+const tog=(id,fn)=>$(id).onclick=()=>{fn();sync();st.ev.push([st.t,$(id).textContent])};
+function sync(){$('bL').classList.toggle('on',!!L);$('bL').textContent=L?'Licht an':'Licht aus';
+ $('bC').classList.toggle('on',!!C);$('bC').textContent=C?'CO₂ an':'CO₂ aus';
+ $('bI').classList.toggle('on',!!I);$('bI').textContent=I?'Hemmstoff drin':'RuBisCO-Hemmstoff';
+ const F=C&&!I,cap=[];
+ if(L&&F)cap.push('Licht und CO₂ vorhanden: Bildung und Verbrauch von RubP und PGS halten sich die Waage, Glucose steigt stetig.');
+ if(!L)cap.push('Kein Licht: ATP und NADPH+H⁺ gehen nach kurzer Zeit aus. PGS wird nicht mehr reduziert (staut sich), RubP nicht mehr regeneriert (sinkt). Glucose steigt nur noch kurz.');
+ if(L&&!F)cap.push(I?'RuBisCO gehemmt: wie CO₂-Entzug – RubP wird nicht mehr verbraucht (steigt), PGS nicht mehr gebildet (sinkt).':'Kein CO₂: RubP kann nicht mehr fixiert werden und staut sich, PGS wird weiter reduziert und sinkt.');
+ $('cap2').textContent=cap.join(' ')}
+tog('bL',()=>L=1-L);tog('bC',()=>C=1-C);tog('bI',()=>I=1-I);
+$('bR').onclick=()=>{L=1;C=1;I=0;reset();sync()};$('bP').onclick=()=>{paused=!paused;$('bP').textContent=paused?'Weiter':'Pause'};
+sync();
+function step(dt){const s=st,F=C&&!I?1:0;
+ s.E+=dt*((L?1:0)-s.E)/(L?1.5:3.5);
+ const E=Math.max(0,Math.min(1,(s.E-0.15)/0.7));
+ const Rt=F*E*0.45+(1-F)*E*0.9+F*(1-E)*0.04+(1-F)*(1-E)*s.R;
+ const St=F*E*0.62+(1-F)*E*0.04+F*(1-E)*1.0+(1-F)*(1-E)*s.S;
+ const At=E*F*0.3+E*(1-F)*0.02;
+ const k=s.t<15?0.35:0.28;
+ s.R+=(Rt-s.R)*k*dt;s.S+=(St-s.S)*k*dt;s.A+=(At-s.A)*0.5*dt;
+ s.G+=dt*0.009*(F*E*Math.min(1,s.t/6)+ (1-E)*F*s.A*0.8);
+ s.fl=[F*s.R*1.4,E*s.S,E*s.A*2,E*s.A*0.6];
+ s.t+=dt;if(Math.round(s.t*10)%5===0&&(!s.h.length||s.t-s.h[s.h.length-1][0]>=0.5))s.h.push([s.t,s.R,s.S,s.G])}
+const cyc=$('cyc');
+const node={R:[150,95,'RubP (C₅)','#2f8f4e'],S:[410,95,'PGS (C₃)','#0d7680'],A:[280,250,'PGA (C₃)','#8a5bd6']};
+const arcs=[['M175 75 Q280 20 385 75','co2'],['M425 120 Q420 210 310 245','red'],['M250 245 Q140 210 135 120','reg']];
+cyc.innerHTML=`<circle cx="280" cy="150" r="120" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 6"/>`+
+ arcs.map(a=>`<path id="a-${a[1]}" d="${a[0]}" fill="none" stroke="var(--line)" stroke-width="6"/>`).join('')+
+ `<text x="280" y="20" text-anchor="middle" font-size="15" fill="var(--ink)">Fixierung (RuBisCO)</text>
+ <text x="455" y="200" font-size="15" fill="var(--ink)">Reduktion</text>
+ <text x="40" y="205" font-size="15" fill="var(--ink)">Regeneration</text>
+ <text x="250" y="45" font-size="16" fill="var(--atp)" font-weight="600" id="co2t">+ CO₂</text>
+ <g id="egauge" transform="translate(470 250)"><rect x="0" y="0" width="70" height="16" rx="4" fill="var(--line)"/><rect id="ebar" x="0" y="0" width="70" height="16" rx="4" fill="var(--atp)"/><text x="0" y="36" font-size="13" fill="var(--ink)">ATP/NADPH</text></g>
+ <g id="gout"><path d="M305 262 L360 290" stroke="var(--line)" stroke-width="6"/><text x="366" y="296" font-size="15" fill="var(--ink)">→ Glucose</text></g>
+ <g id="sunI" transform="translate(40 40)"><circle r="18" fill="var(--sun)"/></g>
+ <g id="flow"></g>`+
+ Object.entries(node).map(([k,n])=>`<circle id="n-${k}" cx="${n[0]}" cy="${n[1]}" r="20" fill="${n[3]}" opacity=".9"/><text x="${n[0]}" y="${n[1]+(k==='A'?-2:-34)}" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)" ${k==='A'?'dy="58"':''}>${n[2]}</text>`).join('');
+const paths=arcs.map(a=>$('a-'+a[1])),plen=paths.map(p=>p.getTotalLength());
+const parts=[];for(let i=0;i<30;i++){const c=el('circle',{r:5,fill:'var(--ink)',opacity:0});$('flow').append(c);parts.push({c,a:i%3,p:Math.random()})}
+const plot=$('plot');
+function drawPlot(){const W=560,H=230,x0=40,y0=200,T=Math.max(60,st.t+5),sx=t=>x0+(t/T)*(W-x0-80),sy=v=>y0-v*150,gy=v=>y0-Math.min(v,1.3)/1.3*150;
+ const line=(i,f)=>st.h.map((p,j)=>(j?'L':'M')+sx(p[0]).toFixed(1)+' '+f(p[i]).toFixed(1)).join(' ');
+ const last=st.h[st.h.length-1]||[0,0,0,0];
+ plot.innerHTML=`<line x1="${x0}" y1="${y0}" x2="${W-70}" y2="${y0}" stroke="var(--mut)"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="30" stroke="var(--mut)"/>
+ <text x="${x0}" y="222" font-size="13" fill="var(--mut)">Zeit →</text><text x="4" y="40" font-size="13" fill="var(--mut)">Konz.</text>`+
+ st.ev.map(e=>`<line x1="${sx(e[0])}" x2="${sx(e[0])}" y1="30" y2="${y0}" stroke="var(--mut)" stroke-dasharray="4 4"/><text x="${sx(e[0])+3}" y="44" font-size="12" fill="var(--mut)">${e[1]}</text>`).join('')+
+ `<path d="${line(1,sy)}" fill="none" stroke="#2f8f4e" stroke-width="3"/><path d="${line(2,sy)}" fill="none" stroke="#0d7680" stroke-width="3"/><path d="${line(3,gy)}" fill="none" stroke="#b5651d" stroke-width="3"/>
+ <text x="${sx(last[0])+6}" y="${sy(last[1])+5}" font-size="14" fill="#2f8f4e" font-weight="600">RubP</text>
+ <text x="${sx(last[0])+6}" y="${sy(last[2])+5}" font-size="14" fill="#0d7680" font-weight="600">PGS</text>
+ <text x="${sx(last[0])+6}" y="${gy(last[3])+5}" font-size="14" fill="#b5651d" font-weight="600">Glucose</text>`}
+function f2(dt){if(!paused&&st.t<200){for(let i=0;i<4;i++)step(dt/2)}
+ const s=st;$('n-R').setAttribute('r',8+s.R*30);$('n-S').setAttribute('r',8+s.S*30);$('n-A').setAttribute('r',8+s.A*40);
+ $('ebar').setAttribute('width',70*Math.max(0,Math.min(1,s.E)));$('sunI').setAttribute('opacity',L?1:.15);
+ $('co2t').setAttribute('opacity',C?1:.15);
+ const fl=s.fl||[0,0,0,0];
+ parts.forEach(q=>{const f=fl[q.a];if(!paused)q.p=(q.p+f*dt*0.25)%1;const P=paths[q.a].getPointAtLength(q.p*plen[q.a]);q.c.setAttribute('cx',P.x);q.c.setAttribute('cy',P.y);q.c.setAttribute('opacity',Math.min(1,f*2))});
+ drawPlot()}
+
+/* ---------- Szene 3: Bilanz ---------- */
+const bal=$('bal');
+const steps=[
+ {t:'Ausgangslage',c:'6 CO₂ treffen auf 6 RubP. Das sind 6 + 30 = 36 C-Atome.',m:[[6,'R'],[6,'CO2']],A:0,N:0},
+ {t:'1 Fixierung',c:'RuBisCO bindet jedes CO₂ an ein RubP. Der instabile C₆-Körper zerfällt sofort in zwei C₃-Körper: 12 PGS. Noch kein Energieverbrauch.',m:[[12,'S']],A:0,N:0},
+ {t:'2 Reduktion',c:'12 PGS werden mit 12 ATP und 12 NADPH+H⁺ aus den lichtabhängigen Reaktionen zu 12 PGA reduziert.',m:[[12,'P']],A:12,N:12},
+ {t:'3 Glucosebildung',c:'Nur 2 der 12 PGA (6 C) werden zu 1 Glucose. 10 PGA (30 C) bleiben im Kreislauf.',m:[[1,'G'],[10,'P']],A:12,N:12},
+ {t:'4 Regeneration',c:'Aus 10 PGA (30 C) entstehen unter Verbrauch von 6 ATP wieder 6 RubP (30 C). Der Kreislauf kann neu beginnen.',m:[[1,'G'],[6,'R']],A:18,N:12},
+ {t:'Bilanz',c:'6 CO₂ + 18 ATP + 12 NADPH+H⁺ → C₆H₁₂O₆ + 18 ADP + 18 P + 12 NADP⁺ + 6 H₂O',m:[[1,'G'],[6,'R']],A:18,N:12}];
+const mol={R:[5,'#2f8f4e',2,'RubP'],CO2:[1,'#888',0,'CO₂'],S:[3,'#0d7680',1,'PGS'],P:[3,'#8a5bd6',1,'PGA'],G:[6,'#b5651d',0,'Glucose']};
+let s3=0;
+function draw3(){const S=steps[s3];$('h3t').textContent=S.t;$('cap3').textContent=S.c;$('nA').textContent=S.A;$('nN').textContent=S.N;
+ let C=0,html='',y=30;
+ S.m.forEach(([n,k])=>{const [c,col,p,lab]=mol[k];C+=n*c;
+  html+=`<text x="10" y="${y+6}" font-size="17" font-weight="600" fill="var(--ink)">${n} × ${lab}</text>`;
+  const per=k==='G'?1:(c>=5?3:(c>=3?4:6)), w=c*18+p*18+16;let cx=170,cy=y;
+  for(let i=0;i<n;i++){if(i&&i%per===0){cx=170;cy+=34}
+   let g=`<g class="pop" style="animation-delay:${i*40}ms">`;
+   for(let j=0;j<c;j++)g+=`<circle cx="${cx+j*18}" cy="${cy}" r="8" fill="${col}"/>`;
+   for(let j=0;j<p;j++)g+=`<circle cx="${cx+c*18+j*18}" cy="${cy}" r="8" fill="var(--sun)"/><text x="${cx+c*18+j*18}" y="${cy+4}" text-anchor="middle" font-size="10" fill="#000">P</text>`;
+   html+=g+'</g>';cx+=w}
+  y=cy+52});
+ if(s3===5)html+=`<text x="310" y="${Math.min(y+20,400)}" text-anchor="middle" font-size="18" fill="var(--leaf)" font-weight="600">6 RubP bleiben – der Zyklus schließt sich</text>`;
+ bal.innerHTML=html;$('nC').textContent=C;$('b3p').disabled=s3===0;$('b3n').disabled=s3===steps.length-1}
+$('b3n').onclick=()=>{s3=Math.min(steps.length-1,s3+1);draw3()};$('b3p').onclick=()=>{s3=Math.max(0,s3-1);draw3()};
+const st3=document.createElement('style');st3.textContent='.pop{animation:pop .45s both}@keyframes pop{from{opacity:0;transform:translateY(-10px)}}';document.head.append(st3);
+draw3();
+
+/* ---------- Szene 4: Chloroplasten ---------- */
+const conds=[
+ {n:'Licht, H₂O, CO₂ + vollständige Chloroplasten',thy:1,str:1,inp:['Licht','H₂O','CO₂'],p:1,s:1,b:'Thylakoide und Stroma-Enzyme sind vorhanden: beide Teilreaktionen laufen.'},
+ {n:'Licht, H₂O, CO₂, ADP+P, NADP⁺ + aufgebrochene Chloroplasten (Stroma ausgelaufen)',thy:1,str:0,inp:['Licht','H₂O','CO₂','ADP+P','NADP⁺'],p:1,s:0,b:'Thylakoide sind intakt → Primärreaktionen laufen (O₂, ATP, NADPH). Die Enzyme des Stromas fehlen → kein Calvin-Zyklus.'},
+ {n:'CO₂ + Enzyme aus dem Stroma',thy:0,str:1,inp:['CO₂'],p:0,s:0,b:'Keine Thylakoide → keine Primärreaktionen. Ohne ATP und NADPH+H⁺ laufen auch die Sekundärreaktionen nicht.'},
+ {n:'CO₂, ATP, NADPH+H⁺ + Enzyme aus dem Stroma (im Dunkeln)',thy:0,str:1,inp:['CO₂','ATP','NADPH+H⁺'],p:0,s:1,b:'Alle Voraussetzungen für den Calvin-Zyklus sind da – auch ohne Licht. Primärreaktionen fehlen.'},
+ {n:'Licht, H₂O, CO₂ + Thylakoide und Stroma-Enzyme zusammengefügt',thy:1,str:1,inp:['Licht','H₂O','CO₂'],p:1,s:1,b:'Alle Bestandteile sind wieder vereint → beide Teilreaktionen laufen.'}];
+let c4=0,solved=false,t4=0;
+$('csel').innerHTML=conds.map((c,i)=>`<button data-i="${i}" style="text-align:left" class="${i?'':'on'}">${i+1} · ${c.n}</button>`).join('');
+$('csel').onclick=e=>{const b=e.target.closest('button');if(!b)return;c4=+b.dataset.i;solved=false;[...$('csel').children].forEach((x,i)=>x.classList.toggle('on',i===c4));draw4()};
+$('go4').onclick=()=>{solved=true;t4=0;draw4()};
+function draw4(){const c=conds[c4],chl=$('chl');
+ let h=`<text x="20" y="34" font-size="17" font-weight="600" fill="var(--ink)">Zugabe: ${c.inp.join(' · ')}</text>`;
+ if(c.inp.includes('Licht'))h+=`<g transform="translate(70 120)"><circle r="26" fill="var(--sun)"/></g>`;
+ h+=`<g opacity="${c.thy?1:.15}"><rect x="130" y="110" width="170" height="200" rx="20" fill="#2f8f4e"/>`+[0,1,2,3,4].map(i=>`<rect x="155" y="${130+i*34}" width="120" height="22" rx="10" fill="#7cc46a"/>`).join('')+`<text x="215" y="334" text-anchor="middle" font-size="15" fill="var(--ink)">Thylakoide</text></g>`;
+ h+=`<g opacity="${c.str?1:.15}"><rect x="360" y="110" width="200" height="200" rx="20" fill="#d9f0c8" stroke="#2f8f4e" stroke-width="3"/><text x="460" y="334" text-anchor="middle" font-size="15" fill="var(--ink)">Stroma-Enzyme</text>`+[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${385+(i%4)*48}" cy="${150+Math.floor(i/4)*60}" r="8" fill="#5a8f3a"/>`).join('')+`</g>`;
+ h+=`<g id="anim4"></g>`;
+ if(solved)h+=`<text x="215" y="372" text-anchor="middle" font-size="20" font-weight="800" fill="${c.p?'var(--leaf)':'var(--c14)'}">Primär: ${c.p?'Ja':'Nein'}</text><text x="460" y="372" text-anchor="middle" font-size="20" font-weight="800" fill="${c.s?'var(--leaf)':'var(--c14)'}">Sekundär: ${c.s?'Ja':'Nein'}</text>`;
+ chl.innerHTML=h;$('cap4').textContent=solved?c.b:'Vermutung: Laufen Primär- und Sekundärreaktionen?'}
+function f4(dt){if(!solved)return;t4+=dt;const c=conds[c4],g=$('anim4');if(!g)return;let h='';
+ if(c.p)for(let i=0;i<5;i++){const k=(t4*0.5+i/5)%1;h+=`<circle cx="${180+i*20}" cy="${105-k*60}" r="5" fill="none" stroke="#5aa0d8" stroke-width="2" opacity="${1-k}"/>`}
+ if(c.p)h+=`<text x="230" y="60" font-size="14" fill="#5aa0d8">O₂</text>`;
+ const flow=(c.p&&c.str)||(!c.p&&c.s&&c.inp.includes('ATP'));
+ if(flow)for(let i=0;i<6;i++){const k=(t4*0.4+i/6)%1,x=c.p?300+k*70:380+k*40;h+=`<circle cx="${x}" cy="${180+(i%2)*40}" r="7" fill="${i%2?'var(--nad)':'var(--atp)'}"/>`}
+ else if(c.p)h+=`<text x="300" y="380" font-size="13" fill="var(--mut)"></text>`;
+ if(c.s){const k=(t4*0.3)%1;h+=`<polygon points="${460-14+k*0},${300+k*40} ${460+14},${300+k*40} ${460},${282+k*40}" fill="#b5651d" opacity="${1-k}"/><text x="490" y="300" font-size="14" fill="#b5651d">Glucose</text>`}
+ g.innerHTML=h}
+draw4();
+
+/* ---------- Szene 5: Kartoffel ---------- */
+const kp=$('kpath'),kl=kp.getTotalLength();
+const ksteps=[
+ [0,'¹⁴CO₂ gelangt über die Spaltöffnungen ins Blatt.',1],
+ [0.12,'Im Stroma der Chloroplasten wird es im Calvin-Zyklus fixiert: ¹⁴CO₂ → PGS → PGA → Glucose.',1],
+ [0.2,'Tagsüber wird die Glucose im Chloroplasten als primäre Stärke zwischengespeichert (osmotisch unwirksam).',1],
+ [0.28,'Nachts wird die primäre Stärke zu Glucose abgebaut; mit Fructose entsteht Saccharose, die Transportform.',0],
+ [0.62,'Saccharose wandert im Leitgewebe (Phloem) durch den Spross nach unten.',0],
+ [0.9,'In der Knolle wird Saccharose wieder zu Glucose gespalten.',0],
+ [1,'In farblosen Leukoplasten wird daraus sekundäre Stärke aufgebaut – die Knollenstärke ist jetzt radioaktiv markiert.',0]];
+let k5=0,kpos=0;
+function draw5(){$('cap5').textContent=ksteps[k5][1];$('b5p').disabled=k5===0;$('b5n').disabled=k5===ksteps.length-1;$('ksun').setAttribute('opacity',ksteps[k5][2]?1:.15)}
+$('b5n').onclick=()=>{k5=Math.min(ksteps.length-1,k5+1);draw5()};$('b5p').onclick=()=>{k5=Math.max(0,k5-1);draw5()};
+draw5();
+function f5(dt){const target=ksteps[k5][0];kpos+=(target-kpos)*Math.min(1,dt*2.5);const P=kp.getPointAtLength(kpos*kl);$('kdot').setAttribute('cx',P.x);$('kdot').setAttribute('cy',P.y)}
+
+/* Loop */
+let last=performance.now();
+function loop(t){const dt=Math.min(0.05,(t-last)/1000);last=t;
+ const h=location.hash.slice(1)||'versuch';
+ if(h==='versuch')f1(t);else if(h==='modell')f2(dt);else if(h==='chloroplast')f4(dt);else if(h==='kartoffel')f5(dt);
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
