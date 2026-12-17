@@ -48,6 +48,8 @@ Von jedem Rechner im Schulnetz: `http://<IP-des-Pi>:5000/admin`, PIN aus `config
 (bitte ändern). Zeigt, wer gerade angemeldet ist, den Tagesbericht, die Woche,
 die Fehlstunden mit Datum und die Schülerliste. Knöpfe: CSV herunterladen,
 Bericht sofort per Mail senden. Stempeln geht nur am Pi selbst.
+Die Admin-Ansicht ist nur aus dem Schulnetz erreichbar (private Adressen, kein
+Internet). Enger einstellen über `erlaubte_netze` in `config.ini`.
 
 ## Dateien
 - `app.py` – Programm (Anmelden/Abmelden)

@@ -6,6 +6,7 @@ Die Seite schickt sie hierher, hier wird nachgeschaut, wer das ist,
 und ob die Person gerade an- oder abgemeldet wird.
 """
 import configparser
+import ipaddress
 import csv
 import sqlite3
 from datetime import date, datetime
@@ -23,6 +24,20 @@ app = Flask(__name__, static_folder="static")
 _cfg = configparser.ConfigParser()
 _cfg.read(ORDNER / "config.ini", encoding="utf-8")
 ADMIN_PIN = _cfg.get("admin", "pin", fallback="")
+# Admin-Ansicht nur aus diesen Netzen (Standard: nur private Schulnetz-Adressen, kein Internet)
+ERLAUBTE_NETZE = [ipaddress.ip_network(n.strip()) for n in _cfg.get(
+    "admin", "erlaubte_netze", fallback="127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16").split(",")]
+
+
+@app.before_request
+def nur_schulnetz():
+    if request.path.startswith("/admin"):
+        try:
+            ip = ipaddress.ip_address(request.remote_addr)
+        except ValueError:
+            return "Kein Zugriff", 403
+        if not any(ip in netz for netz in ERLAUBTE_NETZE):
+            return "Die ILZ-Verwaltung ist nur im Schulnetz erreichbar.", 403
 
 
 def nummer_normalisieren(nr: str) -> str:
