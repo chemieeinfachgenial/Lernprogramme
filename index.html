@@ -15,6 +15,7 @@
   --bg:#f4f7fb; --card:#ffffff; --ink:#1d2b3a; --muted:#5d6f82;
   --chem:#2b6cf6; --chem-soft:#e6eeff;
   --bio:#1f9d63;  --bio-soft:#e3f6ec;
+  --ilz:#006299;  --ilz-soft:#e2f1f8;
   --accent:#ff8a3d; --line:#e1e8f0;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -45,6 +46,8 @@ header p{font-size:1.1rem;opacity:.92;max-width:560px;margin:0 auto}
 .tab:hover{transform:translateY(-2px)}
 .tab.active.chem{background:var(--chem);color:#fff}
 .tab.active.bio{background:var(--bio);color:#fff}
+.tab.active.ilz{background:var(--ilz);color:#fff}
+.ilz-mode .prog:hover{background:var(--ilz-soft)}
 
 main{max-width:1000px;margin:0 auto;padding:40px 16px 60px}
 h2{font-family:'Fredoka',sans-serif;font-size:1.6rem;margin-bottom:6px}
@@ -119,6 +122,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:24px 16px 40
 <div class="tabs">
   <button class="tab chem active" data-fach="chemie">⚗️ Chemie</button>
   <button class="tab bio" data-fach="bio">🌿 Biologie</button>
+  <button class="tab ilz" data-fach="ilz">🕒 ILZ</button>
 </div>
 
 <main>
@@ -169,6 +173,15 @@ const FAECHER = {
   bio: {
     name: "Biologie",
     klassen: []   // kommt später
+  },
+  ilz: {
+    name: "ILZ-Stempeluhr",
+    untertitel: "An- und Abmeldung für die individuelle Lernzeit per Schülerausweis. Demo mit erfundenen Schülern.",
+    links: [
+      { titel: "Stempeluhr (Demo)", text: "So sieht der Bildschirm am Raspberry Pi aus – unten auf eine Karte klicken", datei: "ilz-stempeluhr/static/index.html", icon: "🪪" },
+      { titel: "Admin-Ansicht (Demo)", text: "Wer ist da, Wochenübersicht, Fehlstunden mit Datum, Excel-Download", datei: "ilz-stempeluhr/static/admin-demo.html", icon: "📊" },
+      { titel: "Anleitung", text: "Einrichtung auf dem Raspberry Pi", datei: "https://github.com/chemieeinfachgenial/Lernprogramme/blob/main/ilz-stempeluhr/ANLEITUNG.md", icon: "📄" },
+    ]
   }
 };
 
@@ -177,7 +190,7 @@ let offeneKlasse = null;
 
 function zeigeFach(fach){
   aktuellesFach = fach; offeneKlasse = null;
-  document.body.className = fach === "bio" ? "bio-mode" : "chem-mode";
+  document.body.className = fach === "bio" ? "bio-mode" : fach === "ilz" ? "ilz-mode" : "chem-mode";
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.fach === fach));
   document.getElementById("titel").textContent = FAECHER[fach].name;
   const grid = document.getElementById("grid");
@@ -185,6 +198,13 @@ function zeigeFach(fach){
   liste.className = "liste"; liste.innerHTML = "";
   grid.innerHTML = "";
 
+  if (FAECHER[fach].links){
+    document.getElementById("untertitel").textContent = FAECHER[fach].untertitel || "";
+    liste.className = "liste show";
+    liste.innerHTML = FAECHER[fach].links.map(p =>
+      `<a class="prog" href="${p.datei}"><span class="icon">${p.icon || "📘"}</span><div><b>${p.titel}</b><span>${p.text || ""}</span></div><span class="arrow">›</span></a>`).join("");
+    return;
+  }
   const klassen = FAECHER[fach].klassen;
   if (klassen.length === 0){
     document.getElementById("untertitel").textContent = "";
