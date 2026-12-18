@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weihnachtskarte mit Python Turtle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1b3d; --card:#ffffff; --ink:#1d2b3a; --muted:#5d6f82; --line:#e1e8f0;
+  --info:#7b3fe4; --info-soft:#efe7fd; --gold:#ffd166; --green:#1f9d63; --red:#e0464e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.55}
+header{position:relative;overflow:hidden;color:#fff;text-align:center;padding:48px 20px 70px;
+  background:linear-gradient(160deg,#0b1430 0%,#1b2a6b 60%,#3b1f7a 100%)}
+header .back{position:absolute;top:16px;left:16px;color:#fff;text-decoration:none;font-weight:700;
+  background:rgba(255,255,255,.12);padding:8px 16px;border-radius:999px;font-size:.9rem}
+header .back:hover{background:rgba(255,255,255,.22)}
+header .kicker{font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.85rem;opacity:.85}
+header h1{font-family:'Fredoka',sans-serif;font-size:clamp(2rem,5.5vw,3.4rem);margin:10px 0 8px;line-height:1.1}
+header h1 span{color:var(--gold)}
+header p{opacity:.9;max-width:600px;margin:0 auto;font-size:1.08rem}
+.flake{position:absolute;color:#fff;opacity:.5;pointer-events:none;animation:fall linear infinite;top:-30px}
+@keyframes fall{to{transform:translateY(420px) rotate(360deg)}}
+main{max-width:860px;margin:-36px auto 0;padding:0 16px 60px;position:relative;z-index:2}
+.card{background:var(--card);border-radius:22px;padding:28px;margin-bottom:22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.card h2{font-family:'Fredoka',sans-serif;font-size:1.5rem;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.card h2 .nr{background:var(--info);color:#fff;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:1.2rem;flex-shrink:0}
+.card h2 .zeit{margin-left:auto;font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);background:var(--bg-soft,#f1f4f9);padding:4px 12px;border-radius:999px}
+.card p{margin:10px 0}
+.start{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--info);color:#fff;text-decoration:none;font-weight:700;
+  padding:14px 26px;border-radius:999px;font-size:1.05rem;border:none;cursor:pointer;font-family:inherit;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.gold{background:var(--gold);color:#3a2a00}
+.aufgabe{background:var(--info-soft);border-left:5px solid var(--info);border-radius:12px;padding:14px 18px;margin:14px 0}
+.aufgabe b{color:var(--info)}
+.tipp{background:#fff7e0;border-left:5px solid var(--gold);border-radius:12px;padding:14px 18px;margin:14px 0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f1f4f9;padding:1px 6px;border-radius:6px;font-size:.92em}
+.code{position:relative;margin:14px 0}
+pre{background:#14182b;color:#e6e9f5;border-radius:14px;padding:18px 18px 18px 18px;overflow-x:auto;font-size:.92rem;line-height:1.5}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.copy{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:8px;
+  padding:6px 12px;cursor:pointer;font-family:inherit;font-weight:700;font-size:.8rem}
+.copy:hover{background:rgba(255,255,255,.25)}
+.kw{color:#c792ea}.fn{color:#82aaff}.st{color:#c3e88d}.nu{color:#f78c6c}.cm{color:#7f8aa8;font-style:italic}
+ul.ideen{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+ul.ideen li{border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+ul.ideen li b{display:block;font-family:'Fredoka',sans-serif;font-size:1.1rem;margin-bottom:2px}
+ul.ideen li span{color:var(--muted);font-size:.95rem}
+.loesung-box{border:2px dashed var(--info);}
+.pw{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.pw input{flex:1;min-width:180px;font:inherit;padding:12px 16px;border-radius:999px;border:2px solid var(--line);font-size:1rem}
+.pw input:focus{outline:none;border-color:var(--info)}
+.fehler{color:var(--red);font-weight:700;margin-top:10px;min-height:1.4em}
+#loesungen h3{font-family:'Fredoka',sans-serif;font-size:1.2rem;margin:22px 0 6px;color:var(--info)}
+footer{text-align:center;color:#aab4d4;font-size:.9rem;padding:10px 16px 40px}
+@media (max-width:520px){.card{padding:20px}header{padding:56px 16px 64px}}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="../index.html">‹ Übersicht</a>
+  <div class="kicker">Informatik · Klasse 10 WU</div>
+  <h1>Weihnachtskarte mit <span>Python Turtle</span></h1>
+  <p>Am Ende der Stunde hast du eine eigene digitale Weihnachtskarte mit Schneeflocken, Tannenbaum und Gruß – komplett programmiert.</p>
+</header>
+
+<main>
+
+<section class="card">
+  <h2>🚀 So geht's los</h2>
+  <p>Wir programmieren direkt im Browser mit <b>WebTigerPython</b> – ohne Installation und ohne Anmeldung. Öffne die Seite in einem neuen Tab, lösche den Beispielcode und tippe dann die Programme unten ab (oder kopiere sie).</p>
+  <div class="start">
+    <a class="btn" href="https://webtigerpython.ethz.ch/" target="_blank" rel="noopener">🐯 WebTigerPython öffnen</a>
+    <span style="color:var(--muted)">Mit dem grünen ▶-Knopf startest du dein Programm.</span>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="nr">1</span>Die Turtle kennenlernen <span class="zeit">5 min</span></h2>
+  <p>Die Turtle ist eine kleine Schildkröte, die beim Laufen eine Linie zeichnet. Tippe dieses Programm ab und starte es:</p>
+  <div class="code"><pre><code><span class="kw">import</span> turtle
+
+t = turtle.Turtle()
+t.forward(<span class="nu">100</span>)   <span class="cm"># 100 Schritte vorwärts</span>
+t.left(<span class="nu">90</span>)       <span class="cm"># 90 Grad nach links drehen</span>
+t.forward(<span class="nu">100</span>)
+
+turtle.done()</code></pre></div>
+  <div class="aufgabe"><b>Aufgabe 1:</b> Ändere das Programm so, dass die Turtle ein <b>Quadrat</b> zeichnet. Benutze dafür eine <code>for</code>-Schleife.</div>
+  <div class="aufgabe"><b>Aufgabe 2:</b> Zeichne ein <b>Dreieck</b>. Tipp: Um wie viel Grad muss sich die Turtle an jeder Ecke drehen?</div>
+</section>
+
+<section class="card">
+  <h2><span class="nr">2</span>Die Koch-Schneeflocke <span class="zeit">15 min</span></h2>
+  <p>Eine Schneeflocke sieht von nahem immer wieder gleich aus: Jede Linie besteht aus kleineren Linien mit einer Zacke, und die bestehen wieder aus noch kleineren … Das nennt man ein <b>Fraktal</b>. Programmiert wird das mit <b>Rekursion</b>: Eine Funktion ruft sich selbst auf.</p>
+  <div class="code"><pre><code><span class="kw">import</span> turtle
+
+t = turtle.Turtle()
+t.speed(<span class="nu">0</span>)          <span class="cm"># so schnell wie möglich</span>
+
+<span class="kw">def</span> <span class="fn">koch</span>(laenge, tiefe):
+    <span class="kw">if</span> tiefe == <span class="nu">0</span>:
+        t.forward(laenge)
+    <span class="kw">else</span>:
+        <span class="kw">for</span> winkel <span class="kw">in</span> [<span class="nu">60</span>, -<span class="nu">120</span>, <span class="nu">60</span>, <span class="nu">0</span>]:
+            koch(laenge / <span class="nu">3</span>, tiefe - <span class="nu">1</span>)
+            t.left(winkel)
+
+<span class="kw">for</span> _ <span class="kw">in</span> range(<span class="nu">3</span>):
+    koch(<span class="nu">300</span>, <span class="nu">3</span>)
+    t.right(<span class="nu">120</span>)
+
+turtle.done()</code></pre></div>
+  <div class="aufgabe"><b>Aufgabe 3:</b> Ändere in der Zeile <code>koch(300, 3)</code> die <b>Tiefe</b> nacheinander auf 0, 1, 2 und 4. Was passiert? Beschreibe in einem Satz, was die Tiefe bewirkt.</div>
+  <div class="aufgabe"><b>Aufgabe 4:</b> Erkläre deinem Nachbarn, warum sich die Funktion <code>koch</code> nicht endlos selbst aufruft.</div>
+  <div class="tipp">💡 <b>Tipp:</b> Bei Tiefe 4 oder 5 dauert das Zeichnen lange – hab etwas Geduld oder bleib bei Tiefe 3.</div>
+</section>
+
+<section class="card">
+  <h2><span class="nr">3</span>Farbe und viele Flocken <span class="zeit">10 min</span></h2>
+  <p>Jetzt wird es weihnachtlich! Wir packen die Schneeflocke in eine eigene Funktion, damit wir sie an beliebige Stellen setzen können:</p>
+  <div class="code"><pre><code><span class="kw">import</span> turtle
+<span class="kw">import</span> random
+
+t = turtle.Turtle()
+t.speed(<span class="nu">0</span>)
+t.hideturtle()
+turtle.bgcolor(<span class="st">"midnightblue"</span>)
+
+<span class="kw">def</span> <span class="fn">koch</span>(laenge, tiefe):
+    <span class="kw">if</span> tiefe == <span class="nu">0</span>:
+        t.forward(laenge)
+    <span class="kw">else</span>:
+        <span class="kw">for</span> winkel <span class="kw">in</span> [<span class="nu">60</span>, -<span class="nu">120</span>, <span class="nu">60</span>, <span class="nu">0</span>]:
+            koch(laenge / <span class="nu">3</span>, tiefe - <span class="nu">1</span>)
+            t.left(winkel)
+
+<span class="kw">def</span> <span class="fn">flocke</span>(x, y, groesse, tiefe):
+    t.penup()            <span class="cm"># Stift hoch: nicht zeichnen</span>
+    t.goto(x, y)         <span class="cm"># zur Position springen</span>
+    t.setheading(<span class="nu">0</span>)      <span class="cm"># nach rechts schauen</span>
+    t.pendown()          <span class="cm"># Stift runter</span>
+    t.color(<span class="st">"white"</span>)
+    t.begin_fill()
+    <span class="kw">for</span> _ <span class="kw">in</span> range(<span class="nu">3</span>):
+        koch(groesse, tiefe)
+        t.right(<span class="nu">120</span>)
+    t.end_fill()
+
+<span class="kw">for</span> _ <span class="kw">in</span> range(<span class="nu">8</span>):
+    x = random.randint(-<span class="nu">350</span>, <span class="nu">250</span>)
+    y = random.randint(<span class="nu">50</span>, <span class="nu">250</span>)
+    groesse = random.randint(<span class="nu">20</span>, <span class="nu">60</span>)
+    flocke(x, y, groesse, <span class="nu">2</span>)
+
+turtle.done()</code></pre></div>
+  <div class="aufgabe"><b>Aufgabe 5:</b> Starte das Programm mehrmals. Warum sieht das Bild jedes Mal anders aus?</div>
+  <div class="aufgabe"><b>Aufgabe 6:</b> Probiere andere Farben aus, z. B. <code>"lightblue"</code>, <code>"silver"</code> oder <code>"gold"</code>. Lass die Farbe jeder Flocke zufällig wählen mit <code>random.choice(["white", "lightblue", "silver"])</code>.</div>
+</section>
+
+<section class="card">
+  <h2><span class="nr">4</span>Tannenbaum und Gruß <span class="zeit">10 min</span></h2>
+  <p>Füge diese Funktionen <b>vor</b> der <code>for</code>-Schleife mit den Flocken in dein Programm ein:</p>
+  <div class="code"><pre><code><span class="kw">def</span> <span class="fn">dreieck</span>(x, y, breite, farbe):
+    t.penup()
+    t.goto(x, y)
+    t.setheading(<span class="nu">0</span>)
+    t.pendown()
+    t.color(farbe)
+    t.begin_fill()
+    <span class="kw">for</span> _ <span class="kw">in</span> range(<span class="nu">3</span>):
+        t.forward(breite)
+        t.left(<span class="nu">120</span>)
+    t.end_fill()
+
+<span class="kw">def</span> <span class="fn">baum</span>():
+    <span class="cm"># Stamm</span>
+    t.penup()
+    t.goto(-<span class="nu">15</span>, -<span class="nu">180</span>)
+    t.setheading(<span class="nu">0</span>)
+    t.pendown()
+    t.color(<span class="st">"saddlebrown"</span>)
+    t.begin_fill()
+    <span class="kw">for</span> _ <span class="kw">in</span> range(<span class="nu">4</span>):
+        t.forward(<span class="nu">30</span>)
+        t.left(<span class="nu">90</span>)
+    t.end_fill()
+    <span class="cm"># drei Etagen</span>
+    dreieck(-<span class="nu">100</span>, -<span class="nu">150</span>, <span class="nu">200</span>, <span class="st">"darkgreen"</span>)
+    dreieck(-<span class="nu">80</span>, -<span class="nu">80</span>, <span class="nu">160</span>, <span class="st">"forestgreen"</span>)
+    dreieck(-<span class="nu">60</span>, -<span class="nu">20</span>, <span class="nu">120</span>, <span class="st">"green"</span>)
+
+<span class="kw">def</span> <span class="fn">gruss</span>(text):
+    t.penup()
+    t.goto(<span class="nu">0</span>, -<span class="nu">260</span>)
+    t.color(<span class="st">"gold"</span>)
+    t.write(text, align=<span class="st">"center"</span>, font=(<span class="st">"Arial"</span>, <span class="nu">28</span>, <span class="st">"bold"</span>))</code></pre></div>
+  <p>Rufe die Funktionen dann <b>nach</b> der Flocken-Schleife (und vor <code>turtle.done()</code>) auf:</p>
+  <div class="code"><pre><code>baum()
+gruss(<span class="st">"Frohe Weihnachten!"</span>)</code></pre></div>
+  <div class="aufgabe"><b>Aufgabe 7:</b> Schreibe deinen eigenen Gruß, z. B. mit deinem Namen.</div>
+</section>
+
+<section class="card">
+  <h2><span class="nr">5</span>Deine eigene Karte <span class="zeit">Rest der Stunde</span></h2>
+  <p>Jetzt bist du dran! Gestalte deine Karte so, wie sie dir gefällt. Ideen:</p>
+  <ul class="ideen">
+    <li><b>⭐ Stern</b><span>auf der Baumspitze – Tipp: fünf Mal <code>forward</code> und <code>right(144)</code></span></li>
+    <li><b>🔴 Weihnachtskugeln</b><span>am Baum mit <code>t.dot(15, "red")</code></span></li>
+    <li><b>🌙 Sternenhimmel</b><span>aus vielen zufälligen kleinen Punkten – oder ein Mond</span></li>
+    <li><b>🎁 Geschenke</b><span>unter dem Baum: Rechtecke mit Schleife</span></li>
+    <li><b>❄️ Schneedecke</b><span>am unteren Rand</span></li>
+    <li><b>🏆 Profi-Challenge</b><span>Lass die Kugeln in zufälligen Farben blinken (Tipp: <code>while True</code>-Schleife)</span></li>
+  </ul>
+  <div class="tipp" style="margin-top:18px">📸 <b>Abgabe:</b> Mache einen <b>Screenshot</b> deiner fertigen Karte. Die schönsten Karten zeigen wir am Ende am Beamer. 🎄</div>
+</section>
+
+<section class="card loesung-box">
+  <h2>🔒 Lösungen</h2>
+  <p>Die Lösungen werden freigeschaltet, wenn deine Lehrkraft dir das Passwort verrät.</p>
+  <form class="pw" id="pwform">
+    <input type="password" id="pw" placeholder="Passwort eingeben" autocomplete="off">
+    <button class="btn gold" type="submit">Lösungen anzeigen</button>
+  </form>
+  <div class="fehler" id="fehler"></div>
+  <div id="loesungen"></div>
+</section>
+
+</main>
+
+<footer>Informatik · Klasse 10 WU · Kopernikusschule Freigericht</footer>
+
+<script>
+// Schneeflocken im Kopfbereich
+(function(){
+  const h = document.querySelector("header");
+  for (let i = 0; i < 18; i++){
+    const f = document.createElement("div");
+    f.className = "flake"; f.textContent = "❄";
+    f.style.left = Math.random()*100 + "%";
+    f.style.fontSize = (10 + Math.random()*16) + "px";
+    f.style.animationDuration = (6 + Math.random()*8) + "s";
+    f.style.animationDelay = (-Math.random()*12) + "s";
+    h.appendChild(f);
+  }
+})();
+
+// Kopieren-Knöpfe
+function kopierKnoepfe(root){
+  root.querySelectorAll(".code").forEach(box => {
+    if (box.querySelector(".copy")) return;
+    const b = document.createElement("button");
+    b.className = "copy"; b.textContent = "Kopieren";
+    b.onclick = () => {
+      const txt = box.querySelector("code").innerText;
+      navigator.clipboard.writeText(txt).then(() => {
+        b.textContent = "Kopiert ✓"; setTimeout(() => b.textContent = "Kopieren", 1500);
+      });
+    };
+    box.appendChild(b);
+  });
+}
+kopierKnoepfe(document);
+
+// Verschlüsselte Lösungen (AES-GCM, Schlüssel aus dem Passwort per PBKDF2)
+const GEHEIM = {"salt": "ReJTRxr4oymSwHaf9EZNtw==", "iv": "H7ttzjLpp78OBnjQ", "iter": 150000, "data": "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"};
+function b64(s){ return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+async function entschluesseln(pw){
+  const basis = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt:b64(GEHEIM.salt), iterations:GEHEIM.iter, hash:"SHA-256"},
+    basis, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const klar = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(GEHEIM.iv)}, key, b64(GEHEIM.data));
+  return new TextDecoder().decode(klar);
+}
+document.getElementById("pwform").onsubmit = async e => {
+  e.preventDefault();
+  const fehler = document.getElementById("fehler");
+  const pw = document.getElementById("pw").value.trim().toUpperCase();
+  try {
+    const html = await entschluesseln(pw);
+    const ziel = document.getElementById("loesungen");
+    ziel.innerHTML = html;
+    kopierKnoepfe(ziel);
+    fehler.textContent = "";
+    document.getElementById("pwform").style.display = "none";
+  } catch(err) {
+    fehler.textContent = "Falsches Passwort – frag deine Lehrkraft. 🎅";
+  }
+};
+</script>
+</body>
+</html>

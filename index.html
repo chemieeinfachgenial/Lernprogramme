@@ -16,6 +16,7 @@
   --chem:#2b6cf6; --chem-soft:#e6eeff;
   --bio:#1f9d63;  --bio-soft:#e3f6ec;
   --ilz:#006299;  --ilz-soft:#e2f1f8;
+  --info:#7b3fe4; --info-soft:#efe7fd;
   --accent:#ff8a3d; --line:#e1e8f0;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -47,6 +48,7 @@ header p{font-size:1.1rem;opacity:.92;max-width:560px;margin:0 auto}
 .tab.active.chem{background:var(--chem);color:#fff}
 .tab.active.bio{background:var(--bio);color:#fff}
 .tab.active.ilz{background:var(--ilz);color:#fff}
+.tab.active.info{background:var(--info);color:#fff}
 .ilz-mode .prog:hover{background:var(--ilz-soft)}
 
 main{max-width:1000px;margin:0 auto;padding:40px 16px 60px}
@@ -67,10 +69,12 @@ h2{font-family:'Fredoka',sans-serif;font-size:1.6rem;margin-bottom:6px}
 }
 .chem-mode .klasse .num{background:var(--chem-soft);color:var(--chem)}
 .bio-mode .klasse .num{background:var(--bio-soft);color:var(--bio)}
+.info-mode .klasse .num{background:var(--info-soft);color:var(--info)}
 .klasse h3{font-family:'Fredoka',sans-serif;font-size:1.3rem}
 .klasse small{color:var(--muted)}
 .chem-mode .klasse.open{border-color:var(--chem)}
 .bio-mode .klasse.open{border-color:var(--bio)}
+.info-mode .klasse.open{border-color:var(--info)}
 
 /* Liste der Lernprogramme */
 .liste{
@@ -86,6 +90,7 @@ h2{font-family:'Fredoka',sans-serif;font-size:1.6rem;margin-bottom:6px}
 }
 .chem-mode .prog:hover{background:var(--chem-soft)}
 .bio-mode .prog:hover{background:var(--bio-soft)}
+.info-mode .prog:hover{background:var(--info-soft)}
 .prog .icon{font-size:1.6rem}
 .prog b{display:block}
 .prog span{color:var(--muted);font-size:.92rem}
@@ -122,6 +127,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:24px 16px 40
 <div class="tabs">
   <button class="tab chem active" data-fach="chemie">⚗️ Chemie</button>
   <button class="tab bio" data-fach="bio">🌿 Biologie</button>
+  <button class="tab info" data-fach="info">💻 Informatik</button>
   <button class="tab ilz" data-fach="ilz">🕒 ILZ</button>
 </div>
 
@@ -178,6 +184,14 @@ const FAECHER = {
       ]},
     ]
   },
+  info: {
+    name: "Informatik",
+    klassen: [
+      { kurz: "10", name: "Klasse 10 WU", programme: [
+        { titel: "Weihnachtskarte mit Python Turtle", text: "Koch-Schneeflocke, Rekursion und deine eigene Weihnachtskarte – mit WebTigerPython", datei: "informatik10/weihnachtskarte-turtle.html", icon: "🎄" },
+      ]},
+    ]
+  },
   ilz: {
     name: "ILZ-Stempeluhr",
     untertitel: "An- und Abmeldung für die individuelle Lernzeit per Schülerausweis. Demo mit erfundenen Schülern.",
@@ -193,7 +207,7 @@ let offeneKlasse = null;
 
 function zeigeFach(fach){
   aktuellesFach = fach; offeneKlasse = null;
-  document.body.className = fach === "bio" ? "bio-mode" : fach === "ilz" ? "ilz-mode" : "chem-mode";
+  document.body.className = fach === "bio" ? "bio-mode" : fach === "ilz" ? "ilz-mode" : fach === "info" ? "info-mode" : "chem-mode";
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.fach === fach));
   document.getElementById("titel").textContent = FAECHER[fach].name;
   const grid = document.getElementById("grid");
